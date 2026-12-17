@@ -16,7 +16,7 @@ import {
 import { metaLine, summarize } from '../../src/domain/summary';
 import { useApp } from '../../src/state/AppProvider';
 import { Icon } from '../../src/ui/Icon';
-import { MOOD_EMOJI } from '../../src/ui/labels';
+import { MOOD_LABEL } from '../../src/ui/labels';
 import { Medallion } from '../../src/ui/Medallion';
 import { MoodSheet } from '../../src/ui/MoodSheet';
 import { Pill } from '../../src/ui/Pill';
@@ -124,8 +124,8 @@ export default function Today() {
         />
         <Pill
           style={styles.q}
-          label={mood ? `Umore ${MOOD_EMOJI[mood]}` : 'Umore'}
-          icon={mood ? undefined : <Icon name="moon" />}
+          label={mood ? MOOD_LABEL[mood].replace(/^./, (c) => c.toUpperCase()) : 'Umore'}
+          icon={<Icon name="heart" />}
           on={!!mood}
           testID="quick-mood"
           onPress={() => setMoodOpen(true)}

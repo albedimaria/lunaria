@@ -27,5 +27,5 @@ export const fonts = {
   /** Testi dell'interfaccia: lo stesso IM Fell dei titoli, al posto di Figtree. */
   ui: 'IMFellEnglish',
   uiMedium: 'IMFellEnglish',
-  uiSemi: 'IMFellEnglishSC',
+  uiSemi: 'IMFellEnglish',
 } as const;

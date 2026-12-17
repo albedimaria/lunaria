@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 22, paddingTop: 8, paddingBottom: 40 },
   title: { fontFamily: fonts.fell, fontSize: 30, color: colors.osso },
   section: { marginTop: 24 },
-  sectionTitle: { fontFamily: fonts.uiSemi, fontSize: 14, color: colors.ocra, letterSpacing: 0.6, marginBottom: 4 },
+  sectionTitle: { fontFamily: fonts.fellSC, fontSize: 14, color: colors.ocra, letterSpacing: 0.6, marginBottom: 4 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
