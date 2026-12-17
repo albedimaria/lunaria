@@ -32,8 +32,20 @@ export async function loadState(db: SqlDriver): Promise<AppState> {
   });
 }
 
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Salva lo stato, un salvataggio per volta. La connessione è una sola: due transazioni
+ * sovrapposte si annullerebbero a vicenda (due tocchi ravvicinati, l'app e una notifica).
+ */
+export function saveState(db: SqlDriver, state: AppState): Promise<void> {
+  const run = queue.then(() => writeState(db, state));
+  queue = run.catch(() => {});
+  return run;
+}
+
 /** Riscrive tutto lo stato in una transazione: i dati sono pochi, così resta semplice. */
-export async function saveState(db: SqlDriver, state: AppState): Promise<void> {
+async function writeState(db: SqlDriver, state: AppState): Promise<void> {
   const s = normalize(state);
   await db.transaction(async () => {
     await db.exec('DELETE FROM cycles; DELETE FROM days; DELETE FROM votes; DELETE FROM settings; DELETE FROM notes;');

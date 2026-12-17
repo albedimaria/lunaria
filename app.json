@@ -2,7 +2,7 @@
   "expo": {
     "name": "Lunaria",
     "slug": "lunaria",
-    "version": "1.0.0",
+    "version": "1.3.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "lunaria",
@@ -46,10 +46,7 @@
         {
           "fonts": [
             "./assets/fonts/IMFellEnglish.ttf",
-            "./assets/fonts/IMFellEnglishSC.ttf",
-            "./assets/fonts/Figtree.ttf",
-            "./assets/fonts/FigtreeMedium.ttf",
-            "./assets/fonts/FigtreeSemiBold.ttf"
+            "./assets/fonts/IMFellEnglishSC.ttf"
           ]
         }
       ],
@@ -71,8 +68,7 @@
         "react-native-android-widget",
         {
           "fonts": [
-            "./assets/fonts/IMFellEnglish.ttf",
-            "./assets/fonts/Figtree.ttf"
+            "./assets/fonts/IMFellEnglish.ttf"
           ],
           "widgets": [
             {
@@ -80,7 +76,7 @@
               "label": "Lunaria",
               "description": "Il consiglio del giorno",
               "minWidth": "250dp",
-              "minHeight": "100dp",
+              "minHeight": "40dp",
               "targetCellWidth": 4,
               "targetCellHeight": 1,
               "resizeMode": "horizontal|vertical",

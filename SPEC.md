@@ -68,7 +68,7 @@ App Android personale, gratuita e open source (MIT), per un solo utente: Alberto
     | Premestruale | Aconito |
 
     Nella UI compare solo il nome della pianta, senza numeri romani né carte.
-  - **Caratteri:** IM Fell English, sempre in tondo e mai in corsivo, per il nome della pianta, i consigli e i titoli. IM Fell English SC per il marchio. Figtree per l'interfaccia. Niente gotico.
+  - **Caratteri:** IM Fell English, sempre in tondo e mai in corsivo, per il nome della pianta, i consigli e i titoli. IM Fell English SC per il marchio. Libre Caslon Text per testi piccoli e numeri. Niente gotico.
   - **Icone:** SVG a tratto sottile in ocra (goccia, due semi, luna). Le emoji servono solo per l'umore e per gli estremi del termometro.
   - **Da evitare:** tralci o piante decorative ai bordi, carte dei tarocchi, cliché goth (teschi, candele, stelle), corsivo, gradienti, glass, card con ombra.
 - **Notifiche: una frase sola, senza titolo.** Esempi del tono:

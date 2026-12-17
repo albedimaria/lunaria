@@ -5,6 +5,7 @@ import { EMPTY_STATE, type AppState } from '../domain/types';
 import { openDb } from '../db/expo';
 import { loadState, saveState } from '../db/repository';
 import { afterChange } from '../services/sync';
+import { setLiveUpdate } from './live';
 
 interface Ctx {
   ready: boolean;
@@ -72,8 +73,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       await saveState(await openDb(), next);
     } catch (e) {
-      ref.current = prev;
-      setState(prev);
+      // si torna indietro solo se nel frattempo non è arrivata un'altra modifica
+      if (ref.current === next) {
+        ref.current = prev;
+        setState(prev);
+      }
       Alert.alert('Salvataggio non riuscito', String(e instanceof Error ? e.message : e));
       return;
     }
@@ -81,6 +85,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const update = useCallback((f: (s: AppState) => AppState) => commit(f(ref.current)), [commit]);
+
+  // da quando lo stato è caricato, le azioni delle notifiche passano di qui (vedi live.ts)
+  useEffect(() => {
+    if (!ready) return;
+    setLiveUpdate(update);
+    return () => setLiveUpdate(null);
+  }, [ready, update]);
 
   const value = useMemo(() => ({ ready, state, today, update, replace: commit }), [ready, state, today, update, commit]);
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;

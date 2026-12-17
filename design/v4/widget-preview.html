@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><!-- Anteprima nel selettore dei widget: 1000×480, fondo trasparente -->
+<style>@font-face{font-family:Fell;src:url(../../assets/fonts/IMFellEnglish.ttf)}
+*{margin:0;box-sizing:border-box}body{width:1000px;height:480px;overflow:hidden}
+.w{width:1000px;height:480px;border-radius:76px;background:#0C0814;border:3px solid #3A2C52;display:flex;align-items:center;padding:0 46px;gap:44px}
+.d{position:relative;width:420px;height:420px;flex:none}.d img{position:absolute;height:280px;left:50%;top:50%;transform:translate(-50%,-50%)}.d svg{position:absolute;inset:0}
+p{font:53px/1.28 Fell;color:#EDEBF2}.t{display:flex;align-items:center;gap:13px;margin-top:30px;font-size:36px}.t i{width:27px;height:27px;border-radius:50%;border:3px solid #D8A93B}.t .f{background:#D8A93B}</style>
+<div class="w"><div class="d"><img src="lunaria.webp"><svg viewBox="0 0 340 340" id="r"></svg></div><div><p>Cucinate insieme una ricetta nuova.</p><div class="t">🧸<i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i>🔥</div></div></div>
+<script>let s='';for(let d=1;d<=28;d++){const a=-Math.PI/2+(d-1)/28*2*Math.PI,x=170+148*Math.cos(a),y=170+148*Math.sin(a);if(d==10)continue;s+=d<=5?`<circle cx="${x}" cy="${y}" r="10" fill="#8552C4"/>`:d>=13&&d<=17?`<circle cx="${x}" cy="${y}" r="8.5" fill="none" stroke="#D8A93B" stroke-width="2"/>`:d<10?`<circle cx="${x}" cy="${y}" r="6" fill="#8F80AE"/>`:`<circle cx="${x}" cy="${y}" r="5.8" fill="none" stroke="#8F80AE" stroke-width="1.5" opacity=".8"/>`}
+const a=-Math.PI/2+9/28*2*Math.PI;s+=`<circle cx="${170+148*Math.cos(a)}" cy="${170+148*Math.sin(a)}" r="18.5" fill="#D8A93B"/>`;document.getElementById('r').innerHTML=s</script>

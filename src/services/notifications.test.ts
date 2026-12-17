@@ -1,6 +1,6 @@
 import type { NotificationResponse } from 'expo-notifications';
 import { EMPTY_STATE } from '../domain/types';
-import { ACTION_STARTED, stateAfterResponse } from './notifications';
+import { ACTION_STARTED, isOverdue, stateAfterResponse } from './notifications';
 
 function response(actionIdentifier: string, data: Record<string, unknown> = {}): NotificationResponse {
   return {
@@ -25,4 +25,12 @@ describe('azioni delle notifiche', () => {
     expect(stateAfterResponse(EMPTY_STATE, response('mood-felice'), '2026-12-17')).toBeNull();
     expect(stateAfterResponse(EMPTY_STATE, response('expo.modules.notifications.actions.DEFAULT'), '2026-12-17')).toBeNull();
   });
+});
+
+test('riprogrammando, resta la notifica di oggi scaduta e non ancora consegnata', () => {
+  const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m).getTime();
+  expect(isOverdue('daily-2026-12-17', 18, at(18, 20))).toBe(true);
+  expect(isOverdue('daily-2026-12-17', 18, at(17, 59))).toBe(false);
+  expect(isOverdue('daily-2026-12-18', 18, at(18, 20))).toBe(false);
+  expect(isOverdue('prova', 18, at(18, 20))).toBe(false);
 });

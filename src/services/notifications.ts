@@ -46,8 +46,8 @@ export async function configureNotifications(): Promise<void> {
     MOOD_ACTIONS.map((mood) => ({
       identifier: `${MOOD_ACTION_PREFIX}${mood}`,
       buttonTitle: MOOD_ACTION_LABELS[mood],
-      // apre l'app un istante: senza expo-task-manager, con l'app chiusa l'azione andrebbe persa
-      options: { opensAppToForeground: true },
+      // si salva senza aprire l'app: ci pensa il task in background.ts
+      options: { opensAppToForeground: false },
     })),
   );
 }
@@ -74,18 +74,29 @@ function atHour(date: ISODate, hour: number): Date {
   return new Date(y, m - 1, d, hour, 0, 0);
 }
 
+/**
+ * Vero se una notifica del piano è scaduta ma Android non l'ha ancora consegnata: sulle sveglie
+ * non esatte si prende fino a un'ora. Riprogrammando va lasciata, altrimenti si perde.
+ */
+export function isOverdue(id: string, hour: number, now: number): boolean {
+  const date = id.replace(PLAN_ID, '');
+  return PLAN_ID.test(id) && isISODate(date) && atHour(date, hour).getTime() <= now;
+}
+
 /** Cancella e riprogramma tutto secondo il piano del dominio. */
 export async function scheduleAll(state: AppState, today: ISODate): Promise<number> {
   await configureNotifications();
   // cancella solo le notifiche del piano, non quella di prova
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  const { notificationsEnabled, notificationHour } = state.settings;
+  const now = Date.now();
   for (const n of scheduled) {
+    if (notificationsEnabled && isOverdue(n.identifier, notificationHour, now)) continue;
     if (PLAN_ID.test(n.identifier)) await Notifications.cancelScheduledNotificationAsync(n.identifier);
   }
-  if (!state.settings.notificationsEnabled) return 0;
+  if (!notificationsEnabled) return 0;
   const perm = await Notifications.getPermissionsAsync();
   if (!perm.granted) return 0;
-  const now = Date.now();
   let count = 0;
   for (const n of planNotifications(state, today, NOTIFICATION_LINES)) {
     const when = atHour(n.date, n.hour);

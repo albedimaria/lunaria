@@ -103,6 +103,22 @@ describe('database ed export JSON', () => {
     expect(serialize(await loadState(b), new Date(0))).toBe(serialize(await loadState(a), new Date(0)));
   });
 
+  test('salvataggi contemporanei: nessuno si perde, vince l’ultimo', async () => {
+    const db = await memoryDb();
+    const withMood = { ...sample, days: [...sample.days, { date: '2026-12-20', mood: 'stanca' as const, intimacy: false }] };
+    const results = await Promise.allSettled([saveState(db, sample), saveState(db, withMood), saveState(db, withMood)]);
+    expect(results.map((r) => r.status)).toEqual(['fulfilled', 'fulfilled', 'fulfilled']);
+    expect(await loadState(db)).toEqual(withMood);
+  });
+
+  test('un salvataggio fallito non blocca i successivi', async () => {
+    const db = await memoryDb();
+    const broken: SqlDriver = { ...db, transaction: async () => Promise.reject(new Error('disco pieno')) };
+    await expect(saveState(broken, sample)).rejects.toThrow('disco pieno');
+    await saveState(db, sample);
+    expect(await loadState(db)).toEqual(sample);
+  });
+
   test('migrazione additiva: un db della versione 1 tiene i suoi dati', async () => {
     const db = await memoryDbAt(1);
     await db.run('INSERT INTO cycles (start, end) VALUES (?, ?)', ['2026-11-07', '2026-11-11']);
