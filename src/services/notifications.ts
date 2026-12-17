@@ -46,7 +46,8 @@ export async function configureNotifications(): Promise<void> {
     MOOD_ACTIONS.map((mood) => ({
       identifier: `${MOOD_ACTION_PREFIX}${mood}`,
       buttonTitle: MOOD_ACTION_LABELS[mood],
-      options: { opensAppToForeground: false },
+      // apre l'app un istante: senza expo-task-manager, con l'app chiusa l'azione andrebbe persa
+      options: { opensAppToForeground: true },
     })),
   );
 }

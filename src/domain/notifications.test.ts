@@ -67,6 +67,8 @@ describe('piano delle notifiche', () => {
     const ns = plan(state(['2026-12-01'], { daily: true }), '2026-12-03', 14);
     for (const n of ns) expect(n.moodActions).toBe(n.kind === 'band' || n.kind === 'daily');
     expect(ns.some((n) => n.moodActions)).toBe(true);
+    const discreet = plan(state(['2026-12-01'], { daily: true, discreet: true }), '2026-12-03', 14);
+    expect(discreet.some((n) => n.moodActions)).toBe(false);
   });
 
   test('ritardo: dal giorno dopo la previsione, con le azioni', () => {

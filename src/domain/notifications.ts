@@ -87,7 +87,8 @@ export function planNotifications(
     hour,
     body: settings.discreet ? lines.discreet : body,
     periodActions: kind === 'late',
-    moodActions: kind === 'band' || kind === 'daily',
+    // nella versione discreta i nomi degli umori sui pulsanti direbbero troppo
+    moodActions: !settings.discreet && (kind === 'band' || kind === 'daily'),
   });
 
   const out: PlannedNotification[] = [];

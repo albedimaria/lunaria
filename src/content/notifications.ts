@@ -37,7 +37,7 @@ export const NOTIFICATION_LINES: NotificationLines = {
   discreet: 'Nuovo aggiornamento',
 };
 
-/** I tre umori che si possono salvare dalla notifica, senza aprire l'app (Android ne mostra al massimo tre). */
+/** I tre umori che si possono salvare dalla notifica (Android ne mostra al massimo tre). */
 export const MOOD_ACTIONS: readonly Mood[] = ['stanca', 'serena', 'affettuosa'];
 
 export const MOOD_ACTION_LABELS: Record<Mood, string> = {
