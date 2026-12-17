@@ -14,7 +14,7 @@ export const colors = {
   tipText: '#E2DDEB',
   /** Numeri dei giorni nel calendario. */
   day: '#D9D2E8',
-  dayOut: '#5A4D70',
+  dayOut: '#82749B',
   tabOff: '#8A7DA6',
   divider: '#2A1F3D',
   dim: 'rgba(5,3,10,0.8)',

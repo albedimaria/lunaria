@@ -1,0 +1,19 @@
+# Aiuto per gli screenshot (non fa parte del pass bar): foglio del giorno e notifica di prova.
+appId: com.albedimaria.lunaria
+---
+- launchApp
+- tapOn:
+    id: "tab-calendar"
+- tapOn:
+    text: ".*affettuosa.*"
+- assertVisible:
+    id: "day-sheet"
+- takeScreenshot: calendario-foglio
+- tapOn:
+    id: "tab-settings"
+- scrollUntilVisible:
+    element:
+      id: "test-notification"
+- tapOn:
+    id: "test-notification"
+- pressKey: Home

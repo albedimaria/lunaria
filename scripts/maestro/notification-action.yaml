@@ -1,0 +1,26 @@
+# «È iniziato» dalla notifica di prova registra il ciclo (stato vuoto → Papavero).
+appId: com.albedimaria.lunaria
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "onboarding-unknown"
+- assertVisible:
+    id: "cycle-started-today"
+- tapOn:
+    id: "tab-settings"
+- scrollUntilVisible:
+    element:
+      id: "test-notification"
+- tapOn:
+    id: "test-notification"
+- pressKey: Home
+- swipe:
+    start: 50%, 0%
+    end: 50%, 60%
+- tapOn: "È iniziato"
+- tapOn:
+    id: "tab-index"
+- assertVisible: "Papavero"
+- assertVisible:
+    id: "thermometer-band-0"

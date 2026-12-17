@@ -1,0 +1,14 @@
+# Aggiunge il widget alla Home dal pulsante nelle impostazioni.
+appId: com.albedimaria.lunaria
+---
+- launchApp
+- tapOn:
+    id: "tab-settings"
+- scrollUntilVisible:
+    element:
+      id: "pin-widget"
+- tapOn:
+    id: "pin-widget"
+- tapOn:
+    text: "(?i)add.*"
+- pressKey: Home

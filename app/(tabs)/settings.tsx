@@ -4,6 +4,7 @@ import { File, Paths } from 'expo-file-system';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as Sharing from 'expo-sharing';
 import * as Updates from 'expo-updates';
+import { requestPinWidget } from 'react-native-android-widget';
 import type { ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ import { BackupError, parseBackup, serialize } from '../../src/domain/backup';
 import type { Settings } from '../../src/domain/types';
 import { ensurePermission, sendTestNotification } from '../../src/services/notifications';
 import { useApp } from '../../src/state/AppProvider';
+import { WIDGET_NAME } from '../../src/widget/render';
 import { Pill } from '../../src/ui/Pill';
 import { colors, fonts } from '../../src/ui/theme';
 
@@ -154,6 +156,15 @@ export default function SettingsScreen() {
             <Toggle label="Notifica giornaliera" value={s.daily} onChange={(v) => set({ daily: v })} />
           </Row>
           <Pill label="Invia notifica di prova" testID="test-notification" onPress={testNotification} style={styles.button} />
+        </Section>
+
+        <Section title="Widget">
+          <Pill
+            label="Aggiungi il widget alla Home"
+            testID="pin-widget"
+            onPress={() => requestPinWidget({ widgetName: WIDGET_NAME }).catch(() => {})}
+            style={styles.button}
+          />
         </Section>
 
         <Section title="Sicurezza">
