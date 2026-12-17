@@ -1,0 +1,14 @@
+# Calendario: la pressione lunga su oggi segna il rapporto, la seconda lo toglie.
+appId: com.albedimaria.lunaria
+---
+- launchApp
+- tapOn:
+    id: "tab-calendar"
+- longPressOn:
+    text: ".*affettuosa.*"
+- assertVisible:
+    text: ".*rapporto.*affettuosa.*"
+- longPressOn:
+    text: ".*rapporto.*affettuosa.*"
+- assertNotVisible:
+    text: ".*rapporto.*affettuosa.*"

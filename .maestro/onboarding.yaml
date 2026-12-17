@@ -1,0 +1,29 @@
+# Primo avvio senza ricordare la data:
+# «Non ricordo» → «Il ciclo è iniziato oggi» → termometro su 🧸 → umore → calendario.
+appId: com.albedimaria.lunaria
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Quando è iniziato l’ultimo ciclo?"
+- tapOn:
+    id: "onboarding-unknown"
+- tapOn:
+    id: "cycle-started-today"
+- assertVisible:
+    id: "thermometer-band-0"
+- assertVisible: "Papavero"
+- takeScreenshot: .maestro/screenshots/oggi
+- tapOn:
+    id: "quick-mood"
+- assertVisible: "Com’è oggi?"
+- tapOn:
+    id: "mood-affettuosa"
+- takeScreenshot: .maestro/screenshots/umore
+- tapOn:
+    id: "mood-save"
+- assertVisible: "Umore 🥰"
+- tapOn:
+    id: "tab-calendar"
+- assertVisible:
+    text: ".*affettuosa.*"
+- takeScreenshot: .maestro/screenshots/calendario

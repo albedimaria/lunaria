@@ -5,13 +5,13 @@ export const NOTIFICATION_LINES: NotificationLines = {
   band: {
     0: [
       'Stasera coperta, tisana e la sua serie preferita.',
-      'Oggi serve più pazienza del solito.',
-      'Stasera un massaggio alle spalle vale più di un regalo.',
+      'Oggi armati di più pazienza del solito.',
+      'Stasera offrile un massaggio alle spalle.',
     ],
     1: [
       'Al rientro, un abbraccio lungo prima di ogni domanda.',
-      'Una passeggiata dopo cena le farà piacere.',
-      'Oggi basta poco: un messaggio a metà pomeriggio.',
+      'Proponile una passeggiata dopo cena.',
+      'Scrivile un messaggio a metà pomeriggio.',
     ],
     2: [
       'Stasera una cena tranquilla, scelta insieme.',

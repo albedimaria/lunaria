@@ -170,7 +170,7 @@ export default function Today() {
             />
           ) : null}
         </View>
-        <Text style={styles.sheetNote}>Gli altri giorni si modificano dal calendario.</Text>
+        <Text style={styles.sheetNote}>Per gli altri giorni usa il calendario.</Text>
       </Sheet>
     </SafeAreaView>
   );

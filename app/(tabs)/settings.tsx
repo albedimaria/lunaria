@@ -147,7 +147,7 @@ export default function SettingsScreen() {
               </Pressable>
             </View>
           </Row>
-          <Row label="Versione discreta" note="Il testo diventa «Nuovo aggiornamento».">
+          <Row label="Versione discreta" note="Mostra solo «Nuovo aggiornamento».">
             <Toggle label="Versione discreta" value={s.discreet} onChange={(v) => set({ discreet: v })} />
           </Row>
           <Row label="Notifica giornaliera" note="Una frase ogni giorno, oltre alle altre.">
