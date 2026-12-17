@@ -3,25 +3,18 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PHASE_WHY, TIPS } from '../../src/content/tips';
-import {
-  endPeriod,
-  hasIntimacy,
-  removeCycle,
-  setMood,
-  startCycle,
-  todayVote,
-  toggleIntimacy,
-  voteTip,
-} from '../../src/domain/actions';
-import { metaLine, summarize } from '../../src/domain/summary';
+import { endPeriod, hasIntimacy, removeCycle, setMood, startCycle, todayVote, toggleIntimacy, voteTip } from '../../src/domain/actions';
+import { dialDays } from '../../src/domain/dial';
+import { nextCycleLine, summarize } from '../../src/domain/summary';
 import { tipText } from '../../src/domain/tips';
 import { useApp } from '../../src/state/AppProvider';
-import { Icon } from '../../src/ui/Icon';
-import { MOOD_LABEL } from '../../src/ui/labels';
-import { Medallion } from '../../src/ui/Medallion';
+import { Icon, type IconName } from '../../src/ui/Icon';
+import { capitalize, MOOD_LABEL } from '../../src/ui/labels';
+import { CycleDial } from '../../src/ui/CycleDial';
 import { MoodSheet } from '../../src/ui/MoodSheet';
 import { Pill } from '../../src/ui/Pill';
 import { Sheet } from '../../src/ui/Sheet';
+import { Thermometer } from '../../src/ui/Thermometer';
 import { colors, fonts } from '../../src/ui/theme';
 
 const MAX_PERIOD_DAYS = 12;
@@ -33,6 +26,9 @@ export default function Today() {
   const summary = useMemo(() => summarize(state, today, TIPS), [state, today]);
   const [moodOpen, setMoodOpen] = useState(false);
   const [cycleOpen, setCycleOpen] = useState(false);
+  /** Altezza visibile della pagina e altezza dei testi sotto il quadrante. */
+  const [viewport, setViewport] = useState(0);
+  const [copy, setCopy] = useState(0);
   const log = state.days.find((d) => d.date === today);
   const mood = log?.mood ?? null;
   const intimacy = hasIntimacy(state, today);
@@ -41,6 +37,7 @@ export default function Today() {
   const header = (
     <View style={styles.top}>
       <Text style={styles.word}>Lunaria</Text>
+      {day ? <Thermometer value={day.reading.value} band={day.reading.band} /> : null}
     </View>
   );
 
@@ -67,8 +64,10 @@ export default function Today() {
   }
 
   const vote = tip ? todayVote(state, tip.id, today) : null;
-  // il medaglione si restringe sugli schermi bassi, così la pagina sta in una schermata
-  const medallion = Math.round(Math.max(210, Math.min(300, height * 0.33, width - 70)));
+  // Il quadrante prende lo spazio lasciato dai testi, così la pagina sta in una schermata
+  // anche su un telefono basso o con i caratteri grandi. Prima della misura vale una stima.
+  const room = viewport && copy ? viewport - copy - DIAL_GAPS : height * 0.38;
+  const dial = Math.round(Math.max(170, Math.min(350, width - 36, room)));
   const current = state.cycles.find((c) => c.start === day.cycleStart);
   const startedToday = day.cycleStart === today;
   /** La fine si può segnare nei primi giorni del ciclo, anche oltre la durata media. */
@@ -78,54 +77,58 @@ export default function Today() {
 
   return (
     <SafeAreaView style={styles.wrap} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {header}
-        <View style={{ marginTop: 6 }}>
-          <Medallion
+      {header}
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        onLayout={(e) => setViewport(e.nativeEvent.layout.height)}
+      >
+        <View style={styles.body}>
+          <CycleDial
+            days={dialDays(day.cycleDay, summary.prediction.cycleLength, day.periodLength)}
             phase={day.phase}
-            band={day.reading.band}
-            value={day.reading.value}
+            size={dial}
             dimmed={moodOpen}
-            size={medallion}
           />
-        </View>
-        <Text style={styles.plant} testID="plant-name">
-          {day.plant}
-        </Text>
-        <Text style={styles.meta}>{metaLine(summary)}</Text>
-        {tip ? (
-          <View style={styles.card}>
-            <Text style={styles.tip} testID="tip">
-              {tipText(tip, state.notes)}
+          <View onLayout={(e) => setCopy(e.nativeEvent.layout.height)}>
+            <Text style={styles.plant} testID="plant-name">
+              {day.plant}
             </Text>
-            <View style={styles.cardFoot}>
-              <Text style={styles.why} testID="tip-why">
-                {PHASE_WHY[day.phase]}
-              </Text>
-              <VoteButton
-                icon="thumbUp"
-                on={vote === 1}
-                label="Consiglio utile"
-                testID="vote-up"
-                onPress={() => update((s) => voteTip(s, tip.id, today, 1))}
-              />
-              <VoteButton
-                icon="thumbDown"
-                on={vote === -1}
-                label="Consiglio da non ripetere"
-                testID="vote-down"
-                onPress={() => update((s) => voteTip(s, tip.id, today, -1))}
-              />
-            </View>
+            <Text style={styles.meta}>{nextCycleLine(summary)}</Text>
+            {tip ? (
+              <>
+                <Text style={styles.tip} testID="tip">
+                  {tipText(tip, state.notes)}
+                </Text>
+                <View style={styles.vote}>
+                  <VoteButton
+                    icon="thumbUp"
+                    on={vote === 1}
+                    label="Consiglio utile"
+                    testID="vote-up"
+                    onPress={() => update((s) => voteTip(s, tip.id, today, 1))}
+                  />
+                  <Text style={styles.why} testID="tip-why">
+                    {PHASE_WHY[day.phase]}
+                  </Text>
+                  <VoteButton
+                    icon="thumbDown"
+                    on={vote === -1}
+                    label="Consiglio da non ripetere"
+                    testID="vote-down"
+                    onPress={() => update((s) => voteTip(s, tip.id, today, -1))}
+                  />
+                </View>
+              </>
+            ) : null}
           </View>
-        ) : null}
+        </View>
       </ScrollView>
-      <View style={styles.quick}>
-        <Pill style={styles.q} label="Ciclo" icon={<Icon name="drop" />} testID="quick-cycle" onPress={() => setCycleOpen(true)} />
-        <Pill
-          style={styles.q}
+      <View style={styles.bar}>
+        <BarButton icon="drop" label="Ciclo" testID="quick-cycle" onPress={() => setCycleOpen(true)} />
+        <BarButton
+          icon="seeds"
           label="Rapporto"
-          icon={<Icon name="seeds" />}
           on={intimacy}
           testID="quick-intimacy"
           onPress={() => {
@@ -133,10 +136,9 @@ export default function Today() {
             update((s) => toggleIntimacy(s, today));
           }}
         />
-        <Pill
-          style={styles.q}
-          label={mood ? MOOD_LABEL[mood].replace(/^./, (c) => c.toUpperCase()) : 'Umore'}
-          icon={<Icon name="heart" />}
+        <BarButton
+          icon="heart"
+          label={mood ? capitalize(MOOD_LABEL[mood]) : 'Umore'}
           on={!!mood}
           testID="quick-mood"
           onPress={() => setMoodOpen(true)}
@@ -193,8 +195,56 @@ export default function Today() {
   );
 }
 
+/** Una delle tre azioni di Oggi, in una barra divisa da filetti. Attiva, ha il fondo acceso e il testo ocra. */
+function BarButton({
+  icon,
+  label,
+  on,
+  testID,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  on?: boolean;
+  testID: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: !!on }}
+      testID={testID}
+      style={({ pressed }) => [
+        styles.barBtn,
+        icon !== 'drop' && styles.barLine,
+        on && styles.barOn,
+        pressed && { backgroundColor: colors.divider },
+      ]}
+    >
+      <Icon name={icon} size={18} />
+      <Text style={[styles.barText, on && { color: colors.ocra }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 /** Voto del consiglio: icona a filo, ocra quando scelto. */
-function VoteButton({ icon, on, label, testID, onPress }: { icon: 'thumbUp' | 'thumbDown'; on: boolean; label: string; testID: string; onPress: () => void }) {
+function VoteButton({
+  icon,
+  on,
+  label,
+  testID,
+  onPress,
+}: {
+  icon: 'thumbUp' | 'thumbDown';
+  on: boolean;
+  label: string;
+  testID: string;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       onPress={onPress}
@@ -210,30 +260,34 @@ function VoteButton({ icon, on, label, testID, onPress }: { icon: 'thumbUp' | 't
   );
 }
 
+/** Aria sopra il quadrante e sotto i testi. */
+const DIAL_GAPS = 12;
+
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.ink },
-  scroll: { paddingBottom: 16 },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 24, paddingTop: 10 },
-  word: { fontFamily: fonts.fellSC, fontSize: 19, color: colors.ocra, letterSpacing: 0.8 },
-  plant: { fontFamily: fonts.fell, fontSize: 32, color: colors.osso, textAlign: 'center', marginTop: 2 },
-  meta: { fontFamily: fonts.ui, fontSize: 15, color: colors.muto, textAlign: 'center', marginTop: 4 },
-  card: {
-    marginTop: 16,
-    marginHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 6,
-    paddingLeft: 18,
-    paddingRight: 8,
-    borderWidth: 1,
-    borderColor: colors.filo,
-    borderRadius: 18,
+  scroll: { flexGrow: 1 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 22, paddingTop: 10 },
+  word: { fontFamily: fonts.fellSC, fontSize: 20, color: colors.ocra, letterSpacing: 0.8 },
+  body: { flex: 1, justifyContent: 'center', paddingVertical: DIAL_GAPS / 2 },
+  plant: { fontFamily: fonts.fell, fontSize: 36, lineHeight: 42, color: colors.osso, textAlign: 'center', paddingTop: 8 },
+  meta: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 20, color: colors.muto, textAlign: 'center' },
+  tip: {
+    fontFamily: fonts.fell,
+    fontSize: 23,
+    lineHeight: 29,
+    color: colors.tipText,
+    textAlign: 'center',
+    marginTop: 18,
+    marginHorizontal: 28,
   },
-  tip: { fontFamily: fonts.fell, fontSize: 20, lineHeight: 27, color: colors.tipText, paddingRight: 10 },
-  cardFoot: { flexDirection: 'row', alignItems: 'center', marginTop: 8, borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: 4 },
-  why: { flex: 1, fontFamily: fonts.ui, fontSize: 14, lineHeight: 19, color: colors.muto, paddingRight: 6 },
-  voteBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  quick: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingBottom: 16, paddingTop: 8 },
-  q: { flex: 1, paddingHorizontal: 4 },
+  vote: { flexDirection: 'row', alignItems: 'center', marginTop: 6, marginHorizontal: 12 },
+  why: { flex: 1, fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 21, color: colors.muto, textAlign: 'center' },
+  voteBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  bar: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.divider },
+  barBtn: { flex: 1, height: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 4 },
+  barLine: { borderLeftWidth: 1, borderLeftColor: colors.divider },
+  barOn: { backgroundColor: colors.notte },
+  barText: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso, flexShrink: 1 },
   empty: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
   bigButton: {
     backgroundColor: colors.ocra,
@@ -244,8 +298,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
-  bigText: { fontFamily: fonts.uiSemi, fontSize: 19, color: colors.ink },
+  bigText: { fontFamily: fonts.ui, fontSize: 18, color: colors.ink },
   sheetTitle: { fontFamily: fonts.fell, fontSize: 26, color: colors.osso, marginTop: 4 },
   sheetActions: { gap: 10, marginTop: 16 },
-  sheetNote: { fontFamily: fonts.ui, fontSize: 15, color: colors.muto, marginTop: 14 },
+  sheetNote: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.muto, marginTop: 14 },
 });

@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -7,7 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { configureNotifications, stateAfterResponse } from '../src/services/notifications';
 import { AppProvider, useApp } from '../src/state/AppProvider';
 import { LockGate } from '../src/ui/LockGate';
-import { colors } from '../src/ui/theme';
+import { colors, runtimeFonts } from '../src/ui/theme';
 
 function NotificationResponses() {
   const { ready, update } = useApp();
@@ -34,7 +35,9 @@ function NotificationResponses() {
 
 function Root() {
   const { ready } = useApp();
-  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.ink }} />;
+  // se il carattere non si carica si parte comunque, con quello di sistema
+  const [fontsLoaded, fontError] = useFonts(runtimeFonts);
+  if (!ready || (!fontsLoaded && !fontError)) return <View style={{ flex: 1, backgroundColor: colors.ink }} />;
   return (
     <LockGate>
       <NotificationResponses />
@@ -42,8 +45,6 @@ function Root() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="notes" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="insights" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="stats" options={{ animation: 'slide_from_right' }} />
       </Stack>
     </LockGate>
   );

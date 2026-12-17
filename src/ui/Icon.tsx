@@ -1,7 +1,7 @@
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { colors } from './theme';
 
-export type IconName = 'drop' | 'seeds' | 'moon' | 'calendar' | 'gear' | 'heart' | 'thumbUp' | 'thumbDown' | 'chevron';
+export type IconName = 'drop' | 'seeds' | 'moon' | 'calendar' | 'gear' | 'heart' | 'thumbUp' | 'thumbDown' | 'chevron' | 'leaf';
 
 /** Pollice a filo: polsino e mano, in su. Il pollice in giù è lo stesso ruotato. */
 const THUMB = 'M3.5 9 H6.5 V16.5 H3.5 Z M6.5 9 L9.6 3.6 C10.4 2.6 12.1 3.1 11.9 4.6 L11.4 7.8 H15.4 A1.8 1.8 0 0 1 17.2 9.9 L16.2 14.9 A2 2 0 0 1 14.2 16.5 H6.5';
@@ -38,6 +38,15 @@ export function Icon({ name, size = 16, color = colors.ocra }: { name: IconName;
           <Path d="M3.5 8.5 H16.5 M7 3.5 V6.5 M13 3.5 V6.5" stroke={color} strokeWidth={1.3} strokeLinecap="round" />
           <Circle cx={10} cy={12.5} r={1.2} fill={color} />
         </>
+      )}
+      {name === 'leaf' && (
+        <Path
+          d="M10 18 V8 M10 13 C5 13 3.5 10 3.5 6.5 C7.5 6.5 10 8.5 10 13 Z M10 10 C10 5.5 12.5 3 16.5 2.5 C16.5 7 14.5 10 10 10 Z"
+          stroke={color}
+          strokeWidth={1.3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       )}
       {name === 'chevron' && <Path d="M7.5 4.5 L13 10 L7.5 15.5" stroke={color} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />}
       {name === 'thumbUp' && <Path d={THUMB} stroke={color} strokeWidth={1.3} strokeLinejoin="round" />}

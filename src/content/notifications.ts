@@ -34,6 +34,7 @@ export const NOTIFICATION_LINES: NotificationLines = {
   arrivingWithSupplies: 'Nei prossimi giorni tieni in casa: {nota}.',
   lateFirst: 'Ciclo previsto ieri.',
   late: ['Il ciclo tarda ancora.'],
+  dateSoon: 'Tra tre giorni: {nota}.',
   discreet: 'Nuovo aggiornamento',
 };
 

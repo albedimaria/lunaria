@@ -15,7 +15,7 @@ export const MOOD_CATEGORY = 'mood';
 const MOOD_ACTION_PREFIX = 'mood-';
 
 let configured = false;
-const PLAN_ID = /^(late|arriving|band|daily)-/;
+const PLAN_ID = /^(date|late|arriving|band|daily)-/;
 
 /** Canale, azioni e comportamento in primo piano. Idempotente. */
 export async function configureNotifications(): Promise<void> {

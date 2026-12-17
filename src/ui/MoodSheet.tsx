@@ -55,7 +55,7 @@ export function MoodSheet({ visible, initial, onClose, onSave }: Props) {
 
 const styles = StyleSheet.create({
   title: { fontFamily: fonts.fell, fontSize: 26, color: colors.osso, marginTop: 4 },
-  sub: { fontFamily: fonts.ui, fontSize: 15, color: colors.muto, marginTop: 2 },
+  sub: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.muto, marginTop: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 18 },
   mood: {
     width: '31.5%',
@@ -69,8 +69,8 @@ const styles = StyleSheet.create({
   },
   moodOn: { borderColor: colors.ocra },
   emoji: { fontSize: 28 },
-  label: { fontFamily: fonts.ui, fontSize: 15, color: colors.day },
+  label: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.day },
   labelOn: { color: colors.ocra },
   save: { marginTop: 18, backgroundColor: colors.ocra, borderRadius: 24, paddingVertical: 14, alignItems: 'center' },
-  saveText: { fontFamily: fonts.uiSemi, fontSize: 17, color: colors.ink },
+  saveText: { fontFamily: fonts.ui, fontSize: 16, color: colors.ink },
 });

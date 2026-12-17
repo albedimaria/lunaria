@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("rp", ROOT / "scripts" / "recolor-plants.py")
 rp = importlib.util.module_from_spec(spec); spec.loader.exec_module(rp)
 # ritaglio (sinistra, alto, destra, basso) in frazioni: via didascalie e margini della carta
-CROP = {"mandragora": (0.03, 0.02, 0.9, 0.955), "papavero": (0, 0, 1, 1), "aconito": (0, 0, 1, 1), "belladonna": (0, 0, 1, 1), "lunaria": (0.08, 0.04, 0.95, 0.885)}
+CROP = {"mandragora": (0.03, 0.02, 0.9, 0.925), "papavero": (0, 0, 1, 1), "aconito": (0, 0, 1, 1), "belladonna": (0, 0, 1, 1), "lunaria": (0.15, 0.05, 0.79, 0.88)}
 for p in sorted(rp.SRC.iterdir()):
     im = Image.open(p).convert("RGB"); w, h = im.size; l, t, r, b = CROP[p.stem]
     im = im.crop((int(w*l), int(h*t), int(w*r), int(h*b)))

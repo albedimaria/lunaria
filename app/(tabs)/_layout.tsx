@@ -8,6 +8,7 @@ import { colors, fonts } from '../../src/ui/theme';
 const TABS: Record<string, { label: string; icon: IconName }> = {
   index: { label: 'Oggi', icon: 'moon' },
   calendar: { label: 'Calendario', icon: 'calendar' },
+  her: { label: 'Lei', icon: 'leaf' },
   settings: { label: 'Impostazioni', icon: 'gear' },
 };
 
@@ -36,7 +37,7 @@ export default function TabsLayout() {
                 style={styles.tab}
               >
                 {tab ? <Icon name={tab.icon} size={22} color={on ? colors.ocra : colors.tabOff} /> : null}
-                <Text style={[styles.label, on && styles.on]}>{tab?.label ?? route.name}</Text>
+                <Text style={[styles.label, on && styles.on]} numberOfLines={1} maxFontSizeMultiplier={1.1}>{tab?.label ?? route.name}</Text>
               </Pressable>
             );
           })}
@@ -45,6 +46,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="calendar" />
+      <Tabs.Screen name="her" />
       <Tabs.Screen name="settings" />
     </Tabs>
   );
@@ -59,6 +61,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, gap: 4 },
-  label: { fontFamily: fonts.ui, fontSize: 14, color: colors.tabOff, textAlign: 'center' },
-  on: { color: colors.ocra, fontFamily: fonts.uiSemi },
+  label: { fontFamily: fonts.ui, fontSize: 12.5, color: colors.tabOff, textAlign: 'center' },
+  on: { color: colors.ocra, fontFamily: fonts.ui },
 });

@@ -41,6 +41,10 @@ export function CycleChart({ stats, average }: { stats: readonly CycleStat[]; av
                 {s.periodLength ? (
                   <Rect x={x} y={y(s.periodLength)} width={bar} height={plot * (s.periodLength / max)} rx={3} fill={colors.viola} />
                 ) : null}
+                {/* alone di sfondo: la linea della media non attraversa il numero */}
+                <SvgText x={cx} y={y(s.length) - 6} fill={colors.ink} stroke={colors.ink} strokeWidth={6} fontSize={12} fontFamily={fonts.ui} textAnchor="middle">
+                  {String(s.length)}
+                </SvgText>
                 <SvgText x={cx} y={y(s.length) - 6} fill={colors.osso} fontSize={12} fontFamily={fonts.ui} textAnchor="middle">
                   {String(s.length)}
                 </SvgText>

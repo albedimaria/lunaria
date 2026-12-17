@@ -3,6 +3,8 @@ export const colors = {
   ink: '#0C0814',
   notte: '#1A1129',
   viola: '#6B3FA0',
+  /** Viola schiarito per i segni piccoli sul fondo scuro. */
+  violaChiaro: '#8552C4',
   ocra: '#D8A93B',
   osso: '#EDEBF2',
   verde: '#3F6B4E',
@@ -20,12 +22,13 @@ export const colors = {
   dim: 'rgba(5,3,10,0.8)',
 } as const;
 
-/** Nomi dei file .ttf incorporati dal plugin expo-font. */
+/** IM Fell è incorporato dal plugin expo-font; Libre Caslon si carica all'avvio (vedi `runtimeFonts`). */
 export const fonts = {
   fell: 'IMFellEnglish',
   fellSC: 'IMFellEnglishSC',
-  /** Testi dell'interfaccia: lo stesso IM Fell dei titoli, al posto di Figtree. */
-  ui: 'IMFellEnglish',
-  uiMedium: 'IMFellEnglish',
-  uiSemi: 'IMFellEnglish',
+  /** Testi piccoli e numeri: in IM Fell l'1 sembra una I e lo 0 una o. */
+  ui: 'LibreCaslonText',
 } as const;
+
+/** Caratteri che arrivano con l'aggiornamento OTA, senza un APK nuovo. */
+export const runtimeFonts = { LibreCaslonText: require('../../assets/fonts/LibreCaslonText.ttf') };

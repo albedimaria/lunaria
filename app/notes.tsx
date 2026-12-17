@@ -139,9 +139,9 @@ export default function NotesScreen() {
 }
 
 const styles = StyleSheet.create({
-  intro: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 22, color: colors.muto, marginTop: 6 },
+  intro: { fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 22, color: colors.muto, marginTop: 6 },
   field: { marginTop: 18 },
-  label: { fontFamily: fonts.ui, fontSize: 17, color: colors.osso, marginBottom: 6 },
+  label: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso, marginBottom: 6 },
   input: {
     fontFamily: fonts.ui,
     fontSize: 17,
@@ -162,9 +162,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.divider,
   },
-  dateDay: { fontFamily: fonts.ui, fontSize: 17, color: colors.ocra, minWidth: 88 },
-  dateLabel: { fontFamily: fonts.ui, fontSize: 17, color: colors.osso, flex: 1 },
-  remove: { fontFamily: fonts.ui, fontSize: 15, color: colors.muto },
-  error: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 21, color: colors.ocra, marginTop: 8 },
+  dateDay: { fontFamily: fonts.ui, fontSize: 16, color: colors.ocra, minWidth: 88 },
+  dateLabel: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso, flex: 1 },
+  remove: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.muto },
+  error: { fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 21, color: colors.ocra, marginTop: 8 },
   addRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
 });

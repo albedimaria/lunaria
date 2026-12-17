@@ -4,10 +4,9 @@ import { File, Paths } from 'expo-file-system';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as Sharing from 'expo-sharing';
 import * as Updates from 'expo-updates';
-import { router } from 'expo-router';
-import { Children, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { requestPinWidget } from 'react-native-android-widget';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { updateSettings } from '../../src/domain/actions';
 import { BackupError, parseBackup, serialize } from '../../src/domain/backup';
@@ -18,79 +17,8 @@ import { useApp } from '../../src/state/AppProvider';
 import { WIDGET_NAME } from '../../src/widget/render';
 import { Dialog, type DialogContent } from '../../src/ui/Dialog';
 import { HourSheet } from '../../src/ui/HourSheet';
-import { Icon } from '../../src/ui/Icon';
+import { MARGIN, Row, Section, ToggleRow } from '../../src/ui/Rows';
 import { colors, fonts } from '../../src/ui/theme';
-
-/** Un gruppo di righe, separate da un filetto tranne l'ultima. */
-function Section({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
-  const rows = Children.toArray(children);
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle} accessibilityRole="header">
-        {title}
-      </Text>
-      {intro ? <Text style={styles.intro}>{intro}</Text> : null}
-      {rows.map((row, i) => (
-        <View key={i} style={i < rows.length - 1 && styles.line}>
-          {row}
-        </View>
-      ))}
-    </View>
-  );
-}
-
-interface RowProps {
-  label: string;
-  note?: string;
-  testID?: string;
-}
-
-/** Riga toccabile: apre una schermata (`chevron`), mostra un valore o esegue un'azione. */
-function Row({ label, note, testID, value, chevron, onPress }: RowProps & { value?: string; chevron?: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={value ? `${label}, ${value}` : label}
-      accessibilityHint={note}
-      testID={testID}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-    >
-      <RowText label={label} note={note} />
-      {value ? <Text style={styles.value}>{value}</Text> : null}
-      {chevron ? <Icon name="chevron" size={18} color={colors.muto} /> : null}
-    </Pressable>
-  );
-}
-
-/** Interruttore: si tocca tutta la riga. */
-function ToggleRow({ label, note, testID, value, onChange }: RowProps & { value: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <Pressable
-      onPress={() => onChange(!value)}
-      accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
-      accessibilityLabel={label}
-      accessibilityHint={note}
-      testID={testID}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-    >
-      <RowText label={label} note={note} />
-      <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
-        <Switch value={value} trackColor={{ false: colors.filo, true: '#6B5420' }} thumbColor={value ? colors.ocra : colors.muto} />
-      </View>
-    </Pressable>
-  );
-}
-
-function RowText({ label, note }: { label: string; note?: string }) {
-  return (
-    <View style={styles.rowText}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      {note ? <Text style={styles.note}>{note}</Text> : null}
-    </View>
-  );
-}
 
 const shortDate = (iso: string) => `${Number(iso.slice(8))}/${Number(iso.slice(5, 7))}/${iso.slice(0, 4)}`;
 
@@ -193,12 +121,6 @@ export default function SettingsScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.title}>Impostazioni</Text>
 
-        <Section title="Lei">
-          <Row label="Note su di lei" note="Cibo, fiori, scorte e date importanti." chevron onPress={() => router.push('/notes')} testID="open-notes" />
-          <Row label="Cosa ho notato" chevron onPress={() => router.push('/insights')} testID="open-insights" />
-          <Row label="Statistiche" chevron onPress={() => router.push('/stats')} testID="open-stats" />
-        </Section>
-
         <Section title="Notifiche">
           <ToggleRow label="Notifiche" note="Al massimo tre a settimana." testID="set-notifications" value={s.notificationsEnabled} onChange={toggleNotifications} />
           {s.notificationsEnabled ? (
@@ -255,22 +177,9 @@ export default function SettingsScreen() {
   );
 }
 
-/** Margine della pagina: le righe lo coprono, così il tocco si vede da bordo a bordo. */
-const MARGIN = 22;
-
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.ink },
   scroll: { paddingTop: 8, paddingBottom: 40 },
   title: { fontFamily: fonts.fell, fontSize: 34, color: colors.osso, paddingHorizontal: MARGIN },
-  section: { marginTop: 34 },
-  sectionTitle: { fontFamily: fonts.fellSC, fontSize: 19, color: colors.ocra, letterSpacing: 0.6, marginBottom: 4, paddingHorizontal: MARGIN },
-  intro: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 22, color: colors.muto, paddingHorizontal: MARGIN, marginTop: 2, marginBottom: 4 },
-  line: { borderBottomWidth: 1, borderBottomColor: colors.divider },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 12, paddingHorizontal: MARGIN },
-  pressed: { backgroundColor: colors.notte },
-  rowText: { flex: 1 },
-  rowLabel: { fontFamily: fonts.ui, fontSize: 18, lineHeight: 24, color: colors.osso },
-  note: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 21, color: colors.muto, marginTop: 1 },
-  value: { fontFamily: fonts.ui, fontSize: 18, color: colors.ocra },
-  footer: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: colors.muto, marginTop: 36, paddingHorizontal: MARGIN },
+  footer: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 21, color: colors.muto, marginTop: 36, paddingHorizontal: MARGIN },
 });

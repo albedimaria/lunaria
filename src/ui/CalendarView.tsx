@@ -3,13 +3,15 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { endPeriod, removeCycle, setMood, startCycle, toggleIntimacy } from '../domain/actions';
 import { monthGrid } from '../domain/calendar';
+import { monthSummary } from '../domain/month';
 import { compareDates, monthOf, type ISODate } from '../domain/date';
 import { dayState } from '../domain/today';
 import type { AppState } from '../domain/types';
 import { CalendarGrid } from './CalendarGrid';
-import { MOOD_EMOJI, MOOD_LABEL, sheetDate } from './labels';
+import { dayMonth, MOOD_EMOJI, MOOD_LABEL, sheetDate } from './labels';
 import { MonthNav } from './MonthNav';
 import { MoodSheet } from './MoodSheet';
+import { Section, ValueRow } from './Rows';
 import { colors, fonts } from './theme';
 
 interface Props {
@@ -51,6 +53,7 @@ export function CalendarView({ state, today, update }: Props) {
         />
         <Text style={styles.press}>Tieni premuto un giorno per segnare un rapporto</Text>
         <Legend />
+        <MonthPanel state={state} year={year} month={month} today={today} />
       </ScrollView>
       {selected ? (
         <DayPanel
@@ -74,6 +77,33 @@ export function CalendarView({ state, today, update }: Props) {
           }}
         />
       ) : null}
+    </View>
+  );
+}
+
+/** «11–15 dicembre», o «30 novembre – 4 dicembre» a cavallo di due mesi. */
+function dateRange(from: ISODate, to: ISODate): string {
+  return from.slice(0, 7) === to.slice(0, 7) ? `${Number(from.slice(8))}–${dayMonth(to)}` : `${dayMonth(from)} – ${dayMonth(to)}`;
+}
+
+/** Il mese in breve, sotto la griglia. Senza dati non compare. */
+function MonthPanel({ state, year, month, today }: { state: AppState; year: number; month: number; today: ISODate }) {
+  const m = useMemo(() => monthSummary(state, year, month, today), [state, year, month, today]);
+  const rows = [
+    ...m.starts.map((d) => ({ label: 'Inizio del ciclo', value: dayMonth(d) })),
+    ...(m.nextStart ? [{ label: 'Prossimo ciclo', value: `circa ${dayMonth(m.nextStart)}` }] : []),
+    ...(m.ovulation ? [{ label: 'Ovulazione', value: dateRange(m.ovulation.from, m.ovulation.to) }] : []),
+    ...(m.intimacy ? [{ label: 'Rapporti', value: String(m.intimacy) }] : []),
+    ...(m.mood ? [{ label: 'Umore più frequente', value: MOOD_LABEL[m.mood] }] : []),
+  ];
+  if (!rows.length) return null;
+  return (
+    <View style={styles.month} testID="month-summary">
+      <Section title="Il mese">
+        {rows.map((r, i) => (
+          <ValueRow key={i} label={r.label} value={r.value} />
+        ))}
+      </Section>
     </View>
   );
 }
@@ -143,7 +173,7 @@ function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, updat
       <Text style={styles.sheetTitle}>{sheetDate(date)}</Text>
       <View style={[styles.row, styles.rowFirst]}>
         <Text style={styles.rowLabel}>Fase</Text>
-        <Text style={{ color: colors.ocra, fontFamily: fonts.ui, fontSize: 16 }}>
+        <Text style={{ color: colors.ocra, fontFamily: fonts.ui, fontSize: 15.5 }}>
           {info ? `${info.plant}${future ? ', prevista' : ''}` : '—'}
         </Text>
       </View>
@@ -198,6 +228,8 @@ const styles = StyleSheet.create({
   wrap: { flex: 1 },
   cal: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 280 },
   press: { fontFamily: fonts.ui, fontSize: 14, color: colors.muto, textAlign: 'center', marginTop: 6 },
+  /** Il calendario ha un margine suo: le righe arrivano ai bordi come nelle altre schermate. */
+  month: { marginHorizontal: -18, marginTop: -6 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 16 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   swatch: { width: 12, height: 12, borderRadius: 6 },
@@ -229,10 +261,10 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   rowFirst: { borderTopWidth: 0, marginTop: 6 },
-  rowLabel: { fontFamily: fonts.uiMedium, fontSize: 16, color: colors.muto },
-  rowValue: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso },
+  rowLabel: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.muto },
+  rowValue: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.osso },
   tog: { borderWidth: 1, borderColor: colors.filo, borderRadius: 16, paddingVertical: 5, paddingHorizontal: 12 },
   togOn: { borderColor: colors.ocra },
-  togText: { fontFamily: fonts.ui, fontSize: 15, color: colors.osso },
+  togText: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.osso },
   togTextOn: { color: colors.ocra },
 });

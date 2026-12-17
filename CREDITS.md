@@ -15,4 +15,5 @@ Tavole di pubblico dominio da Wikimedia Commons, ricolorate in ocra su nero con 
 ## Caratteri
 
 - **IM Fell English** e **IM Fell English SC**, di Igino Marini, da Google Fonts. SIL Open Font License 1.1.
+- **Libre Caslon Text**, di The Libre Caslon Text Project Authors, da Google Fonts. SIL Open Font License 1.1.
 - **Figtree**, di Erik Kennedy, da Google Fonts. SIL Open Font License 1.1.

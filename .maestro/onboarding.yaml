@@ -21,7 +21,7 @@ appId: com.albedimaria.lunaria
 - takeScreenshot: .maestro/screenshots/umore
 - tapOn:
     id: "mood-save"
-- assertVisible: "Umore 🥰"
+- assertVisible: "Affettuosa"
 - tapOn:
     id: "tab-calendar"
 - assertVisible:

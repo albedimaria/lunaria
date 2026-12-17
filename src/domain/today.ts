@@ -9,6 +9,8 @@ export interface DayState {
   cycleStart: ISODate;
   cycleDay: number;
   phase: Phase;
+  /** Giorni di mestruazione del ciclo di quel giorno: registrati o stimati. */
+  periodLength: number;
   plant: string;
   reading: Reading;
   /** Il giorno è oltre `today` e cade in un ciclo previsto. */
@@ -62,6 +64,7 @@ export function dayState(
     cycleStart: start,
     cycleDay: day,
     phase,
+    periodLength,
     plant: PLANTS[phase],
     reading: r,
     projected,

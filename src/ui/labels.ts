@@ -47,6 +47,12 @@ export function longDate(iso: string): string {
   return `${WEEKDAYS[wd]} ${d} ${MONTHS[m - 1]}`;
 }
 
+/** «17 dicembre» */
+export function dayMonth(iso: string): string {
+  const { m, d } = parts(iso);
+  return `${d} ${MONTHS[m - 1]}`;
+}
+
 /** «Mercoledì 17» */
 export function sheetDate(iso: string): string {
   const { d, wd } = parts(iso);

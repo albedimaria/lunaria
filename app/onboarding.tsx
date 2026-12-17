@@ -75,5 +75,5 @@ const styles = StyleSheet.create({
   actions: { marginTop: 'auto', gap: 10, paddingBottom: 20 },
   primary: { backgroundColor: colors.ocra, borderRadius: 24, paddingVertical: 14, alignItems: 'center' },
   primaryOff: { opacity: 0.35 },
-  primaryText: { fontFamily: fonts.uiSemi, fontSize: 17, color: colors.ink },
+  primaryText: { fontFamily: fonts.ui, fontSize: 16, color: colors.ink },
 });

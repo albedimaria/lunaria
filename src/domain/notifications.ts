@@ -1,10 +1,11 @@
+import { dateNotices } from './anniversary';
 import { addDays, compareDates, diffDays, type ISODate } from './date';
 import { predict } from './cycle';
 import { seeded } from './tips';
 import { dayState } from './today';
 import type { AppState, Band } from './types';
 
-export type NotificationKind = 'late' | 'arriving' | 'band' | 'daily';
+export type NotificationKind = 'date' | 'late' | 'arriving' | 'band' | 'daily';
 
 export interface NotificationLines {
   /** Frasi per l'arrivo in una nuova fascia del termometro. */
@@ -17,6 +18,8 @@ export interface NotificationLines {
   lateFirst: string;
   /** I giorni di ritardo successivi. */
   late: readonly string[];
+  /** Tre giorni prima di una data importante: `{nota}` prende il suo nome. */
+  dateSoon: string;
   /** Testo unico della versione discreta. */
   discreet: string;
 }
@@ -33,12 +36,15 @@ export interface PlannedNotification {
   moodActions: boolean;
 }
 
-export const HORIZON_DAYS = 14;
+/** L'app si apre di rado: il piano copre più di un ciclo, così le notifiche non si fermano da sole. */
+export const HORIZON_DAYS = 45;
 export const MAX_PER_WEEK = 3;
 /** Ogni quanti giorni ricordare il ritardo. */
 const LATE_EVERY = 3;
+/** Oltre questi promemoria di ritardo si tace, finché l'app non viene riaperta. */
+export const MAX_LATE = 4;
 
-const PRIORITY: Record<NotificationKind, number> = { late: 0, arriving: 1, band: 2, daily: 3 };
+const PRIORITY: Record<NotificationKind, number> = { date: 0, late: 1, arriving: 2, band: 3, daily: 4 };
 
 function pick(lines: readonly string[], seed: string): string {
   return lines[Math.floor(seeded(seed) * lines.length)];
@@ -75,8 +81,6 @@ export function planNotifications(
 ): PlannedNotification[] {
   const { settings } = state;
   if (!settings.notificationsEnabled) return [];
-  const prediction = predict(state.cycles, today);
-  if (!prediction.nextStart) return [];
   const hour = settings.notificationHour;
   const last = addDays(today, horizon - 1);
   const inRange = (d: ISODate) => compareDates(d, today) >= 0 && compareDates(d, last) <= 0;
@@ -93,9 +97,19 @@ export function planNotifications(
 
   const out: PlannedNotification[] = [];
 
+  // Date importanti: non dipendono dal ciclo.
+  for (const n of dateNotices(state.notes.dates, today, last)) {
+    out.push(make('date', n.on, lines.dateSoon.replace('{nota}', () => n.labels)));
+  }
+
+  const prediction = predict(state.cycles, today);
+  if (!prediction.nextStart) return applyWeeklyCap(out);
+
   // Ritardo: dal giorno dopo la previsione, ogni LATE_EVERY giorni.
+  let lateCount = 0;
   for (let d = addDays(prediction.nextStart, 1); compareDates(d, last) <= 0; d = addDays(d, LATE_EVERY)) {
     if (!inRange(d)) continue;
+    if (++lateCount > MAX_LATE) break;
     const first = diffDays(prediction.nextStart, d) === 1;
     out.push(make('late', d, first ? lines.lateFirst : pick(lines.late, d)));
   }

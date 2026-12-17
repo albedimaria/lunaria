@@ -46,6 +46,6 @@ const styles = StyleSheet.create({
   cell: { width: `${100 / 6}%`, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
   pressed: { backgroundColor: colors.divider },
   on: { backgroundColor: colors.ocra },
-  hour: { fontFamily: fonts.ui, fontSize: 20, color: colors.osso },
+  hour: { fontFamily: fonts.ui, fontSize: 18, color: colors.osso },
   hourOn: { color: colors.ink },
 });

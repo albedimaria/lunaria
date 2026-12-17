@@ -10,7 +10,7 @@ export function SubScreen({ title, children, testID }: { title: string; children
     <SafeAreaView style={styles.wrap} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" testID={testID}>
         <Pressable
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/settings'))}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/her'))}
           accessibilityRole="button"
           accessibilityLabel="Indietro"
           hitSlop={12}
@@ -30,6 +30,6 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.ink },
   scroll: { paddingHorizontal: 22, paddingTop: 8, paddingBottom: 40 },
   back: { alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center' },
-  backText: { fontFamily: fonts.ui, fontSize: 17, color: colors.muto },
+  backText: { fontFamily: fonts.ui, fontSize: 16, color: colors.muto },
   title: { fontFamily: fonts.fell, fontSize: 30, color: colors.osso, marginTop: 4 },
 });

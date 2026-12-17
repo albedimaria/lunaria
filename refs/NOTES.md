@@ -1,4 +1,16 @@
-# Direzione artistica: notturno botanico (v3)
+# Direzione artistica: notturno botanico (v4)
+
+Aggiornamento del 2026-12-17: Alberto ha scelto il «quadrante» tra i tre mock di `design/v4/oggi-v4.html`.
+
+- **Oggi:** un anello con un seme per giorno del ciclo (viola = mestruazione, cerchio ocra = ovulazione, seme grande col numero = oggi) e la pianta intera in mezzo. Tutto centrato. Il termometro è una riga in alto a destra.
+- **Azioni:** Ciclo, Rapporto e Umore hanno lo stesso peso, in una barra divisa da filetti. L'app si apre di rado: niente inviti a segnare l'umore ogni giorno.
+- **Lei:** scheda con la foglia, raccoglie note, date, ricorrenze e statistiche.
+- **Impostazioni e liste:** righe con filetto, niente pulsanti a pillola per le azioni rare.
+- **Caratteri:** IM Fell English per nomi, titoli e consigli; IM Fell English SC per i titoli di sezione; Libre Caslon Text per testi piccoli e numeri, perché in IM Fell l'1 sembra una I. Figtree non si usa più.
+
+---
+
+## Versione 3 (medaglione)
 
 Aggiornamento del 2026-12-17: mock in `design/notturno.html`, reference app in `refs/moodboard-2.html` (Co–Star, Purple Garden di Mother Design).
 

@@ -52,11 +52,11 @@ export function Dialog({ content: current, onClose }: { content: DialogContent |
 
 const styles = StyleSheet.create({
   title: { fontFamily: fonts.fell, fontSize: 26, lineHeight: 31, color: colors.osso, marginTop: 4 },
-  text: { fontFamily: fonts.ui, fontSize: 17, lineHeight: 24, color: colors.tipText, marginTop: 8 },
+  text: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 24, color: colors.tipText, marginTop: 8 },
   buttons: { flexDirection: 'row', gap: 10, marginTop: 22 },
   button: { flex: 1, minHeight: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
   pressed: { backgroundColor: colors.divider },
   primary: { backgroundColor: colors.ocra },
-  close: { fontFamily: fonts.ui, fontSize: 18, color: colors.osso },
-  action: { fontFamily: fonts.ui, fontSize: 18, color: colors.ink },
+  close: { fontFamily: fonts.ui, fontSize: 17, color: colors.osso },
+  action: { fontFamily: fonts.ui, fontSize: 17, color: colors.ink },
 });

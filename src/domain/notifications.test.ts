@@ -1,6 +1,6 @@
 import { NOTIFICATION_LINES } from '../content/notifications';
 import { addDays, compareDates } from './date';
-import { applyWeeklyCap, HORIZON_DAYS, planNotifications, type PlannedNotification } from './notifications';
+import { applyWeeklyCap, HORIZON_DAYS, MAX_LATE, planNotifications, type PlannedNotification } from './notifications';
 import { PLANTS } from './phase';
 import { DEFAULT_SETTINGS, EMPTY_NOTES, PHASES, type AppState, type Settings } from './types';
 
@@ -31,6 +31,7 @@ const allBodies = (): string[] => [
   ...Object.values(NOTIFICATION_LINES.band).flat(),
   ...NOTIFICATION_LINES.arriving,
   NOTIFICATION_LINES.arrivingWithSupplies.replace('{nota}', 'tisane e cioccolato'),
+  NOTIFICATION_LINES.dateSoon.replace('{nota}', 'il suo compleanno'),
   NOTIFICATION_LINES.lateFirst,
   ...NOTIFICATION_LINES.late,
   NOTIFICATION_LINES.discreet,
@@ -77,6 +78,25 @@ describe('piano delle notifiche', () => {
     expect(late[0]).toMatchObject({ date: '2026-12-30', body: 'Ciclo previsto ieri.', periodActions: true });
     expect(late.length).toBeGreaterThan(1);
     expect(late[1].body).not.toBe('Ciclo previsto ieri.');
+  });
+
+  test('se l’app resta chiusa un mese, le notifiche continuano ad arrivare', () => {
+    const ns = plan(state(['2026-12-01']), '2026-12-03');
+    expect(ns.some((n) => n.date > '2027-01-03')).toBe(true);
+    // il ritardo non insiste all'infinito
+    expect(ns.filter((n) => n.kind === 'late')).toHaveLength(MAX_LATE);
+    expect(maxInAnyWeek(ns)).toBeLessThanOrEqual(3);
+  });
+
+  test('date importanti: tre giorni prima, anche senza cicli', () => {
+    const notes = { ...EMPTY_NOTES, dates: [{ label: 'il suo compleanno', date: '12-24' }] };
+    const ns = plan({ ...state([]), notes }, '2026-12-17');
+    expect(ns).toMatchObject([{ kind: 'date', date: '2026-12-21', body: 'Tra tre giorni: il suo compleanno.', periodActions: false, moodActions: false }]);
+    // ha la precedenza sul resto e resta una al giorno
+    const full = plan({ ...state(['2026-12-01'], { daily: true }), notes }, '2026-12-17');
+    expect(full.filter((n) => n.date === '2026-12-21').map((n) => n.kind)).toEqual(['date']);
+    const discreet = plan({ ...state([], { discreet: true }), notes }, '2026-12-17');
+    expect(discreet[0].body).toBe(NOTIFICATION_LINES.discreet);
   });
 
   test('già in ritardo: nessun «in arrivo», il ritardo continua', () => {
