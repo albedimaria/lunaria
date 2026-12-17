@@ -4,7 +4,7 @@ Lunaria is an Android app for one person: the partner of someone with a menstrua
 
 The app works offline, with no account, server, analytics or AI. Your partner installs nothing.
 
-The interface is in Italian. Lunaria is in development and the first APK is not out yet.
+The interface is in Italian. Download the APK from [Releases](https://github.com/albedimaria/lunaria/releases).
 
 ![Mock of the Today, Calendar and Mood screens](docs/mock-notturno.png)
 
