@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TIPS } from '../../src/content/tips';
+import { PHASE_WHY, TIPS } from '../../src/content/tips';
 import {
   endPeriod,
   hasIntimacy,
@@ -87,6 +87,9 @@ export default function Today() {
           <>
             <Text style={styles.tip} testID="tip">
               {tip.text}
+            </Text>
+            <Text style={styles.why} testID="tip-why">
+              {PHASE_WHY[day.phase]}
             </Text>
             <View style={styles.vote}>
               <Pill
@@ -198,6 +201,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     marginHorizontal: 34,
   },
+  why: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: colors.muto, textAlign: 'center', marginTop: 8, marginHorizontal: 40 },
   vote: { flexDirection: 'row', gap: 8, justifyContent: 'center', marginTop: 14 },
   quick: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingBottom: 16, paddingTop: 8 },
   q: { flex: 1, paddingHorizontal: 4 },

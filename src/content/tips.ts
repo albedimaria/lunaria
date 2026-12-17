@@ -113,3 +113,12 @@ export const TIPS: readonly Tip[] = (Object.keys(raw) as unknown as Band[]).flat
     return phases ? { id, text, band, phases } : { id, text, band };
   });
 });
+
+/** Riga sotto il consiglio: il motivo, legato alla fase del ciclo. */
+export const PHASE_WHY: Record<Phase, string> = {
+  mestruale: 'Nei giorni del ciclo lei ha meno energia e spesso qualche dolore.',
+  follicolare: 'Dopo il ciclo la sua energia torna a salire.',
+  ovulazione: 'Intorno all’ovulazione lei ha più energia e più desiderio.',
+  luteale: 'Nella seconda metà del ciclo la sua energia cala a poco a poco.',
+  premestruale: 'Nei giorni prima del ciclo lei è più stanca e più sensibile.',
+};

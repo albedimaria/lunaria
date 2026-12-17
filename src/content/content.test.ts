@@ -1,6 +1,6 @@
 import { candidates } from '../domain/tips';
 import { BANDS, PHASES } from '../domain/types';
-import { TIPS } from './tips';
+import { PHASE_WHY, TIPS } from './tips';
 
 describe('raccolta dei consigli', () => {
   test('almeno 80 consigli, almeno 15 per fascia', () => {
@@ -26,6 +26,15 @@ describe('raccolta dei consigli', () => {
     for (const t of TIPS) {
       expect(t.text.length).toBeLessThanOrEqual(80);
       expect(t.text).toMatch(/\.$/);
+    }
+  });
+});
+
+describe('motivo per fase', () => {
+  test('una riga per ogni fase, senza parole vietate', () => {
+    for (const phase of PHASES) {
+      expect(PHASE_WHY[phase]).toMatch(/\.$/);
+      expect(PHASE_WHY[phase]).not.toMatch(/davvero|ogni volta/i);
     }
   });
 });
