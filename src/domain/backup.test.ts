@@ -37,3 +37,24 @@ describe('backup JSON', () => {
     expect(s.settings).toEqual(DEFAULT_SETTINGS);
   });
 });
+
+describe('backup con doppioni', () => {
+  it('tiene una sola riga per data, ciclo e voto', () => {
+    const dup: AppState = {
+      ...EMPTY_STATE,
+      cycles: [{ start: '2026-11-01', end: null }, { start: '2026-11-01', end: '2026-11-05' }],
+      days: [
+        { date: '2026-11-02', mood: 'serena', intimacy: false },
+        { date: '2026-11-02', mood: 'stanca', intimacy: true },
+      ],
+      votes: [
+        { tipId: 'a', date: '2026-11-02', vote: 1 },
+        { tipId: 'a', date: '2026-11-02', vote: -1 },
+      ],
+    };
+    const back = parseBackup(serialize(dup, new Date('2026-12-17T00:00:00Z')));
+    expect(back.cycles).toEqual([{ start: '2026-11-01', end: '2026-11-05' }]);
+    expect(back.days).toEqual([{ date: '2026-11-02', mood: 'stanca', intimacy: true }]);
+    expect(back.votes).toHaveLength(1);
+  });
+});

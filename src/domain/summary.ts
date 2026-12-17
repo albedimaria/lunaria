@@ -17,7 +17,14 @@ export function summarize(state: AppState, today: ISODate, tips: readonly Tip[])
   const prediction = predict(state.cycles, today);
   const day = dayState(state, today, today, prediction);
   const tip = day
-    ? pickTip({ tips, band: day.reading.band, phase: day.phase, date: today, votes: state.votes })
+    ? pickTip({
+        tips,
+        band: day.reading.band,
+        phase: day.phase,
+        date: today,
+        // i voti di oggi non cambiano il consiglio già mostrato
+        votes: state.votes.filter((v) => v.date < today),
+      })
     : null;
   return { prediction, day, tip, daysToNext: daysUntilNext(prediction, today) };
 }

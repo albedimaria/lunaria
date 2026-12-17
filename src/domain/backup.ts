@@ -21,18 +21,24 @@ export interface BackupFile extends AppState {
 
 export class BackupError extends Error {}
 
-/** Ordina e ripulisce lo stato, così due stati uguali hanno la stessa forma. */
+function lastBy<T>(items: readonly T[], key: (t: T) => string): T[] {
+  const m = new Map<string, T>();
+  for (const it of items) m.set(key(it), it);
+  return [...m.values()];
+}
+
+/** Ordina, toglie i doppioni (vince l'ultimo) e ripulisce: due stati uguali hanno la stessa forma. */
 export function normalize(state: AppState): AppState {
-  const days = state.days
+  const days = lastBy(state.days, (d) => d.date)
     .filter((d) => d.mood !== null || d.intimacy)
     .map((d) => ({ date: d.date, mood: d.mood, intimacy: d.intimacy }))
     .sort((a, b) => compareDates(a.date, b.date));
   return {
-    cycles: state.cycles
+    cycles: lastBy(state.cycles, (c) => c.start)
       .map((c) => ({ start: c.start, end: c.end }))
       .sort((a, b) => compareDates(a.start, b.start)),
     days,
-    votes: state.votes
+    votes: lastBy(state.votes, (v) => `${v.tipId}|${v.date}`)
       .map((v) => ({ tipId: v.tipId, date: v.date, vote: v.vote }))
       .sort((a, b) => compareDates(a.date, b.date) || a.tipId.localeCompare(b.tipId)),
     settings: { ...DEFAULT_SETTINGS, ...state.settings },

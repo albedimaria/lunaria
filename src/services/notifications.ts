@@ -12,6 +12,7 @@ export const ACTION_STARTED = 'period-started';
 export const ACTION_NOT_YET = 'period-not-yet';
 
 let configured = false;
+const PLAN_ID = /^(late|arriving|band|daily)-/;
 
 /** Canale, azioni e comportamento in primo piano. Idempotente. */
 export async function configureNotifications(): Promise<void> {
@@ -63,7 +64,11 @@ function atHour(date: ISODate, hour: number): Date {
 /** Cancella e riprogramma tutto secondo il piano del dominio. */
 export async function scheduleAll(state: AppState, today: ISODate): Promise<number> {
   await configureNotifications();
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  // cancella solo le notifiche del piano, non quella di prova
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  for (const n of scheduled) {
+    if (PLAN_ID.test(n.identifier)) await Notifications.cancelScheduledNotificationAsync(n.identifier);
+  }
   if (!state.settings.notificationsEnabled) return 0;
   const perm = await Notifications.getPermissionsAsync();
   if (!perm.granted) return 0;

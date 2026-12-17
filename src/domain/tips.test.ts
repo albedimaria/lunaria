@@ -54,3 +54,14 @@ describe('selezione dei consigli', () => {
     expect(t?.id).toBe('b');
   });
 });
+
+describe('consiglio di oggi', () => {
+  it('non cambia dopo un voto dato oggi', () => {
+    const { summarize } = require('./summary') as typeof import('./summary');
+    const { TIPS } = require('../content/tips') as typeof import('../content/tips');
+    const state = { ...require('./types').EMPTY_STATE, cycles: [{ start: '2026-12-01', end: null }] };
+    const before = summarize(state, '2026-12-17', TIPS).tip!;
+    const voted = { ...state, votes: [{ tipId: before.id, date: '2026-12-17', vote: -1 }] };
+    expect(summarize(voted, '2026-12-17', TIPS).tip!.id).toBe(before.id);
+  });
+});

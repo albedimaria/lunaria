@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState as RNAppState } from 'react-native';
+import { Alert, AppState as RNAppState } from 'react-native';
 import { localISODate, type ISODate } from '../domain/date';
 import { EMPTY_STATE, type AppState } from '../domain/types';
 import { openDb } from '../db/expo';
@@ -40,7 +40,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // A mezzanotte o al ritorno in primo piano il giorno può essere cambiato.
+  // A mezzanotte, con l'app aperta, passa al giorno nuovo.
+  useEffect(() => {
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+    const t = setTimeout(() => {
+      const d = localISODate();
+      setToday(d);
+      afterChange(ref.current, d);
+    }, midnight.getTime() - now.getTime());
+    return () => clearTimeout(t);
+  }, [today]);
+
+  // Al ritorno in primo piano il giorno può essere cambiato.
   useEffect(() => {
     const sub = RNAppState.addEventListener('change', (s) => {
       if (s !== 'active') return;
@@ -54,10 +66,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const commit = useCallback(async (next: AppState) => {
+    const prev = ref.current;
     ref.current = next;
     setState(next);
-    const db = await openDb();
-    await saveState(db, next);
+    try {
+      await saveState(await openDb(), next);
+    } catch (e) {
+      ref.current = prev;
+      setState(prev);
+      Alert.alert('Salvataggio non riuscito', String(e instanceof Error ? e.message : e));
+      return;
+    }
     afterChange(next, localISODate());
   }, []);
 

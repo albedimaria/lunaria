@@ -23,6 +23,9 @@ import { Pill } from '../../src/ui/Pill';
 import { Sheet } from '../../src/ui/Sheet';
 import { colors, fonts } from '../../src/ui/theme';
 
+const MAX_PERIOD_DAYS = 12;
+const MIN_GAP_DAYS = 10;
+
 export default function Today() {
   const { state, today, update } = useApp();
   const summary = useMemo(() => summarize(state, today, TIPS), [state, today]);
@@ -65,7 +68,10 @@ export default function Today() {
   const vote = tip ? todayVote(state, tip.id, today) : null;
   const current = state.cycles.find((c) => c.start === day.cycleStart);
   const startedToday = day.cycleStart === today;
-  const canEnd = day.phase === 'mestruale' && !startedToday;
+  /** La fine si può segnare nei primi giorni del ciclo, anche oltre la durata media. */
+  const canEnd = !startedToday && day.cycleDay <= MAX_PERIOD_DAYS;
+  /** Un nuovo inizio a pochi giorni dal precedente è quasi sempre un tocco per errore. */
+  const canStart = day.cycleDay > MIN_GAP_DAYS;
 
   return (
     <SafeAreaView style={styles.wrap} edges={['top']}>
@@ -140,7 +146,7 @@ export default function Today() {
       <Sheet visible={cycleOpen} onClose={() => setCycleOpen(false)} testID="cycle-sheet">
         <Text style={styles.sheetTitle}>Ciclo</Text>
         <View style={styles.sheetActions}>
-          {!startedToday ? (
+          {startedToday ? null : canStart ? (
             <Pill
               label="È iniziato oggi"
               testID="cycle-start-today"
@@ -150,7 +156,8 @@ export default function Today() {
                 update((s) => startCycle(s, today));
               }}
             />
-          ) : (
+          ) : null}
+          {startedToday ? (
             <Pill
               label="Togli l’inizio di oggi"
               onPress={() => {
@@ -158,7 +165,7 @@ export default function Today() {
                 update((s) => removeCycle(s, today));
               }}
             />
-          )}
+          ) : null}
           {canEnd && current ? (
             <Pill
               label={current.end === today ? 'Fine segnata oggi' : 'È finito oggi'}

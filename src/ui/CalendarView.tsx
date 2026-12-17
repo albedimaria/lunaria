@@ -131,7 +131,8 @@ function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, updat
   const info = dayState(state, date, today);
   const log = state.days.find((d) => d.date === date);
   const cycle = state.cycles.find((c) => c.start === date);
-  const inPeriod = info?.phase === 'mestruale' && !info.projected && info.cycleStart !== date;
+  // la fine si segna nei primi 12 giorni del ciclo, anche oltre la durata stimata
+  const inPeriod = !!info && !info.projected && info.cycleStart !== date && info.cycleDay <= 12;
   const owner = info ? state.cycles.find((c) => c.start === info.cycleStart) : undefined;
 
   return (

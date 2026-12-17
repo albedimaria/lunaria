@@ -6,6 +6,7 @@ import { startCycle, updateSettings } from '../src/domain/actions';
 import { monthGrid } from '../src/domain/calendar';
 import { compareDates, monthOf, type ISODate } from '../src/domain/date';
 import { EMPTY_STATE } from '../src/domain/types';
+import { ensurePermission } from '../src/services/notifications';
 import { useApp } from '../src/state/AppProvider';
 import { CalendarGrid } from '../src/ui/CalendarGrid';
 import { longDate } from '../src/ui/labels';
@@ -27,6 +28,7 @@ export default function Onboarding() {
       return updateSettings(withCycle, { onboarded: true });
     });
     router.replace('/');
+    ensurePermission().catch(() => {});
   };
 
   return (
