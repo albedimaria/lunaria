@@ -6,18 +6,26 @@ The app works offline, with no account, server, analytics or AI. Your partner in
 
 The interface is in Italian. Download the APK from [Releases](https://github.com/albedimaria/lunaria/releases).
 
-![Mock of the Today, Calendar and Mood screens](docs/mock-notturno.png)
+<p>
+  <img src="docs/screenshots/today.png" width="200" alt="Today: the mandrake medallion, the thermometer seeds and the tip of the day">
+  <img src="docs/screenshots/calendar.png" width="200" alt="Calendar with logged, predicted and ovulation days">
+  <img src="docs/screenshots/insights.png" width="200" alt="What I noticed: cycle regularity and recurring moods">
+  <img src="docs/screenshots/stats.png" width="200" alt="Statistics: length of each cycle with its period days">
+</p>
 
-*Design mock from `design/notturno.html`. Emulator screenshots will replace it.*
+*Emulator screenshots with demo data.*
 
 ## Features
 
-- **Today:** the thermometer, the tip of the day with 👍/👎, the phase, the cycle day and a countdown to the next period. Quick buttons log a period, sex or a mood.
-- **Calendar:** logged and predicted periods, ovulation, sex and a mood emoji on each day. Long-press a day to mark or unmark sex.
-- **Prediction:** the average length of the last 6 cycles. With no history the app assumes 28 days with 5 of bleeding, and it shows ±2 days of uncertainty until you have logged 3 cycles. It places ovulation 14 days before the next period. The app shows the fertile window for information.
-- **Thermometer:** each phase sets a base value. The moods you logged on the same cycle day in past cycles pull it up or down.
-- **Tips:** about 80 fixed tips, grouped by thermometer band and phase. Tips you rate 👍 come back more often, tips you rate 👎 less.
-- **Notifications:** local, at most 2 or 3 a week. They cover a change of band, a period due in 2 days, and a late period with an "It started" action. The text names the mood and the tip, never the cycle day or the phase. A discreet mode and a daily reminder sit in Settings, off by default.
+- **Today:** the thermometer, the tip of the day with 👍/👎 and one line on why it fits the phase, the cycle day and a countdown to the next period. Quick buttons log a period, sex or a mood.
+- **Calendar:** logged periods, ovulation, sex and a mood emoji on each day. Predicted days fade with their probability. Long-press a day to mark or unmark sex.
+- **Prediction:** a weighted average of the last 8 cycles, with a margin the app estimates from your own data. With no history it assumes 28 days with 5 of bleeding. It places ovulation 14 days before the next period and shows the fertile window for information.
+- **Thermometer:** each phase sets a base value. After 3 complete cycles the app follows your mood history by position in the cycle and by day of the week.
+- **What I noticed:** cycle regularity, period length and the mood that recurs in each phase. With too little data the screen stays empty.
+- **Statistics:** a chart of every cycle's length with its period days and the average.
+- **Notes about her:** food, flowers, what cheers her up, supplies, important dates. Some tips use them when they exist.
+- **Tips:** a fixed collection grouped by thermometer band and phase, with extra ones for Saturday and Sunday. Tips you rate 👍 come back more often, tips you rate 👎 less.
+- **Notifications:** local, at most 3 a week. They cover a change of band, a period due in 2 days with the supplies from your notes, and a late period with an "It started" action. Thermometer notifications carry three mood buttons. The text names the mood and the tip, never the cycle day or the phase. Settings has a discreet mode, which also hides the mood buttons, and a daily reminder. Both are off by default.
 - **Fingerprint lock:** optional, off by default.
 - **Widget:** the thermometer and the tip on your home screen.
 - **First run:** one question about when the last period started. If you don't remember, you tap "It started today" when it comes.
@@ -26,7 +34,7 @@ Out of scope: partner mode, sync, symptoms, basal temperature, contraception, iO
 
 ## Look
 
-The direction is a botanical nocturne in ink black, ochre and lunaria violet. A medallion in the middle of Today holds an engraving of the plant for the current phase: poppy, honesty (*Lunaria*), belladonna, mandrake and monkshood. Five ochre seeds on its lower arc mark the thermometer. Plant names and tips use IM Fell English; the interface uses Figtree.
+The direction is a botanical nocturne in ink black, ochre and lunaria violet. A medallion in the middle of Today holds an engraving of the plant for the current phase: poppy, honesty (*Lunaria*), belladonna, mandrake and monkshood. Seven ochre seeds on its lower arc mark the thermometer, from 🧸 on the left to 🔥 on the right. The whole interface is set in IM Fell English, with the small-caps cut for the name.
 
 The engravings are public-domain plates from Wikimedia Commons, recoloured in ochre:
 
@@ -44,7 +52,7 @@ The engravings are public-domain plates from Wikimedia Commons, recoloured in oc
 - react-native-android-widget
 - EAS Build, and EAS Update through expo-updates with a fingerprint runtime version
 
-The domain logic (prediction, phase, thermometer, tip selection, notification plan) lives in `src/domain/` as plain TypeScript with Jest tests.
+The domain logic (prediction, phase, thermometer, insights, tip selection, notification plan, backup rotation) lives in `src/domain/` as plain TypeScript with Jest tests.
 
 ## Build
 
@@ -73,7 +81,7 @@ EAS manages the signing key. Keep the same key for every build: a new one forces
 
 ## Privacy
 
-Your data stays on the phone, in a local SQLite database. The app makes no network requests apart from expo-updates checking for a new bundle. To back up, export a JSON file from Settings and import it on the new phone.
+Your data stays on the phone, in a local SQLite database. The app makes no network requests apart from expo-updates checking for a new bundle. Every week the app saves a copy on the phone and keeps the last 4; you restore one from Settings. To move to a new phone, export a JSON file from Settings and import it there. Version 2 files include your notes, and the app still imports version 1 files.
 
 ## License
 
