@@ -22,7 +22,7 @@ export async function runAutoBackup(state: AppState, today: ISODate): Promise<IS
   if (!isBackupDue(names(dir), today)) return null;
   const file = new File(dir, autoBackupName(today));
   if (!file.exists) file.create();
-  file.write(serialize(state));
+  await file.write(serialize(state));
   for (const old of backupsToPrune(names(dir))) {
     const f = new File(dir, old);
     if (f.exists) f.delete();

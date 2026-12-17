@@ -71,11 +71,17 @@ export default function SettingsScreen() {
   const s = state.settings;
   const [autoCopies, setAutoCopies] = useState<string[]>([]);
   useEffect(() => {
-    try {
-      setAutoCopies(listAutoBackups());
-    } catch {
-      setAutoCopies([]);
-    }
+    const read = () => {
+      try {
+        setAutoCopies(listAutoBackups());
+      } catch {
+        setAutoCopies([]);
+      }
+    };
+    read();
+    // la copia della settimana viene scritta poco dopo la modifica (vedi sync.ts)
+    const t = setTimeout(read, 1500);
+    return () => clearTimeout(t);
   }, [state]);
   const set = (patch: Partial<Settings>) => update((st) => updateSettings(st, patch));
 

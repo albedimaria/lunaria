@@ -34,6 +34,8 @@ export default function NotesScreen() {
   const [day, setDay] = useState('');
   const latest = useRef(draft);
   latest.current = draft;
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   const save = (patch: Partial<Notes>) => update((s) => updateNotes(s, patch));
 
@@ -41,7 +43,8 @@ export default function NotesScreen() {
   useEffect(
     () => () => {
       const d = latest.current;
-      update((s) => (FIELDS.some(({ field }) => s.notes[field] !== d[field]) ? updateNotes(s, d) : s));
+      const s = stateRef.current;
+      if (FIELDS.some(({ field }) => s.notes[field] !== d[field])) update((st) => updateNotes(st, d));
     },
     [update],
   );
@@ -50,6 +53,11 @@ export default function NotesScreen() {
     const md = parseDayMonth(day);
     if (!label.trim() || !md) {
       Alert.alert('Data non valida', 'Scrivi che cosa si festeggia e il giorno nella forma gg/mm.');
+      return;
+    }
+    if (draft.dates.some((d) => d.date === md && d.label === label.trim())) {
+      setLabel('');
+      setDay('');
       return;
     }
     const dates = [...draft.dates, { label: label.trim(), date: md }];

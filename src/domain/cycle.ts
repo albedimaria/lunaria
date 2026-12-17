@@ -194,7 +194,6 @@ export function periodChance(p: Prediction, today: ISODate, date: ISODate, horiz
     if (off < -4 * sd - 1) break;
     // inizio tra (date - periodLength, date]: il giorno cade dentro la mestruazione
     const pk = normalCdf((off + 0.5) / sd) - normalCdf((off - p.periodLength + 0.5) / sd);
-    // in ritardo l'inizio non può cadere prima di oggi: la massa si concentra da oggi in poi
     chance = Math.max(chance, pk);
   }
   return Math.min(1, chance);

@@ -33,7 +33,8 @@ export function CycleChart({ stats, average }: { stats: readonly CycleStat[]; av
           {stats.map((s, i) => {
             const cx = slot * i + slot / 2;
             const x = cx - bar / 2;
-            const month = MONTHS[Number(s.start.slice(5, 7)) - 1];
+            // giorno e mese d'inizio: due cicli nello stesso mese restano distinguibili
+            const month = `${Number(s.start.slice(8, 10))} ${MONTHS[Number(s.start.slice(5, 7)) - 1]}`;
             return (
               <G key={s.start}>
                 <Rect x={x} y={y(s.length)} width={bar} height={plot * (s.length / max)} rx={3} fill="none" stroke={colors.viola} strokeWidth={1.2} />
