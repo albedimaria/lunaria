@@ -94,6 +94,15 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "657a8283-896a-44e7-8bed-bb9e74910b0e"
+      }
+    },
+    "owner": "albertodimaria",
+    "updates": {
+      "url": "https://u.expo.dev/657a8283-896a-44e7-8bed-bb9e74910b0e"
     }
   }
 }
