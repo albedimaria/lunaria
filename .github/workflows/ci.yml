@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pending until the app scaffold (package.json) is committed.
+      - name: Check for package.json
+        id: pkg
+        run: |
+          if [ -f package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "::notice::No package.json yet, skipping checks"; fi
+
+      - uses: actions/setup-node@v4
+        if: steps.pkg.outputs.present == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        if: steps.pkg.outputs.present == 'true'
+        run: npm ci
+
+      - name: Typecheck
+        if: steps.pkg.outputs.present == 'true'
+        run: npx tsc --noEmit
+
+      - name: Test
+        if: steps.pkg.outputs.present == 'true'
+        run: npx jest --ci
