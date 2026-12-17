@@ -1,16 +1,26 @@
 import { TIPS } from '../content/tips';
 import { localISODate, type ISODate } from '../domain/date';
+import { dialDays } from '../domain/dial';
 import { summarize } from '../domain/summary';
 import { tipText } from '../domain/tips';
 import type { AppState } from '../domain/types';
-import { COMPACT_HEIGHT, LunariaWidget } from './LunariaWidget';
+import { LunariaWidget } from './LunariaWidget';
+import type { WidgetSize } from './layout';
 
 export const WIDGET_NAME = 'Lunaria';
 
-/** `height` in dp, da widgetInfo: sotto COMPACT_HEIGHT il widget è alto una riga. */
-export function renderWidgetFor(state: AppState, today: ISODate = localISODate(), height?: number) {
-  const s = summarize(state, today, TIPS);
-  return <LunariaWidget tip={s.tip ? tipText(s.tip, state.notes) : null} value={s.day?.reading.value ?? null} phase={s.day?.phase ?? null}
-      compact={height !== undefined && height < COMPACT_HEIGHT}
-    />;
+/** `size` arriva da Android: il widget si disegna per lo spazio che ha. */
+export function renderWidgetFor(state: AppState, size: WidgetSize, today: ISODate = localISODate()) {
+  const { day, prediction, tip } = summarize(state, today, TIPS);
+  return (
+    <LunariaWidget
+      tip={tip ? tipText(tip, state.notes) : null}
+      cycle={
+        day
+          ? { days: dialDays(day.cycleDay, prediction.cycleLength, day.periodLength), phase: day.phase, value: day.reading.value }
+          : null
+      }
+      size={{ width: size.width, height: size.height }}
+    />
+  );
 }

@@ -9,11 +9,11 @@ export const PLANT_PLATE: Record<Phase, { source: number; ratio: number }> = {
   premestruale: { source: require('../../assets/plants/plate/aconito.webp'), ratio: 0.721 },
 };
 
-/** Incisioni quadrate per il widget (scripts/recolor-plants.py). */
-export const PLANT_IMAGE_SMALL: Record<Phase, number> = {
-  mestruale: require('../../assets/plants/papavero-small.png'),
-  follicolare: require('../../assets/plants/lunaria-small.png'),
-  ovulazione: require('../../assets/plants/belladonna-small.png'),
-  luteale: require('../../assets/plants/mandragora-small.png'),
-  premestruale: require('../../assets/plants/aconito-small.png'),
+/** Le stesse tavole in piccolo, in PNG: il widget non passa da expo-image. */
+export const PLANT_PLATE_SMALL: Record<Phase, number> = {
+  mestruale: require('../../assets/plants/plate-small/papavero.png'),
+  follicolare: require('../../assets/plants/plate-small/lunaria.png'),
+  ovulazione: require('../../assets/plants/plate-small/belladonna.png'),
+  luteale: require('../../assets/plants/plate-small/mandragora.png'),
+  premestruale: require('../../assets/plants/plate-small/aconito.png'),
 };

@@ -10,7 +10,7 @@ export async function widgetTaskHandler(props: WidgetTaskHandlerProps): Promise<
     case 'WIDGET_UPDATE':
     case 'WIDGET_RESIZED': {
       const state = await loadState(await openDb());
-      props.renderWidget(renderWidgetFor(state, undefined, props.widgetInfo.height));
+      props.renderWidget(renderWidgetFor(state, props.widgetInfo));
       break;
     }
     default:

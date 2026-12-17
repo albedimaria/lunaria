@@ -6,5 +6,5 @@ import { renderWidgetFor, WIDGET_NAME } from './render';
 
 export async function updateWidget(state: AppState, today: ISODate): Promise<void> {
   if (Platform.OS !== 'android') return;
-  await requestWidgetUpdate({ widgetName: WIDGET_NAME, renderWidget: (info) => renderWidgetFor(state, today, info.height) });
+  await requestWidgetUpdate({ widgetName: WIDGET_NAME, renderWidget: (info) => renderWidgetFor(state, info, today) });
 }
