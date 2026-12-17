@@ -41,6 +41,9 @@ function Root() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ink }, animation: 'fade' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
+        <Stack.Screen name="notes" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="insights" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="stats" options={{ animation: 'slide_from_right' }} />
       </Stack>
     </LockGate>
   );

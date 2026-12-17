@@ -26,7 +26,7 @@ const raw: Record<Band, (string | [string, Phase[]] | Entry)[]> = {
     ['Rispondi con calma anche se il tono è brusco.', ['premestruale']],
     'Libera la sua sera da una faccenda di casa.',
     'Scaldale il pigiama sul termosifone prima di andare a letto.',
-    { text: 'Ordina dal suo ristorante preferito e apparecchia tu.', note: ['food', 'Ordina la sua cena preferita e apparecchia tu: {nota}.'] },
+    { text: 'Ordina dal suo ristorante preferito e apparecchia tu.', note: ['food', 'Stasera ordina la sua cena preferita: {nota}.'] },
     'Accarezzale i capelli finché non si addormenta.',
     ['Chiedile se le serve qualcosa dalla farmacia.', ['mestruale']],
     ['Rimanda alla settimana prossima le discussioni che possono aspettare.', ['premestruale']],
@@ -114,7 +114,7 @@ const raw: Record<Band, (string | [string, Phase[]] | Entry)[]> = {
 const weekend: Record<Band, string[]> = {
   0: [
     'Sabato mattina lasciala dormire e pensa tu alla colazione.',
-    'Fai tu le commissioni del sabato, così lei resta a casa.',
+    'Sabato fai tu le commissioni e lasciale la mattina libera.',
     'Porta la colazione a letto e rimanda ogni impegno a dopo pranzo.',
   ],
   1: [

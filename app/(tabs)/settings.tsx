@@ -4,6 +4,8 @@ import { File, Paths } from 'expo-file-system';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as Sharing from 'expo-sharing';
 import * as Updates from 'expo-updates';
+import { router, type Href } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { requestPinWidget } from 'react-native-android-widget';
 import type { ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -11,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { updateSettings } from '../../src/domain/actions';
 import { BackupError, parseBackup, serialize } from '../../src/domain/backup';
 import type { Settings } from '../../src/domain/types';
+import { listAutoBackups, readAutoBackup } from '../../src/services/autobackup';
 import { ensurePermission, sendTestNotification } from '../../src/services/notifications';
 import { useApp } from '../../src/state/AppProvider';
 import { WIDGET_NAME } from '../../src/widget/render';
@@ -38,6 +41,18 @@ function Row({ label, note, children }: { label: string; note?: string; children
   );
 }
 
+function Link({ label, note, href, testID }: { label: string; note?: string; href: Href; testID?: string }) {
+  return (
+    <Pressable onPress={() => router.push(href)} accessibilityRole="button" testID={testID} style={({ pressed }) => pressed && { opacity: 0.7 }}>
+      <Row label={label} note={note}>
+        <Text style={styles.chevron}>›</Text>
+      </Row>
+    </Pressable>
+  );
+}
+
+const shortDate = (iso: string) => `${Number(iso.slice(8))}/${Number(iso.slice(5, 7))}/${iso.slice(0, 4)}`;
+
 function Toggle({ value, onChange, testID, label }: { value: boolean; onChange: (v: boolean) => void; testID?: string; label: string }) {
   return (
     <Switch
@@ -54,6 +69,14 @@ function Toggle({ value, onChange, testID, label }: { value: boolean; onChange: 
 export default function SettingsScreen() {
   const { state, today, update, replace } = useApp();
   const s = state.settings;
+  const [autoCopies, setAutoCopies] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      setAutoCopies(listAutoBackups());
+    } catch {
+      setAutoCopies([]);
+    }
+  }, [state]);
   const set = (patch: Partial<Settings>) => update((st) => updateSettings(st, patch));
 
   const toggleNotifications = async (on: boolean) => {
@@ -106,6 +129,24 @@ export default function SettingsScreen() {
     }
   };
 
+  const restoreAuto = async () => {
+    const latest = autoCopies[0];
+    if (!latest) return;
+    try {
+      const restored = await readAutoBackup(latest);
+      Alert.alert(
+        'Ripristinare la copia automatica?',
+        `La copia del ${shortDate(latest)} contiene ${restored.cycles.length} cicli e ${restored.days.length} giorni segnati. I dati attuali verranno sostituiti.`,
+        [
+          { text: 'Annulla', style: 'cancel' },
+          { text: 'Ripristina', style: 'destructive', onPress: () => replace(restored) },
+        ],
+      );
+    } catch (e) {
+      Alert.alert('Copia non leggibile', e instanceof BackupError ? e.message : String(e));
+    }
+  };
+
   const testNotification = async () => {
     try {
       await sendTestNotification(s.discreet);
@@ -121,6 +162,12 @@ export default function SettingsScreen() {
     <SafeAreaView style={styles.wrap} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.title}>Impostazioni</Text>
+
+        <Section title="Lei">
+          <Link label="Note su di lei" note="Cibo, fiori, scorte e date importanti." href="/notes" testID="open-notes" />
+          <Link label="Cosa ho notato" href="/insights" testID="open-insights" />
+          <Link label="Statistiche" href="/stats" testID="open-stats" />
+        </Section>
 
         <Section title="Notifiche">
           <Row label="Notifiche" note="Al massimo tre a settimana.">
@@ -179,6 +226,12 @@ export default function SettingsScreen() {
             <Pill label="Esporta" onPress={exportBackup} style={{ flex: 1 }} />
             <Pill label="Importa" onPress={importBackup} style={{ flex: 1 }} />
           </View>
+          <Text style={[styles.note, { marginTop: 14 }]} testID="auto-backup-note">
+            {autoCopies[0]
+              ? `Ogni settimana Lunaria salva una copia sul telefono. L’ultima è del ${shortDate(autoCopies[0])}.`
+              : 'Ogni settimana Lunaria salva una copia sul telefono.'}
+          </Text>
+          {autoCopies[0] ? <Pill label="Ripristina l’ultima copia" onPress={restoreAuto} style={styles.button} testID="restore-auto" /> : null}
         </Section>
 
         <Text style={styles.footer}>
@@ -221,5 +274,6 @@ const styles = StyleSheet.create({
   hour: { fontFamily: fonts.uiMedium, fontSize: 17, color: colors.osso, minWidth: 48, textAlign: 'center' },
   button: { marginTop: 14 },
   pair: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  chevron: { fontFamily: fonts.ui, fontSize: 24, color: colors.muto, marginRight: 4 },
   footer: { fontFamily: fonts.ui, fontSize: 14, color: colors.muto, textAlign: 'center', marginTop: 18 },
 });
