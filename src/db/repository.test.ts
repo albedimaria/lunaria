@@ -1,0 +1,85 @@
+import initSqlJs, { type Database } from 'sql.js';
+import { parseBackup, serialize } from '../domain/backup';
+import { DEFAULT_SETTINGS, EMPTY_STATE, type AppState } from '../domain/types';
+import type { SqlDriver } from './driver';
+import { loadState, saveState } from './repository';
+import { migrate } from './schema';
+
+async function memoryDb(): Promise<SqlDriver> {
+  const SQL = await initSqlJs();
+  const db: Database = new SQL.Database();
+  const driver: SqlDriver = {
+    exec: async (sql) => {
+      db.exec(sql);
+    },
+    run: async (sql, params = []) => {
+      db.run(sql, params);
+    },
+    all: async <T,>(sql: string, params: (string | number | null)[] = []) => {
+      const stmt = db.prepare(sql);
+      stmt.bind(params);
+      const rows: T[] = [];
+      while (stmt.step()) rows.push(stmt.getAsObject() as T);
+      stmt.free();
+      return rows;
+    },
+    transaction: async (task) => {
+      db.exec('BEGIN');
+      try {
+        await task();
+        db.exec('COMMIT');
+      } catch (e) {
+        db.exec('ROLLBACK');
+        throw e;
+      }
+    },
+  };
+  await migrate(driver);
+  return driver;
+}
+
+const sample: AppState = {
+  cycles: [
+    { start: '2026-11-07', end: '2026-11-11' },
+    { start: '2026-12-05', end: null },
+  ],
+  days: [
+    { date: '2026-12-06', mood: 'stanca', intimacy: false },
+    { date: '2026-12-11', mood: null, intimacy: true },
+    { date: '2026-12-17', mood: 'piccante', intimacy: true },
+  ],
+  votes: [
+    { tipId: 'cocc-03', date: '2026-12-06', vote: 1 },
+    { tipId: 'picc-01', date: '2026-12-17', vote: -1 },
+  ],
+  settings: { ...DEFAULT_SETTINGS, onboarded: true, notificationHour: 21, discreet: true },
+};
+
+describe('database ed export JSON', () => {
+  test('migrazioni idempotenti', async () => {
+    const db = await memoryDb();
+    await migrate(db);
+    const [{ user_version }] = await db.all<{ user_version: number }>('PRAGMA user_version');
+    expect(user_version).toBe(1);
+  });
+
+  test('db vuoto: stato vuoto con le impostazioni di default', async () => {
+    expect(await loadState(await memoryDb())).toEqual(EMPTY_STATE);
+  });
+
+  test('salva e rilegge lo stesso stato', async () => {
+    const db = await memoryDb();
+    await saveState(db, sample);
+    expect(await loadState(db)).toEqual(sample);
+  });
+
+  test('round-trip export → import su un db nuovo: stato identico', async () => {
+    const a = await memoryDb();
+    await saveState(a, sample);
+    const json = serialize(await loadState(a));
+    const b = await memoryDb();
+    await saveState(b, parseBackup(json));
+    expect(await loadState(b)).toEqual(await loadState(a));
+    expect(serialize(await loadState(b), new Date(0))).toBe(serialize(await loadState(a), new Date(0)));
+  });
+});

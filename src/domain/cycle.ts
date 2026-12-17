@@ -1,0 +1,132 @@
+import { addDays, compareDates, diffDays, type ISODate } from './date';
+import type { Cycle } from './types';
+
+export const DEFAULT_CYCLE_LENGTH = 28;
+export const DEFAULT_PERIOD_LENGTH = 5;
+/** Quanti cicli recenti entrano nella media. */
+export const HISTORY_WINDOW = 6;
+/** Sotto questo numero di cicli registrati la previsione mostra ±2 giorni. */
+export const CONFIDENT_AFTER = 3;
+export const UNCERTAINTY_DAYS = 2;
+export const LUTEAL_LENGTH = 14;
+/** Durate fuori da questo intervallo sono quasi sempre un inizio dimenticato. */
+const MIN_PLAUSIBLE = 15;
+const MAX_PLAUSIBLE = 60;
+
+export interface Prediction {
+  /** Inizio dell'ultimo ciclo registrato; null senza storico. */
+  lastStart: ISODate | null;
+  cycleLength: number;
+  periodLength: number;
+  /** Inizio previsto del prossimo ciclo. */
+  nextStart: ISODate | null;
+  /** Giorni di incertezza (±) sulla previsione. */
+  uncertainty: number;
+  ovulation: ISODate | null;
+  fertileStart: ISODate | null;
+  fertileEnd: ISODate | null;
+  /** Giorni di ritardo rispetto a `nextStart` (0 se non in ritardo). */
+  lateDays: number;
+}
+
+export function sortCycles(cycles: readonly Cycle[]): Cycle[] {
+  return [...cycles].sort((a, b) => compareDates(a.start, b.start));
+}
+
+/** Durate dei cicli completi (da un inizio al successivo), dalla più vecchia. */
+export function cycleLengths(cycles: readonly Cycle[]): number[] {
+  const sorted = sortCycles(cycles);
+  const out: number[] = [];
+  for (let i = 1; i < sorted.length; i++) {
+    const len = diffDays(sorted[i - 1].start, sorted[i].start);
+    if (len >= MIN_PLAUSIBLE && len <= MAX_PLAUSIBLE) out.push(len);
+  }
+  return out;
+}
+
+function mean(xs: number[]): number {
+  return xs.reduce((s, x) => s + x, 0) / xs.length;
+}
+
+export function averageCycleLength(cycles: readonly Cycle[]): number {
+  const lens = cycleLengths(cycles).slice(-HISTORY_WINDOW);
+  return lens.length ? Math.round(mean(lens)) : DEFAULT_CYCLE_LENGTH;
+}
+
+export function averagePeriodLength(cycles: readonly Cycle[]): number {
+  const lens = sortCycles(cycles)
+    .filter((c) => c.end)
+    .map((c) => diffDays(c.start, c.end as ISODate) + 1)
+    .filter((n) => n >= 1 && n <= 12)
+    .slice(-HISTORY_WINDOW);
+  return lens.length ? Math.round(mean(lens)) : DEFAULT_PERIOD_LENGTH;
+}
+
+export function predict(cycles: readonly Cycle[], today: ISODate): Prediction {
+  const sorted = sortCycles(cycles).filter((c) => compareDates(c.start, today) <= 0);
+  const cycleLength = averageCycleLength(sorted);
+  const periodLength = averagePeriodLength(sorted);
+  const last = sorted[sorted.length - 1];
+  if (!last) {
+    return {
+      lastStart: null,
+      cycleLength,
+      periodLength,
+      nextStart: null,
+      uncertainty: UNCERTAINTY_DAYS,
+      ovulation: null,
+      fertileStart: null,
+      fertileEnd: null,
+      lateDays: 0,
+    };
+  }
+  const nextStart = addDays(last.start, cycleLength);
+  const ovulation = addDays(nextStart, -LUTEAL_LENGTH);
+  return {
+    lastStart: last.start,
+    cycleLength,
+    periodLength,
+    nextStart,
+    uncertainty: sorted.length < CONFIDENT_AFTER ? UNCERTAINTY_DAYS : 0,
+    ovulation,
+    fertileStart: addDays(ovulation, -5),
+    fertileEnd: addDays(ovulation, 1),
+    lateDays: Math.max(0, diffDays(nextStart, today)),
+  };
+}
+
+/** Giorni che mancano al prossimo ciclo (negativo se in ritardo). */
+export function daysUntilNext(p: Prediction, today: ISODate): number | null {
+  return p.nextStart ? diffDays(today, p.nextStart) : null;
+}
+
+/**
+ * Inizi dei cicli futuri previsti, a partire da `nextStart`.
+ * In ritardo, il primo inizio previsto slitta a oggi.
+ */
+export function projectedStarts(p: Prediction, today: ISODate, count: number): ISODate[] {
+  if (!p.nextStart) return [];
+  let start = p.lateDays > 0 ? today : p.nextStart;
+  const out: ISODate[] = [];
+  for (let i = 0; i < count; i++) {
+    out.push(start);
+    start = addDays(start, p.cycleLength);
+  }
+  return out;
+}
+
+/** Il ciclo che contiene `date` (l'ultimo iniziato entro quella data). */
+export function cycleContaining(cycles: readonly Cycle[], date: ISODate): Cycle | null {
+  const sorted = sortCycles(cycles);
+  let found: Cycle | null = null;
+  for (const c of sorted) {
+    if (compareDates(c.start, date) <= 0) found = c;
+    else break;
+  }
+  return found;
+}
+
+/** Ultimo giorno di mestruazione di un ciclo: quello registrato o quello stimato. */
+export function periodEnd(cycle: Cycle, periodLength: number): ISODate {
+  return cycle.end ?? addDays(cycle.start, periodLength - 1);
+}

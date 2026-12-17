@@ -1,0 +1,34 @@
+import type { SqlDriver } from './driver';
+
+/** Migrazioni in ordine: l'indice + 1 è la `user_version` raggiunta. */
+export const MIGRATIONS: readonly string[] = [
+  `CREATE TABLE IF NOT EXISTS cycles (
+     start TEXT PRIMARY KEY NOT NULL,
+     end TEXT
+   );
+   CREATE TABLE IF NOT EXISTS days (
+     date TEXT PRIMARY KEY NOT NULL,
+     mood TEXT,
+     intimacy INTEGER NOT NULL DEFAULT 0
+   );
+   CREATE TABLE IF NOT EXISTS votes (
+     tip_id TEXT NOT NULL,
+     date TEXT NOT NULL,
+     vote INTEGER NOT NULL,
+     PRIMARY KEY (tip_id, date)
+   );
+   CREATE TABLE IF NOT EXISTS settings (
+     key TEXT PRIMARY KEY NOT NULL,
+     value TEXT NOT NULL
+   );`,
+];
+
+export async function migrate(db: SqlDriver): Promise<void> {
+  const [{ user_version }] = await db.all<{ user_version: number }>('PRAGMA user_version');
+  for (let v = user_version; v < MIGRATIONS.length; v++) {
+    await db.transaction(async () => {
+      await db.exec(MIGRATIONS[v]);
+      await db.exec(`PRAGMA user_version = ${v + 1}`);
+    });
+  }
+}

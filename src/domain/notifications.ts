@@ -1,0 +1,132 @@
+import { addDays, compareDates, diffDays, type ISODate } from './date';
+import { predict } from './cycle';
+import { seeded } from './tips';
+import { dayState } from './today';
+import type { AppState, Band } from './types';
+
+export type NotificationKind = 'late' | 'arriving' | 'band' | 'daily';
+
+export interface NotificationLines {
+  /** Frasi per l'arrivo in una nuova fascia del termometro. */
+  band: Record<Band, readonly string[]>;
+  /** Due giorni prima del ciclo previsto. */
+  arriving: readonly string[];
+  /** Il giorno dopo la previsione. */
+  lateFirst: string;
+  /** I giorni di ritardo successivi. */
+  late: readonly string[];
+  /** Testo unico della versione discreta. */
+  discreet: string;
+}
+
+export interface PlannedNotification {
+  id: string;
+  kind: NotificationKind;
+  date: ISODate;
+  hour: number;
+  body: string;
+  /** Mostra le azioni «È iniziato» e «Non ancora». */
+  periodActions: boolean;
+}
+
+export const HORIZON_DAYS = 14;
+export const MAX_PER_WEEK = 3;
+/** Ogni quanti giorni ricordare il ritardo. */
+const LATE_EVERY = 3;
+
+const PRIORITY: Record<NotificationKind, number> = { late: 0, arriving: 1, band: 2, daily: 3 };
+
+function pick(lines: readonly string[], seed: string): string {
+  return lines[Math.floor(seeded(seed) * lines.length)];
+}
+
+/** Al massimo `MAX_PER_WEEK` notifiche in qualsiasi finestra di 7 giorni, una al giorno. */
+export function applyWeeklyCap<T extends { date: ISODate; kind: NotificationKind }>(items: readonly T[]): T[] {
+  const sorted = [...items].sort(
+    (a, b) => PRIORITY[a.kind] - PRIORITY[b.kind] || compareDates(a.date, b.date),
+  );
+  const kept: T[] = [];
+  for (const n of sorted) {
+    if (kept.some((k) => k.date === n.date)) continue;
+    let fits = true;
+    for (let s = -6; s <= 0 && fits; s++) {
+      const from = addDays(n.date, s);
+      const to = addDays(from, 6);
+      const count = kept.filter(
+        (k) => compareDates(k.date, from) >= 0 && compareDates(k.date, to) <= 0,
+      ).length;
+      if (count >= MAX_PER_WEEK) fits = false;
+    }
+    if (fits) kept.push(n);
+  }
+  return kept.sort((a, b) => compareDates(a.date, b.date));
+}
+
+/** Quali notifiche programmare nei prossimi `horizon` giorni, a partire da oggi. */
+export function planNotifications(
+  state: AppState,
+  today: ISODate,
+  lines: NotificationLines,
+  horizon: number = HORIZON_DAYS,
+): PlannedNotification[] {
+  const { settings } = state;
+  if (!settings.notificationsEnabled) return [];
+  const prediction = predict(state.cycles, today);
+  if (!prediction.nextStart) return [];
+  const hour = settings.notificationHour;
+  const last = addDays(today, horizon - 1);
+  const inRange = (d: ISODate) => compareDates(d, today) >= 0 && compareDates(d, last) <= 0;
+  const make = (kind: NotificationKind, date: ISODate, body: string): PlannedNotification => ({
+    id: `${kind}-${date}`,
+    kind,
+    date,
+    hour,
+    body: settings.discreet ? lines.discreet : body,
+    periodActions: kind === 'late',
+  });
+
+  const out: PlannedNotification[] = [];
+
+  // Ritardo: dal giorno dopo la previsione, ogni LATE_EVERY giorni.
+  for (let d = addDays(prediction.nextStart, 1); compareDates(d, last) <= 0; d = addDays(d, LATE_EVERY)) {
+    if (!inRange(d)) continue;
+    const first = diffDays(prediction.nextStart, d) === 1;
+    out.push(make('late', d, first ? lines.lateFirst : pick(lines.late, d)));
+  }
+
+  // Ciclo in arrivo: due giorni prima.
+  if (prediction.lateDays === 0) {
+    const d = addDays(prediction.nextStart, -2);
+    if (inRange(d)) out.push(make('arriving', d, pick(lines.arriving, d)));
+  }
+
+  // Cambio di fascia del termometro.
+  const bands = new Map<ISODate, Band>();
+  const bandOf = (d: ISODate): Band | null => {
+    if (!bands.has(d)) {
+      const s = dayState(state, d, today, prediction);
+      if (!s) return null;
+      bands.set(d, s.reading.band);
+    }
+    return bands.get(d) ?? null;
+  };
+  for (let d = today; compareDates(d, last) <= 0; d = addDays(d, 1)) {
+    const prev = bandOf(addDays(d, -1));
+    const cur = bandOf(d);
+    if (cur !== null && prev !== null && cur !== prev) {
+      out.push(make('band', d, pick(lines.band[cur], d)));
+    }
+  }
+
+  const capped = applyWeeklyCap(out);
+
+  if (!settings.daily) return capped;
+  const taken = new Set(capped.map((n) => n.date));
+  for (let d = today; compareDates(d, last) <= 0; d = addDays(d, 1)) {
+    if (taken.has(d)) continue;
+    const band = bandOf(d);
+    if (band === null) continue;
+    capped.push(make('daily', d, pick(lines.band[band], `${d}:daily`)));
+  }
+  return capped.sort((a, b) => compareDates(a.date, b.date));
+}

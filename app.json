@@ -1,0 +1,100 @@
+{
+  "expo": {
+    "name": "Lunaria",
+    "slug": "lunaria",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "lunaria",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0C0814",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "android": {
+      "package": "com.albedimaria.lunaria",
+      "adaptiveIcon": {
+        "backgroundColor": "#0C0814",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false,
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE",
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0C0814",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 96
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/IMFellEnglish.ttf",
+            "./assets/fonts/IMFellEnglishSC.ttf",
+            "./assets/fonts/Figtree.ttf",
+            "./assets/fonts/FigtreeMedium.ttf",
+            "./assets/fonts/FigtreeSemiBold.ttf"
+          ]
+        }
+      ],
+      "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#D8A93B"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./assets/fonts/IMFellEnglish.ttf",
+            "./assets/fonts/Figtree.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "Lunaria",
+              "label": "Lunaria",
+              "description": "Il consiglio del giorno",
+              "minWidth": "250dp",
+              "minHeight": "100dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/images/widget-preview.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ],
+      "expo-updates"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

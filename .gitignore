@@ -4,3 +4,8 @@ dist/
 *.apk
 *.aab
 .env*
+android/
+ios/
+coverage/
+expo-env.d.ts
+.maestro/screenshots/
