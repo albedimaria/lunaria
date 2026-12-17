@@ -1,0 +1,58 @@
+import * as Notifications from 'expo-notifications';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { configureNotifications, stateAfterResponse } from '../src/services/notifications';
+import { AppProvider, useApp } from '../src/state/AppProvider';
+import { LockGate } from '../src/ui/LockGate';
+import { colors } from '../src/ui/theme';
+
+function NotificationResponses() {
+  const { ready, update } = useApp();
+  const last = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    configureNotifications().catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (!ready || !last) return;
+    let handled = false;
+    update((s) => {
+      const next = stateAfterResponse(s, last);
+      handled = next !== null;
+      return next ?? s;
+    }).then(() => {
+      if (handled) Notifications.clearLastNotificationResponse();
+    });
+    if (last.notification.request.identifier) {
+      Notifications.dismissNotificationAsync(last.notification.request.identifier).catch(() => {});
+    }
+  }, [ready, last, update]);
+  return null;
+}
+
+function Root() {
+  const { ready } = useApp();
+  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.ink }} />;
+  return (
+    <LockGate>
+      <NotificationResponses />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ink }, animation: 'fade' }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="onboarding" />
+      </Stack>
+    </LockGate>
+  );
+}
+
+export default function Layout() {
+  return (
+    <SafeAreaProvider style={{ backgroundColor: colors.ink }}>
+      <StatusBar style="light" />
+      <AppProvider>
+        <Root />
+      </AppProvider>
+    </SafeAreaProvider>
+  );
+}

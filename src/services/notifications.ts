@@ -1,0 +1,106 @@
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+import { NOTIFICATION_LINES } from '../content/notifications';
+import { startCycle } from '../domain/actions';
+import { localISODate, type ISODate } from '../domain/date';
+import { planNotifications } from '../domain/notifications';
+import type { AppState } from '../domain/types';
+
+export const CHANNEL_ID = 'lunaria';
+export const PERIOD_CATEGORY = 'period';
+export const ACTION_STARTED = 'period-started';
+export const ACTION_NOT_YET = 'period-not-yet';
+
+let configured = false;
+
+/** Canale, azioni e comportamento in primo piano. Idempotente. */
+export async function configureNotifications(): Promise<void> {
+  if (configured) return;
+  configured = true;
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+      name: 'Lunaria',
+      importance: Notifications.AndroidImportance.DEFAULT,
+      lightColor: '#D8A93B',
+      showBadge: false,
+    });
+  }
+  await Notifications.setNotificationCategoryAsync(PERIOD_CATEGORY, [
+    { identifier: ACTION_STARTED, buttonTitle: 'È iniziato', options: { opensAppToForeground: true } },
+    { identifier: ACTION_NOT_YET, buttonTitle: 'Non ancora', options: { opensAppToForeground: false } },
+  ]);
+}
+
+export async function ensurePermission(): Promise<boolean> {
+  const current = await Notifications.getPermissionsAsync();
+  if (current.granted) return true;
+  if (!current.canAskAgain) return false;
+  return (await Notifications.requestPermissionsAsync()).granted;
+}
+
+function content(body: string, periodActions: boolean): Notifications.NotificationContentInput {
+  return {
+    body,
+    color: '#D8A93B',
+    ...(periodActions ? { categoryIdentifier: PERIOD_CATEGORY } : {}),
+    data: { periodActions },
+  };
+}
+
+function atHour(date: ISODate, hour: number): Date {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y, m - 1, d, hour, 0, 0);
+}
+
+/** Cancella e riprogramma tutto secondo il piano del dominio. */
+export async function scheduleAll(state: AppState, today: ISODate): Promise<number> {
+  await configureNotifications();
+  await Notifications.cancelAllScheduledNotificationsAsync();
+  if (!state.settings.notificationsEnabled) return 0;
+  const perm = await Notifications.getPermissionsAsync();
+  if (!perm.granted) return 0;
+  const now = Date.now();
+  let count = 0;
+  for (const n of planNotifications(state, today, NOTIFICATION_LINES)) {
+    const when = atHour(n.date, n.hour);
+    if (when.getTime() <= now) continue;
+    await Notifications.scheduleNotificationAsync({
+      identifier: n.id,
+      content: content(n.body, n.periodActions),
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: CHANNEL_ID },
+    });
+    count++;
+  }
+  return count;
+}
+
+/** Pulsante di debug: la notifica del ritardo, con le azioni, tra pochi secondi. */
+export async function sendTestNotification(discreet: boolean): Promise<void> {
+  await configureNotifications();
+  if (!(await ensurePermission())) throw new Error('Permesso per le notifiche negato');
+  await Notifications.scheduleNotificationAsync({
+    content: content(discreet ? NOTIFICATION_LINES.discreet : NOTIFICATION_LINES.lateFirst, true),
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3, channelId: CHANNEL_ID },
+  });
+}
+
+/**
+ * Gestisce il tocco su «È iniziato»: registra il ciclo oggi.
+ * Restituisce il nuovo stato, o null se la risposta non riguarda il ciclo.
+ */
+export function stateAfterResponse(
+  state: AppState,
+  response: Notifications.NotificationResponse,
+  today: ISODate = localISODate(),
+): AppState | null {
+  if (response.actionIdentifier !== ACTION_STARTED) return null;
+  return startCycle(state, today);
+}

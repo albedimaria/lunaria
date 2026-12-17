@@ -1,0 +1,77 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { startCycle, updateSettings } from '../src/domain/actions';
+import { monthGrid } from '../src/domain/calendar';
+import { compareDates, monthOf, type ISODate } from '../src/domain/date';
+import { EMPTY_STATE } from '../src/domain/types';
+import { useApp } from '../src/state/AppProvider';
+import { CalendarGrid } from '../src/ui/CalendarGrid';
+import { longDate } from '../src/ui/labels';
+import { MonthNav } from '../src/ui/MonthNav';
+import { Pill } from '../src/ui/Pill';
+import { colors, fonts } from '../src/ui/theme';
+
+/** Primo avvio: una domanda sola. */
+export default function Onboarding() {
+  const { today, update } = useApp();
+  const [{ year, month }, setYm] = useState(monthOf(today));
+  const [picked, setPicked] = useState<ISODate | null>(null);
+  const cells = monthGrid(EMPTY_STATE, year, month, today);
+  const current = monthOf(today);
+
+  const finish = async (start: ISODate | null) => {
+    await update((s) => {
+      const withCycle = start ? startCycle(s, start) : s;
+      return updateSettings(withCycle, { onboarded: true });
+    });
+    router.replace('/');
+  };
+
+  return (
+    <SafeAreaView style={styles.wrap}>
+      <Text style={styles.word}>Lunaria</Text>
+      <Text style={styles.q}>Quando è iniziato l’ultimo ciclo?</Text>
+      <View style={styles.cal}>
+        <MonthNav
+          year={year}
+          month={month}
+          size={24}
+          canNext={year * 12 + month < current.year * 12 + current.month}
+          onChange={(y, m) => setYm({ year: y, month: m })}
+        />
+        <View style={{ height: 12 }} />
+        <CalendarGrid
+          cells={cells}
+          selected={picked}
+          onPress={setPicked}
+          isDisabled={(d) => compareDates(d, today) > 0}
+        />
+      </View>
+      <View style={styles.actions}>
+        <Pressable
+          testID="onboarding-confirm"
+          accessibilityRole="button"
+          disabled={!picked}
+          onPress={() => picked && finish(picked)}
+          style={[styles.primary, !picked && styles.primaryOff]}
+        >
+          <Text style={styles.primaryText}>{picked ? `Iniziato ${longDate(picked)}` : 'Scegli un giorno'}</Text>
+        </Pressable>
+        <Pill label="Non ricordo" testID="onboarding-unknown" onPress={() => finish(null)} />
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { flex: 1, backgroundColor: colors.ink, paddingHorizontal: 20 },
+  word: { fontFamily: fonts.fellSC, fontSize: 19, color: colors.ocra, letterSpacing: 0.8, marginTop: 12 },
+  q: { fontFamily: fonts.fell, fontSize: 30, color: colors.osso, marginTop: 28, lineHeight: 36 },
+  cal: { marginTop: 24 },
+  actions: { marginTop: 'auto', gap: 10, paddingBottom: 20 },
+  primary: { backgroundColor: colors.ocra, borderRadius: 24, paddingVertical: 14, alignItems: 'center' },
+  primaryOff: { opacity: 0.35 },
+  primaryText: { fontFamily: fonts.uiSemi, fontSize: 15, color: colors.ink },
+});
