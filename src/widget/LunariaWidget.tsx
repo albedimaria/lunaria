@@ -13,7 +13,12 @@ export interface WidgetProps {
   /** Lettura del termometro da 0 a 4. */
   value: number | null;
   phase: Phase | null;
+  /** Alto una riga sola (4×1): immagine piccola, consiglio su due righe, niente semi. */
+  compact?: boolean;
 }
+
+/** Sotto questa altezza (dp) il widget usa il layout compatto. */
+export const COMPACT_HEIGHT = 100;
 
 function Pip({ filled }: { filled: boolean }) {
   return (
@@ -32,7 +37,8 @@ function Pip({ filled }: { filled: boolean }) {
 }
 
 /** Medaglione, consiglio del giorno e termometro, come in design/notturno.html. */
-export function LunariaWidget({ tip, value, phase }: WidgetProps) {
+export function LunariaWidget({ tip, value, phase, compact = false }: WidgetProps) {
+  const image = compact ? 40 : 72;
   return (
     <FlexWidget
       clickAction="OPEN_APP"
@@ -45,23 +51,23 @@ export function LunariaWidget({ tip, value, phase }: WidgetProps) {
         borderRadius: 26,
         borderWidth: 1,
         borderColor: FILO,
-        paddingHorizontal: 16,
-        paddingVertical: 14,
+        paddingHorizontal: compact ? 12 : 16,
+        paddingVertical: compact ? 6 : 14,
       }}
     >
       {phase ? (
-        <FlexWidget style={{ borderRadius: 40, borderWidth: 1, borderColor: OCRA, padding: 3, marginRight: 14 }}>
-          <ImageWidget image={PLANT_IMAGE_SMALL[phase]} imageWidth={72} imageHeight={72} radius={36} />
+        <FlexWidget style={{ borderRadius: 40, borderWidth: 1, borderColor: OCRA, padding: compact ? 2 : 3, marginRight: compact ? 10 : 14 }}>
+          <ImageWidget image={PLANT_IMAGE_SMALL[phase]} imageWidth={image} imageHeight={image} radius={image / 2} />
         </FlexWidget>
       ) : null}
       <FlexWidget style={{ flex: 1, flexDirection: 'column' }}>
         <TextWidget
           text={tip ?? 'Segna l’inizio del ciclo per il consiglio del giorno.'}
-          maxLines={3}
+          maxLines={compact ? 2 : 3}
           truncate="END"
-          style={{ fontFamily: 'IMFellEnglish', fontSize: 17, color: OSSO }}
+          style={{ fontFamily: 'IMFellEnglish', fontSize: compact ? 14 : 17, color: OSSO }}
         />
-        {value !== null ? (
+        {value !== null && !compact ? (
           <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
             <TextWidget text="🧸" style={{ fontSize: 12, marginRight: 3 }} />
             {Array.from({ length: SEED_COUNT }, (_, i) => (
