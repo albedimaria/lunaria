@@ -24,7 +24,8 @@ export const colors = {
 export const fonts = {
   fell: 'IMFellEnglish',
   fellSC: 'IMFellEnglishSC',
-  ui: 'Figtree',
-  uiMedium: 'FigtreeMedium',
-  uiSemi: 'FigtreeSemiBold',
+  /** Testi dell'interfaccia: lo stesso IM Fell dei titoli, al posto di Figtree. */
+  ui: 'IMFellEnglish',
+  uiMedium: 'IMFellEnglish',
+  uiSemi: 'IMFellEnglishSC',
 } as const;

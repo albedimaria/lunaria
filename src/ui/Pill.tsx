@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   sm: { paddingVertical: 5, paddingHorizontal: 12, minHeight: 32, borderRadius: 16 },
   on: { borderColor: colors.ocra },
   pressed: { backgroundColor: colors.notte },
-  text: { color: colors.osso, fontFamily: fonts.uiMedium, fontSize: 14 },
-  textSm: { color: colors.osso, fontFamily: fonts.ui, fontSize: 13 },
+  text: { color: colors.osso, fontFamily: fonts.uiMedium, fontSize: 16 },
+  textSm: { color: colors.osso, fontFamily: fonts.ui, fontSize: 15 },
   textOn: { color: colors.ocra },
 });

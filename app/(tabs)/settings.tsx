@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 22, paddingTop: 8, paddingBottom: 40 },
   title: { fontFamily: fonts.fell, fontSize: 30, color: colors.osso },
   section: { marginTop: 24 },
-  sectionTitle: { fontFamily: fonts.uiSemi, fontSize: 12, color: colors.ocra, letterSpacing: 0.6, marginBottom: 4 },
+  sectionTitle: { fontFamily: fonts.uiSemi, fontSize: 14, color: colors.ocra, letterSpacing: 0.6, marginBottom: 4 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -205,8 +205,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.divider,
     minHeight: 52,
   },
-  rowLabel: { fontFamily: fonts.uiMedium, fontSize: 15, color: colors.osso },
-  note: { fontFamily: fonts.ui, fontSize: 13, color: colors.muto, marginTop: 2, lineHeight: 18 },
+  rowLabel: { fontFamily: fonts.uiMedium, fontSize: 17, color: colors.osso },
+  note: { fontFamily: fonts.ui, fontSize: 15, color: colors.muto, marginTop: 2, lineHeight: 18 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   step: {
     width: 36,
@@ -217,9 +217,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepText: { fontSize: 18, color: colors.osso, fontFamily: fonts.ui },
-  hour: { fontFamily: fonts.uiMedium, fontSize: 15, color: colors.osso, minWidth: 48, textAlign: 'center' },
+  stepText: { fontSize: 20, color: colors.osso, fontFamily: fonts.ui },
+  hour: { fontFamily: fonts.uiMedium, fontSize: 17, color: colors.osso, minWidth: 48, textAlign: 'center' },
   button: { marginTop: 14 },
   pair: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  footer: { fontFamily: fonts.ui, fontSize: 12, color: colors.muto, textAlign: 'center', marginTop: 18 },
+  footer: { fontFamily: fonts.ui, fontSize: 14, color: colors.muto, textAlign: 'center', marginTop: 18 },
 });

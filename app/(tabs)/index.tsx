@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 24, paddingTop: 10 },
   word: { fontFamily: fonts.fellSC, fontSize: 19, color: colors.ocra, letterSpacing: 0.8 },
   plant: { fontFamily: fonts.fell, fontSize: 34, color: colors.osso, textAlign: 'center' },
-  meta: { fontFamily: fonts.ui, fontSize: 13, color: colors.muto, textAlign: 'center', marginTop: 4 },
+  meta: { fontFamily: fonts.ui, fontSize: 15, color: colors.muto, textAlign: 'center', marginTop: 4 },
   tip: {
     fontFamily: fonts.fell,
     fontSize: 20,
@@ -211,8 +211,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
-  bigText: { fontFamily: fonts.uiSemi, fontSize: 17, color: colors.ink },
+  bigText: { fontFamily: fonts.uiSemi, fontSize: 19, color: colors.ink },
   sheetTitle: { fontFamily: fonts.fell, fontSize: 26, color: colors.osso, marginTop: 4 },
   sheetActions: { gap: 10, marginTop: 16 },
-  sheetNote: { fontFamily: fonts.ui, fontSize: 13, color: colors.muto, marginTop: 14 },
+  sheetNote: { fontFamily: fonts.ui, fontSize: 15, color: colors.muto, marginTop: 14 },
 });

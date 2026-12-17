@@ -143,7 +143,7 @@ function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, updat
       <Text style={styles.sheetTitle}>{sheetDate(date)}</Text>
       <View style={[styles.row, styles.rowFirst]}>
         <Text style={styles.rowLabel}>Fase</Text>
-        <Text style={{ color: colors.ocra, fontFamily: fonts.ui, fontSize: 14 }}>
+        <Text style={{ color: colors.ocra, fontFamily: fonts.ui, fontSize: 16 }}>
           {info ? `${info.plant}${future ? ', prevista' : ''}` : '—'}
         </Text>
       </View>
@@ -197,12 +197,12 @@ function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, updat
 const styles = StyleSheet.create({
   wrap: { flex: 1 },
   cal: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 280 },
-  press: { fontFamily: fonts.ui, fontSize: 12, color: colors.muto, textAlign: 'center', marginTop: 6 },
+  press: { fontFamily: fonts.ui, fontSize: 14, color: colors.muto, textAlign: 'center', marginTop: 6 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 16 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   swatch: { width: 12, height: 12, borderRadius: 6 },
   legendDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.ocra, marginHorizontal: 3.5 },
-  legendText: { fontFamily: fonts.ui, fontSize: 12, color: colors.muto },
+  legendText: { fontFamily: fonts.ui, fontSize: 14, color: colors.muto },
   sheet: {
     position: 'absolute',
     left: 0,
@@ -229,10 +229,10 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   rowFirst: { borderTopWidth: 0, marginTop: 6 },
-  rowLabel: { fontFamily: fonts.uiMedium, fontSize: 14, color: colors.muto },
-  rowValue: { fontFamily: fonts.ui, fontSize: 14, color: colors.osso },
+  rowLabel: { fontFamily: fonts.uiMedium, fontSize: 16, color: colors.muto },
+  rowValue: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso },
   tog: { borderWidth: 1, borderColor: colors.filo, borderRadius: 16, paddingVertical: 5, paddingHorizontal: 12 },
   togOn: { borderColor: colors.ocra },
-  togText: { fontFamily: fonts.ui, fontSize: 13, color: colors.osso },
+  togText: { fontFamily: fonts.ui, fontSize: 15, color: colors.osso },
   togTextOn: { color: colors.ocra },
 });

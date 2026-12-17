@@ -59,6 +59,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, gap: 4 },
-  label: { fontFamily: fonts.ui, fontSize: 12, color: colors.tabOff, textAlign: 'center' },
+  label: { fontFamily: fonts.ui, fontSize: 14, color: colors.tabOff, textAlign: 'center' },
   on: { color: colors.ocra, fontFamily: fonts.uiSemi },
 });

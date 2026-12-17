@@ -52,5 +52,5 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.fell, color: colors.osso },
   nav: { flexDirection: 'row', gap: 4 },
   arrowBox: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  arrow: { fontSize: 24, color: colors.muto, fontFamily: fonts.ui },
+  arrow: { fontSize: 26, color: colors.muto, fontFamily: fonts.ui },
 });

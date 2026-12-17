@@ -80,7 +80,7 @@ export function CalendarGrid({ cells, selected, onPress, onLongPress, isDisabled
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
-  dow: { flex: 1, textAlign: 'center', fontFamily: fonts.ui, fontSize: 12, color: colors.muto, paddingBottom: 8 },
+  dow: { flex: 1, textAlign: 'center', fontFamily: fonts.ui, fontSize: 14, color: colors.muto, paddingBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 7}%`, height: 54, alignItems: 'center', paddingTop: 4, gap: 3 },
   circle: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   ovulation: { borderWidth: 1.2, borderColor: colors.ocra },
   today: { borderWidth: 1, borderColor: colors.muto },
   selected: { backgroundColor: colors.ocra, borderWidth: 0 },
-  num: { fontFamily: fonts.ui, fontSize: 14, color: colors.day },
+  num: { fontFamily: fonts.ui, fontSize: 16, color: colors.day },
   out: { color: colors.dayOut },
   numPeriod: { color: colors.osso },
   numOvu: { color: colors.ocra },
