@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { updateNotes } from '../src/domain/actions';
 import { isMonthDay, MAX_NOTE_LENGTH } from '../src/domain/backup';
 import type { NoteField, Notes } from '../src/domain/types';
@@ -32,6 +32,7 @@ export default function NotesScreen() {
   const [draft, setDraft] = useState<Notes>(state.notes);
   const [label, setLabel] = useState('');
   const [day, setDay] = useState('');
+  const [dateError, setDateError] = useState(false);
   const latest = useRef(draft);
   latest.current = draft;
   const stateRef = useRef(state);
@@ -52,7 +53,7 @@ export default function NotesScreen() {
   const addDate = () => {
     const md = parseDayMonth(day);
     if (!label.trim() || !md) {
-      Alert.alert('Data non valida', 'Scrivi che cosa si festeggia e il giorno nella forma gg/mm.');
+      setDateError(true);
       return;
     }
     if (draft.dates.some((d) => d.date === md && d.label === label.trim())) {
@@ -65,6 +66,7 @@ export default function NotesScreen() {
     save({ dates });
     setLabel('');
     setDay('');
+    setDateError(false);
   };
 
   const removeDate = (i: number) => {
@@ -126,6 +128,11 @@ export default function NotesScreen() {
           testID="date-day"
         />
       </View>
+      {dateError ? (
+        <Text style={styles.error} accessibilityLiveRegion="polite">
+          Scrivi che cosa si festeggia e il giorno nella forma gg{'\u2060/\u2060'}mm.
+        </Text>
+      ) : null}
       <Pill label="Aggiungi la data" onPress={addDate} style={{ marginTop: 12 }} testID="date-add" />
     </SubScreen>
   );
@@ -146,7 +153,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     minHeight: 46,
   },
-  section: { fontFamily: fonts.fellSC, fontSize: 14, color: colors.ocra, letterSpacing: 0.6, marginTop: 30, marginBottom: 4 },
+  section: { fontFamily: fonts.fellSC, fontSize: 19, color: colors.ocra, letterSpacing: 0.6, marginTop: 30, marginBottom: 4 },
   dateRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -158,5 +165,6 @@ const styles = StyleSheet.create({
   dateDay: { fontFamily: fonts.ui, fontSize: 17, color: colors.ocra, minWidth: 88 },
   dateLabel: { fontFamily: fonts.ui, fontSize: 17, color: colors.osso, flex: 1 },
   remove: { fontFamily: fonts.ui, fontSize: 15, color: colors.muto },
+  error: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 21, color: colors.ocra, marginTop: 8 },
   addRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
 });

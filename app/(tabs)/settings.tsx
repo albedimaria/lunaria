@@ -4,11 +4,10 @@ import { File, Paths } from 'expo-file-system';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as Sharing from 'expo-sharing';
 import * as Updates from 'expo-updates';
-import { router, type Href } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
+import { Children, useEffect, useState, type ReactNode } from 'react';
 import { requestPinWidget } from 'react-native-android-widget';
-import type { ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { updateSettings } from '../../src/domain/actions';
 import { BackupError, parseBackup, serialize } from '../../src/domain/backup';
@@ -17,58 +16,89 @@ import { listAutoBackups, readAutoBackup } from '../../src/services/autobackup';
 import { ensurePermission, sendTestNotification } from '../../src/services/notifications';
 import { useApp } from '../../src/state/AppProvider';
 import { WIDGET_NAME } from '../../src/widget/render';
-import { Pill } from '../../src/ui/Pill';
+import { Dialog, type DialogContent } from '../../src/ui/Dialog';
+import { HourSheet } from '../../src/ui/HourSheet';
+import { Icon } from '../../src/ui/Icon';
 import { colors, fonts } from '../../src/ui/theme';
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/** Un gruppo di righe, separate da un filetto tranne l'ultima. */
+function Section({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+  const rows = Children.toArray(children);
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      {children}
+      <Text style={styles.sectionTitle} accessibilityRole="header">
+        {title}
+      </Text>
+      {intro ? <Text style={styles.intro}>{intro}</Text> : null}
+      {rows.map((row, i) => (
+        <View key={i} style={i < rows.length - 1 && styles.line}>
+          {row}
+        </View>
+      ))}
     </View>
   );
 }
 
-function Row({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
-  return (
-    <View style={styles.row}>
-      <View style={{ flex: 1, paddingRight: 12 }}>
-        <Text style={styles.rowLabel}>{label}</Text>
-        {note ? <Text style={styles.note}>{note}</Text> : null}
-      </View>
-      {children}
-    </View>
-  );
+interface RowProps {
+  label: string;
+  note?: string;
+  testID?: string;
 }
 
-function Link({ label, note, href, testID }: { label: string; note?: string; href: Href; testID?: string }) {
+/** Riga toccabile: apre una schermata (`chevron`), mostra un valore o esegue un'azione. */
+function Row({ label, note, testID, value, chevron, onPress }: RowProps & { value?: string; chevron?: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={() => router.push(href)} accessibilityRole="button" testID={testID} style={({ pressed }) => pressed && { opacity: 0.7 }}>
-      <Row label={label} note={note}>
-        <Text style={styles.chevron}>›</Text>
-      </Row>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={value ? `${label}, ${value}` : label}
+      accessibilityHint={note}
+      testID={testID}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
+      <RowText label={label} note={note} />
+      {value ? <Text style={styles.value}>{value}</Text> : null}
+      {chevron ? <Icon name="chevron" size={18} color={colors.muto} /> : null}
     </Pressable>
+  );
+}
+
+/** Interruttore: si tocca tutta la riga. */
+function ToggleRow({ label, note, testID, value, onChange }: RowProps & { value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <Pressable
+      onPress={() => onChange(!value)}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
+      accessibilityLabel={label}
+      accessibilityHint={note}
+      testID={testID}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
+      <RowText label={label} note={note} />
+      <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
+        <Switch value={value} trackColor={{ false: colors.filo, true: '#6B5420' }} thumbColor={value ? colors.ocra : colors.muto} />
+      </View>
+    </Pressable>
+  );
+}
+
+function RowText({ label, note }: { label: string; note?: string }) {
+  return (
+    <View style={styles.rowText}>
+      <Text style={styles.rowLabel}>{label}</Text>
+      {note ? <Text style={styles.note}>{note}</Text> : null}
+    </View>
   );
 }
 
 const shortDate = (iso: string) => `${Number(iso.slice(8))}/${Number(iso.slice(5, 7))}/${iso.slice(0, 4)}`;
 
-function Toggle({ value, onChange, testID, label }: { value: boolean; onChange: (v: boolean) => void; testID?: string; label: string }) {
-  return (
-    <Switch
-      value={value}
-      onValueChange={onChange}
-      testID={testID}
-      accessibilityLabel={label}
-      trackColor={{ false: colors.filo, true: '#6B5420' }}
-      thumbColor={value ? colors.ocra : colors.muto}
-    />
-  );
-}
-
 export default function SettingsScreen() {
   const { state, today, update, replace } = useApp();
   const s = state.settings;
+  const [dialog, setDialog] = useState<DialogContent | null>(null);
+  const [hourOpen, setHourOpen] = useState(false);
   const [autoCopies, setAutoCopies] = useState<string[]>([]);
   useEffect(() => {
     const read = () => {
@@ -87,7 +117,7 @@ export default function SettingsScreen() {
 
   const toggleNotifications = async (on: boolean) => {
     if (on && !(await ensurePermission())) {
-      Alert.alert('Notifiche bloccate', 'Attivale per Lunaria nelle impostazioni di Android.');
+      setDialog({ title: 'Notifiche bloccate', text: 'Attivale per Lunaria nelle impostazioni di Android.' });
       return;
     }
     set({ notificationsEnabled: on });
@@ -98,7 +128,7 @@ export default function SettingsScreen() {
       const hasHw = await LocalAuthentication.hasHardwareAsync();
       const enrolled = await LocalAuthentication.isEnrolledAsync();
       if (!hasHw || !enrolled) {
-        Alert.alert('Impronta non disponibile', 'Registra un’impronta nelle impostazioni di Android.');
+        setDialog({ title: 'Impronta non disponibile', text: 'Registra un’impronta nelle impostazioni di Android.' });
         return;
       }
       const res = await LocalAuthentication.authenticateAsync({ promptMessage: 'Conferma l’impronta' });
@@ -113,7 +143,7 @@ export default function SettingsScreen() {
       await file.write(serialize(state));
       await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Salva il backup' });
     } catch (e) {
-      Alert.alert('Esportazione non riuscita', String(e));
+      setDialog({ title: 'Esportazione non riuscita', text: String(e) });
     }
   };
 
@@ -122,16 +152,13 @@ export default function SettingsScreen() {
     if (res.canceled || !res.assets?.[0]) return;
     try {
       const imported = parseBackup(await new File(res.assets[0].uri).text());
-      Alert.alert(
-        'Importare il backup?',
-        `Contiene ${imported.cycles.length} cicli e ${imported.days.length} giorni segnati. I dati attuali verranno sostituiti.`,
-        [
-          { text: 'Annulla', style: 'cancel' },
-          { text: 'Importa', style: 'destructive', onPress: () => replace(imported) },
-        ],
-      );
+      setDialog({
+        title: 'Importare il backup?',
+        text: `Contiene ${imported.cycles.length} cicli e ${imported.days.length} giorni segnati. I dati attuali verranno sostituiti.`,
+        action: { label: 'Importa', onPress: () => replace(imported) },
+      });
     } catch (e) {
-      Alert.alert('File non valido', e instanceof BackupError ? e.message : String(e));
+      setDialog({ title: 'File non valido', text: e instanceof BackupError ? e.message : String(e) });
     }
   };
 
@@ -140,16 +167,13 @@ export default function SettingsScreen() {
     if (!latest) return;
     try {
       const restored = await readAutoBackup(latest);
-      Alert.alert(
-        'Ripristinare la copia automatica?',
-        `La copia del ${shortDate(latest)} contiene ${restored.cycles.length} cicli e ${restored.days.length} giorni segnati. I dati attuali verranno sostituiti.`,
-        [
-          { text: 'Annulla', style: 'cancel' },
-          { text: 'Ripristina', style: 'destructive', onPress: () => replace(restored) },
-        ],
-      );
+      setDialog({
+        title: 'Ripristinare la copia automatica?',
+        text: `La copia del ${shortDate(latest)} contiene ${restored.cycles.length} cicli e ${restored.days.length} giorni segnati. I dati attuali verranno sostituiti.`,
+        action: { label: 'Ripristina', onPress: () => replace(restored) },
+      });
     } catch (e) {
-      Alert.alert('Copia non leggibile', e instanceof BackupError ? e.message : String(e));
+      setDialog({ title: 'Copia non leggibile', text: e instanceof BackupError ? e.message : String(e) });
     }
   };
 
@@ -157,7 +181,7 @@ export default function SettingsScreen() {
     try {
       await sendTestNotification(s.discreet);
     } catch (e) {
-      Alert.alert('Notifica non inviata', String(e instanceof Error ? e.message : e));
+      setDialog({ title: 'Notifica non inviata', text: String(e instanceof Error ? e.message : e) });
     }
   };
 
@@ -170,116 +194,83 @@ export default function SettingsScreen() {
         <Text style={styles.title}>Impostazioni</Text>
 
         <Section title="Lei">
-          <Link label="Note su di lei" note="Cibo, fiori, scorte e date importanti." href="/notes" testID="open-notes" />
-          <Link label="Cosa ho notato" href="/insights" testID="open-insights" />
-          <Link label="Statistiche" href="/stats" testID="open-stats" />
+          <Row label="Note su di lei" note="Cibo, fiori, scorte e date importanti." chevron onPress={() => router.push('/notes')} testID="open-notes" />
+          <Row label="Cosa ho notato" chevron onPress={() => router.push('/insights')} testID="open-insights" />
+          <Row label="Statistiche" chevron onPress={() => router.push('/stats')} testID="open-stats" />
         </Section>
 
         <Section title="Notifiche">
-          <Row label="Notifiche" note="Al massimo tre a settimana.">
-            <Toggle label="Notifiche" testID="set-notifications" value={s.notificationsEnabled} onChange={toggleNotifications} />
-          </Row>
-          <Row label="Orario">
-            <View style={styles.stepper}>
-              <Pressable
-                accessibilityLabel="Un'ora prima"
-                hitSlop={8}
-                style={styles.step}
-                onPress={() => set({ notificationHour: (s.notificationHour + 23) % 24 })}
-              >
-                <Text style={styles.stepText}>−</Text>
-              </Pressable>
-              <Text style={styles.hour} testID="set-hour">
-                {String(s.notificationHour).padStart(2, '0')}:00
-              </Text>
-              <Pressable
-                accessibilityLabel="Un'ora dopo"
-                hitSlop={8}
-                style={styles.step}
-                onPress={() => set({ notificationHour: (s.notificationHour + 1) % 24 })}
-              >
-                <Text style={styles.stepText}>+</Text>
-              </Pressable>
-            </View>
-          </Row>
-          <Row label="Versione discreta" note="Mostra solo «Nuovo aggiornamento».">
-            <Toggle label="Versione discreta" value={s.discreet} onChange={(v) => set({ discreet: v })} />
-          </Row>
-          <Row label="Notifica giornaliera" note="Una frase ogni giorno, oltre alle altre.">
-            <Toggle label="Notifica giornaliera" value={s.daily} onChange={(v) => set({ daily: v })} />
-          </Row>
-          <Pill label="Invia notifica di prova" testID="test-notification" onPress={testNotification} style={styles.button} />
+          <ToggleRow label="Notifiche" note="Al massimo tre a settimana." testID="set-notifications" value={s.notificationsEnabled} onChange={toggleNotifications} />
+          {s.notificationsEnabled ? (
+            <Row label="Orario" value={`${String(s.notificationHour).padStart(2, '0')}:00`} onPress={() => setHourOpen(true)} testID="set-hour" />
+          ) : null}
+          {s.notificationsEnabled ? (
+            <ToggleRow label="Versione discreta" note="Mostra solo «Nuovo aggiornamento»." value={s.discreet} onChange={(v) => set({ discreet: v })} />
+          ) : null}
+          {s.notificationsEnabled ? (
+            <ToggleRow label="Notifica giornaliera" note="Una frase ogni giorno, oltre alle altre." value={s.daily} onChange={(v) => set({ daily: v })} />
+          ) : null}
+          {s.notificationsEnabled ? <Row label="Invia notifica di prova" testID="test-notification" onPress={testNotification} /> : null}
         </Section>
 
-        <Section title="Widget">
-          <Pill
+        <Section title="Telefono">
+          <Row
             label="Aggiungi il widget alla Home"
             testID="pin-widget"
             onPress={() => requestPinWidget({ widgetName: WIDGET_NAME }).catch(() => {})}
-            style={styles.button}
           />
+          <ToggleRow label="Sblocco con impronta" note="Chiede l’impronta all’apertura." value={s.biometric} onChange={toggleBiometric} />
         </Section>
 
-        <Section title="Sicurezza">
-          <Row label="Sblocco con impronta" note="Chiede l’impronta all’apertura.">
-            <Toggle label="Sblocco con impronta" value={s.biometric} onChange={toggleBiometric} />
-          </Row>
-        </Section>
-
-        <Section title="Backup">
-          <Text style={styles.note}>I dati restano su questo telefono. Il backup è un file JSON da conservare dove preferisci.</Text>
-          <View style={styles.pair}>
-            <Pill label="Esporta" onPress={exportBackup} style={{ flex: 1 }} />
-            <Pill label="Importa" onPress={importBackup} style={{ flex: 1 }} />
-          </View>
-          <Text style={[styles.note, { marginTop: 14 }]} testID="auto-backup-note">
-            {autoCopies[0]
-              ? `Ogni settimana Lunaria salva una copia sul telefono. L’ultima è del ${shortDate(autoCopies[0])}.`
-              : 'Ogni settimana Lunaria salva una copia sul telefono.'}
-          </Text>
-          {autoCopies[0] ? <Pill label="Ripristina l’ultima copia" onPress={restoreAuto} style={styles.button} testID="restore-auto" /> : null}
+        <Section title="Backup" intro="I dati restano su questo telefono. Il backup è un file JSON da conservare dove preferisci.">
+          <Row label="Esporta" onPress={exportBackup} testID="export-backup" />
+          <Row label="Importa" onPress={importBackup} testID="import-backup" />
+          {autoCopies[0] ? (
+            <Row
+              label="Ripristina l’ultima copia"
+              note={`Ogni settimana Lunaria salva una copia sul telefono. L’ultima è del ${shortDate(autoCopies[0])}.`}
+              onPress={restoreAuto}
+              testID="restore-auto"
+            />
+          ) : null}
         </Section>
 
         <Text style={styles.footer}>
           Lunaria {version}
           {update_ ? `, aggiornata il ${update_}` : ''}
+          {'\n'}Incisioni di Köhler, Witte e Sibthorp, di pubblico dominio. Codice con licenza MIT.
         </Text>
-        <Text style={styles.footer}>Incisioni di Köhler, Witte e Sibthorp, di pubblico dominio. Codice con licenza MIT.</Text>
       </ScrollView>
+      <HourSheet
+        visible={hourOpen}
+        value={s.notificationHour}
+        onClose={() => setHourOpen(false)}
+        onPick={(h) => {
+          setHourOpen(false);
+          set({ notificationHour: h });
+        }}
+      />
+      <Dialog content={dialog} onClose={() => setDialog(null)} />
     </SafeAreaView>
   );
 }
 
+/** Margine della pagina: le righe lo coprono, così il tocco si vede da bordo a bordo. */
+const MARGIN = 22;
+
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.ink },
-  scroll: { paddingHorizontal: 22, paddingTop: 8, paddingBottom: 40 },
-  title: { fontFamily: fonts.fell, fontSize: 30, color: colors.osso },
-  section: { marginTop: 24 },
-  sectionTitle: { fontFamily: fonts.fellSC, fontSize: 14, color: colors.ocra, letterSpacing: 0.6, marginBottom: 4 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
-    minHeight: 52,
-  },
-  rowLabel: { fontFamily: fonts.uiMedium, fontSize: 17, color: colors.osso },
-  note: { fontFamily: fonts.ui, fontSize: 15, color: colors.muto, marginTop: 2, lineHeight: 18 },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  step: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: colors.filo,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepText: { fontSize: 20, color: colors.osso, fontFamily: fonts.ui },
-  hour: { fontFamily: fonts.uiMedium, fontSize: 17, color: colors.osso, minWidth: 48, textAlign: 'center' },
-  button: { marginTop: 14 },
-  pair: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  chevron: { fontFamily: fonts.ui, fontSize: 24, color: colors.muto, marginRight: 4 },
-  footer: { fontFamily: fonts.ui, fontSize: 14, color: colors.muto, textAlign: 'center', marginTop: 18 },
+  scroll: { paddingTop: 8, paddingBottom: 40 },
+  title: { fontFamily: fonts.fell, fontSize: 34, color: colors.osso, paddingHorizontal: MARGIN },
+  section: { marginTop: 34 },
+  sectionTitle: { fontFamily: fonts.fellSC, fontSize: 19, color: colors.ocra, letterSpacing: 0.6, marginBottom: 4, paddingHorizontal: MARGIN },
+  intro: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 22, color: colors.muto, paddingHorizontal: MARGIN, marginTop: 2, marginBottom: 4 },
+  line: { borderBottomWidth: 1, borderBottomColor: colors.divider },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 12, paddingHorizontal: MARGIN },
+  pressed: { backgroundColor: colors.notte },
+  rowText: { flex: 1 },
+  rowLabel: { fontFamily: fonts.ui, fontSize: 18, lineHeight: 24, color: colors.osso },
+  note: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 21, color: colors.muto, marginTop: 1 },
+  value: { fontFamily: fonts.ui, fontSize: 18, color: colors.ocra },
+  footer: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: colors.muto, marginTop: 36, paddingHorizontal: MARGIN },
 });

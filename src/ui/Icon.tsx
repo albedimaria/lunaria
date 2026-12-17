@@ -1,7 +1,7 @@
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { colors } from './theme';
 
-export type IconName = 'drop' | 'seeds' | 'moon' | 'calendar' | 'gear' | 'heart' | 'thumbUp' | 'thumbDown';
+export type IconName = 'drop' | 'seeds' | 'moon' | 'calendar' | 'gear' | 'heart' | 'thumbUp' | 'thumbDown' | 'chevron';
 
 /** Pollice a filo: polsino e mano, in su. Il pollice in giù è lo stesso ruotato. */
 const THUMB = 'M3.5 9 H6.5 V16.5 H3.5 Z M6.5 9 L9.6 3.6 C10.4 2.6 12.1 3.1 11.9 4.6 L11.4 7.8 H15.4 A1.8 1.8 0 0 1 17.2 9.9 L16.2 14.9 A2 2 0 0 1 14.2 16.5 H6.5';
@@ -39,6 +39,7 @@ export function Icon({ name, size = 16, color = colors.ocra }: { name: IconName;
           <Circle cx={10} cy={12.5} r={1.2} fill={color} />
         </>
       )}
+      {name === 'chevron' && <Path d="M7.5 4.5 L13 10 L7.5 15.5" stroke={color} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />}
       {name === 'thumbUp' && <Path d={THUMB} stroke={color} strokeWidth={1.3} strokeLinejoin="round" />}
       {name === 'thumbDown' && (
         <G rotation={180} origin="10, 10">
