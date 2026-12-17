@@ -4,7 +4,7 @@ Lunaria is an Android app for one person: the partner of someone with a menstrua
 
 The app works offline, with no account, server, analytics or AI. Your partner installs nothing.
 
-The interface is in Italian. Download the APK from [Releases](https://github.com/albedimaria/lunaria/releases).
+The interface is in Italian. Download the latest APK from [Releases](https://github.com/albedimaria/lunaria/releases) and install it over any earlier version: your data stays.
 
 <p>
   <img src="docs/screenshots/today.png" width="200" alt="Today: the belladonna engraving inside a dial of cycle days, the thermometer in the top row and the tip of the day">
@@ -12,6 +12,8 @@ The interface is in Italian. Download the APK from [Releases](https://github.com
   <img src="docs/screenshots/insights.png" width="200" alt="What I noticed: cycle regularity and recurring moods">
   <img src="docs/screenshots/stats.png" width="200" alt="Statistics: length of each cycle with its period days">
 </p>
+
+<img src="docs/screenshots/widgets.jpg" width="600" alt="The home-screen widget in two sizes, with the dial, the tip and the thermometer">
 
 *Emulator screenshots with demo data.*
 
@@ -25,9 +27,9 @@ The interface is in Italian. Download the APK from [Releases](https://github.com
 - **Prediction:** a weighted average of the last 8 cycles, with a margin the app estimates from your own data. With no history it assumes 28 days with 5 of bleeding. It places ovulation 14 days before the next period and shows the fertile window for information.
 - **Thermometer:** each phase sets a base value. After 3 complete cycles the app follows your mood history by position in the cycle and by day of the week.
 - **Tips:** a fixed collection grouped by thermometer band and phase, with extra ones for Saturday and Sunday. Tips you rate 👍 come back more often, tips you rate 👎 less.
-- **Notifications:** local, at most 3 a week, planned 45 days ahead. They cover a change of band, a period due in 2 days with the supplies from your notes, a late period with an "It started" action, and an important date 3 days ahead. Thermometer notifications carry three mood buttons. The text names the mood and the tip, never the cycle day or the phase. Settings has a discreet mode, which also hides the mood buttons, and a daily reminder. Both are off by default.
+- **Notifications:** local, at most 3 a week, planned 45 days ahead and delivered at the time you choose. They cover a change of band, a period due in 2 days with the supplies from your notes, a late period with an "It started" action, and an important date 3 days ahead. Thermometer notifications carry three mood buttons that save the mood without opening the app. The text names the mood and the tip, never the cycle day or the phase. Settings has a discreet mode, which also hides the mood buttons, and a daily reminder. Both are off by default.
 - **Fingerprint lock:** optional, off by default.
-- **Widget:** the thermometer and the tip on your home screen.
+- **Widget:** a small version of the dial with the tip and the thermometer, in a square size or a one-row 4×1 size.
 - **First run:** one question about when the last period started. If you don't remember, you tap "It started today" when it comes.
 
 Out of scope: partner mode, sync, symptoms, basal temperature, contraception, iOS and the Play Store.
