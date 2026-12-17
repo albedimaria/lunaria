@@ -8,11 +8,14 @@ import { PLANT_IMAGE } from './plants';
 import { colors } from './theme';
 
 const SIZE = 300;
-/** I semi sull'arco inferiore, da 🧸 (sinistra, 160°) a 🔥 (destra, 20°). */
+/** Raggio del cerchio dei semi. 🧸 sta a ore 9, 🔥 a ore 3, i semi in mezzo a passo uguale. */
+const R = 132;
+const STEP = 180 / (SEED_COUNT + 1);
 const SEEDS = Array.from({ length: SEED_COUNT }, (_, i) => {
-  const a = ((160 - (140 * i) / (SEED_COUNT - 1)) * Math.PI) / 180;
-  return [150 + 132 * Math.cos(a), 150 + 132 * Math.sin(a)];
+  const a = ((180 - STEP * (i + 1)) * Math.PI) / 180;
+  return [150 + R * Math.cos(a), 150 + R * Math.sin(a)];
 });
+const END_BOX = 24;
 
 interface Props {
   phase: Phase;
@@ -64,13 +67,18 @@ export function Medallion({ phase, band, value, size = SIZE, dimmed = false }: P
           />
         ))}
       </Svg>
-      <Text style={[styles.end, { left: 0, top: 154 * k }]}>🧸</Text>
-      <Text style={[styles.end, { right: 0, top: 154 * k }]}>🔥</Text>
+      <View style={[styles.end, { left: (150 - R) * k - END_BOX / 2, top: 150 * k - END_BOX / 2 }]}>
+        <Text style={styles.endText}>🧸</Text>
+      </View>
+      <View style={[styles.end, { left: (150 + R) * k - END_BOX / 2, top: 150 * k - END_BOX / 2 }]}>
+        <Text style={styles.endText}>🔥</Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { alignSelf: 'center' },
-  end: { position: 'absolute', fontSize: 16 },
+  end: { position: 'absolute', width: END_BOX, height: END_BOX, alignItems: 'center', justifyContent: 'center' },
+  endText: { fontSize: 15, lineHeight: 20, includeFontPadding: false, textAlign: 'center' },
 });
