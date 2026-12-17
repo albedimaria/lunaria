@@ -16,7 +16,7 @@ import {
 import { metaLine, summarize } from '../../src/domain/summary';
 import { useApp } from '../../src/state/AppProvider';
 import { Icon } from '../../src/ui/Icon';
-import { longDate, MOOD_EMOJI } from '../../src/ui/labels';
+import { MOOD_EMOJI } from '../../src/ui/labels';
 import { Medallion } from '../../src/ui/Medallion';
 import { MoodSheet } from '../../src/ui/MoodSheet';
 import { Pill } from '../../src/ui/Pill';
@@ -39,7 +39,6 @@ export default function Today() {
   const header = (
     <View style={styles.top}>
       <Text style={styles.word}>Lunaria</Text>
-      <Text style={styles.date}>{longDate(today)}</Text>
     </View>
   );
 
@@ -78,7 +77,7 @@ export default function Today() {
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {header}
         <View style={{ marginTop: 14 }}>
-          <Medallion phase={day.phase} band={day.reading.band} dimmed={moodOpen} />
+          <Medallion phase={day.phase} band={day.reading.band} value={day.reading.value} dimmed={moodOpen} />
         </View>
         <Text style={styles.plant} testID="plant-name">
           {day.plant}
@@ -188,7 +187,6 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: 16 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 24, paddingTop: 10 },
   word: { fontFamily: fonts.fellSC, fontSize: 19, color: colors.ocra, letterSpacing: 0.8 },
-  date: { fontFamily: fonts.ui, fontSize: 13, color: colors.muto },
   plant: { fontFamily: fonts.fell, fontSize: 34, color: colors.osso, textAlign: 'center' },
   meta: { fontFamily: fonts.ui, fontSize: 13, color: colors.muto, textAlign: 'center', marginTop: 4 },
   tip: {

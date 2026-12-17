@@ -1,7 +1,9 @@
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors } from './theme';
 
-export type IconName = 'drop' | 'seeds' | 'moon';
+export type IconName = 'drop' | 'seeds' | 'moon' | 'calendar' | 'gear';
+
+const GEAR = 'M16.02 8.53 L18.23 8.92 L18.23 11.08 L16.02 11.47 L15.30 13.22 L16.58 15.06 L15.06 16.58 L13.22 15.30 L11.47 16.02 L11.08 18.23 L8.92 18.23 L8.53 16.02 L6.78 15.30 L4.94 16.58 L3.42 15.06 L4.70 13.22 L3.98 11.47 L1.77 11.08 L1.77 8.92 L3.98 8.53 L4.70 6.78 L3.42 4.94 L4.94 3.42 L6.78 4.70 L8.53 3.98 L8.92 1.77 L11.08 1.77 L11.47 3.98 L13.22 4.70 L15.06 3.42 L16.58 4.94 L15.30 6.78 Z';
 
 /** Icone a tratto sottile in ocra, da design/notturno.html. */
 export function Icon({ name, size = 16, color = colors.ocra }: { name: IconName; size?: number; color?: string }) {
@@ -18,6 +20,19 @@ export function Icon({ name, size = 16, color = colors.ocra }: { name: IconName;
       )}
       {name === 'moon' && (
         <Path d="M13 3 A8 8 0 1 0 17 14 A6.5 6.5 0 1 1 13 3 Z" stroke={color} strokeWidth={1.3} />
+      )}
+      {name === 'calendar' && (
+        <>
+          <Path d="M3.5 5.5 H16.5 V16.5 H3.5 Z" stroke={color} strokeWidth={1.3} strokeLinejoin="round" />
+          <Path d="M3.5 8.5 H16.5 M7 3.5 V6.5 M13 3.5 V6.5" stroke={color} strokeWidth={1.3} strokeLinecap="round" />
+          <Circle cx={10} cy={12.5} r={1.2} fill={color} />
+        </>
+      )}
+      {name === 'gear' && (
+        <>
+          <Path d={GEAR} stroke={color} strokeWidth={1.2} strokeLinejoin="round" />
+          <Circle cx={10} cy={10} r={2.6} stroke={color} strokeWidth={1.2} />
+        </>
       )}
     </Svg>
   );

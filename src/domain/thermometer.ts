@@ -78,6 +78,14 @@ export interface Reading {
   samples: number;
 }
 
+/** Quanti semi mostra il termometro. */
+export const SEED_COUNT = 7;
+
+/** Indice dell'ultimo seme pieno (0..SEED_COUNT-1) per una lettura da 0 a 4. */
+export function seedLevel(value: number): number {
+  return Math.min(SEED_COUNT - 1, Math.max(0, Math.round((value * (SEED_COUNT - 1)) / 4)));
+}
+
 export function toBand(value: number): Band {
   return Math.min(4, Math.max(0, Math.round(value))) as Band;
 }

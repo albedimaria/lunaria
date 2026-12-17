@@ -8,5 +8,5 @@ export const WIDGET_NAME = 'Lunaria';
 
 export function renderWidgetFor(state: AppState, today: ISODate = localISODate()) {
   const s = summarize(state, today, TIPS);
-  return <LunariaWidget tip={s.tip?.text ?? null} band={s.day?.reading.band ?? null} phase={s.day?.phase ?? null} />;
+  return <LunariaWidget tip={s.tip?.text ?? null} value={s.day?.reading.value ?? null} phase={s.day?.phase ?? null} />;
 }

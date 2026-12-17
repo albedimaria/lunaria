@@ -69,3 +69,13 @@ describe('termometro: correzione dagli umori', () => {
     expect(corrected?.reading.band).toBe(2);
   });
 });
+
+describe('seedLevel', () => {
+  it('distribuisce la lettura su sette semi', () => {
+    const { seedLevel } = require('./thermometer') as typeof import('./thermometer');
+    expect([0, 1, 2, 3, 4].map(seedLevel)).toEqual([0, 2, 3, 5, 6]);
+    expect(seedLevel(2.6)).toBe(4);
+    expect(seedLevel(-1)).toBe(0);
+    expect(seedLevel(9)).toBe(6);
+  });
+});

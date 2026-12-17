@@ -1,32 +1,33 @@
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
+import { SEED_COUNT, seedLevel } from '../domain/thermometer';
 import type { Band, Phase } from '../domain/types';
 import { BAND_LABEL } from './labels';
 import { PLANT_IMAGE } from './plants';
 import { colors } from './theme';
 
 const SIZE = 300;
-/** I cinque semi sull'arco inferiore, da 🧸 (sinistra) a 🔥 (destra). */
-const SEEDS = [
-  [26, 195],
-  [74, 258],
-  [150, 282],
-  [226, 258],
-  [274, 195],
-];
+/** I semi sull'arco inferiore, da 🧸 (sinistra, 160°) a 🔥 (destra, 20°). */
+const SEEDS = Array.from({ length: SEED_COUNT }, (_, i) => {
+  const a = ((160 - (140 * i) / (SEED_COUNT - 1)) * Math.PI) / 180;
+  return [150 + 132 * Math.cos(a), 150 + 132 * Math.sin(a)];
+});
 
 interface Props {
   phase: Phase;
   band: Band;
+  /** Lettura continua da 0 a 4. */
+  value: number;
   size?: number;
   dimmed?: boolean;
 }
 
 /** Medaglione di Oggi: incisione della pianta, doppio anello ocra, termometro a semi. */
-export function Medallion({ phase, band, size = SIZE, dimmed = false }: Props) {
+export function Medallion({ phase, band, value, size = SIZE, dimmed = false }: Props) {
   const k = size / SIZE;
   const inset = 42 * k;
+  const level = seedLevel(value);
   return (
     <View
       style={[styles.wrap, { width: size, height: size, opacity: dimmed ? 0.5 : 1 }]}
@@ -56,10 +57,10 @@ export function Medallion({ phase, band, size = SIZE, dimmed = false }: Props) {
             key={i}
             cx={cx}
             cy={cy}
-            r={7}
+            r={6.5}
             stroke={colors.ocra}
             strokeWidth={1.2}
-            fill={i <= band ? colors.ocra : colors.ink}
+            fill={i <= level ? colors.ocra : colors.ink}
           />
         ))}
       </Svg>

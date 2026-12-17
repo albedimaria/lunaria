@@ -1,5 +1,6 @@
 import { FlexWidget, ImageWidget, TextWidget } from 'react-native-android-widget';
-import type { Band, Phase } from '../domain/types';
+import { SEED_COUNT, seedLevel } from '../domain/thermometer';
+import type { Phase } from '../domain/types';
 import { PLANT_IMAGE_SMALL } from '../ui/plants';
 
 const INK = '#0C0814';
@@ -9,7 +10,8 @@ const OSSO = '#EDEBF2';
 
 export interface WidgetProps {
   tip: string | null;
-  band: Band | null;
+  /** Lettura del termometro da 0 a 4. */
+  value: number | null;
   phase: Phase | null;
 }
 
@@ -30,7 +32,7 @@ function Pip({ filled }: { filled: boolean }) {
 }
 
 /** Medaglione, consiglio del giorno e termometro, come in design/notturno.html. */
-export function LunariaWidget({ tip, band, phase }: WidgetProps) {
+export function LunariaWidget({ tip, value, phase }: WidgetProps) {
   return (
     <FlexWidget
       clickAction="OPEN_APP"
@@ -59,11 +61,11 @@ export function LunariaWidget({ tip, band, phase }: WidgetProps) {
           truncate="END"
           style={{ fontFamily: 'IMFellEnglish', fontSize: 17, color: OSSO }}
         />
-        {band !== null ? (
+        {value !== null ? (
           <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
             <TextWidget text="🧸" style={{ fontSize: 12, marginRight: 3 }} />
-            {[0, 1, 2, 3, 4].map((i) => (
-              <Pip key={i} filled={i <= band} />
+            {Array.from({ length: SEED_COUNT }, (_, i) => (
+              <Pip key={i} filled={i <= seedLevel(value)} />
             ))}
             <TextWidget text="🔥" style={{ fontSize: 12, marginLeft: 3 }} />
           </FlexWidget>

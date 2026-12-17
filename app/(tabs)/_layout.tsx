@@ -2,9 +2,14 @@ import { Redirect, Tabs } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../src/state/AppProvider';
+import { Icon, type IconName } from '../../src/ui/Icon';
 import { colors, fonts } from '../../src/ui/theme';
 
-const LABELS: Record<string, string> = { index: 'Oggi', calendar: 'Calendario', settings: 'Impostazioni' };
+const TABS: Record<string, { label: string; icon: IconName }> = {
+  index: { label: 'Oggi', icon: 'moon' },
+  calendar: { label: 'Calendario', icon: 'calendar' },
+  settings: { label: 'Impostazioni', icon: 'gear' },
+};
 
 export default function TabsLayout() {
   const { state } = useApp();
@@ -14,21 +19,24 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.ink } }}
       tabBar={({ state: nav, navigateToTab }) => (
-        <View style={[styles.bar, { paddingBottom: 14 + insets.bottom }]}>
+        <View style={[styles.bar, { paddingBottom: 8 + insets.bottom }]}>
           {nav.routes.map((route, i) => {
             const on = nav.index === i;
+            const tab = TABS[route.name];
             return (
               <Pressable
                 key={route.key}
                 testID={`tab-${route.name}`}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
+                accessibilityLabel={tab?.label}
                 onPress={() => {
                   if (!on) navigateToTab(route.key);
                 }}
                 style={styles.tab}
               >
-                <Text style={[styles.label, on && styles.on]}>{LABELS[route.name] ?? route.name}</Text>
+                {tab ? <Icon name={tab.icon} size={22} color={on ? colors.ocra : colors.tabOff} /> : null}
+                <Text style={[styles.label, on && styles.on]}>{tab?.label ?? route.name}</Text>
               </Pressable>
             );
           })}
@@ -45,13 +53,12 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingTop: 14,
+    paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: '#1D1528',
     backgroundColor: colors.ink,
   },
-  tab: { paddingHorizontal: 12, minHeight: 32, justifyContent: 'center' },
-  label: { fontFamily: fonts.ui, fontSize: 13, color: colors.tabOff },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, gap: 4 },
+  label: { fontFamily: fonts.ui, fontSize: 12, color: colors.tabOff, textAlign: 'center' },
   on: { color: colors.ocra, fontFamily: fonts.uiSemi },
 });
