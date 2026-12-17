@@ -4,10 +4,14 @@ import type { Cycle } from './types';
 export const DEFAULT_CYCLE_LENGTH = 28;
 export const DEFAULT_PERIOD_LENGTH = 5;
 /** Quanti cicli recenti entrano nella media. */
-export const HISTORY_WINDOW = 6;
-/** Sotto questo numero di cicli registrati la previsione mostra ±2 giorni. */
-export const CONFIDENT_AFTER = 3;
-export const UNCERTAINTY_DAYS = 2;
+export const HISTORY_WINDOW = 8;
+/** Peso di un ciclo rispetto al successivo: i più recenti contano di più. */
+export const RECENCY_DECAY = 0.75;
+/** Scarto tipico (giorni) prima di avere dati: vale come un ciclo osservato. */
+export const PRIOR_SPREAD = 2;
+const PRIOR_WEIGHT = 1;
+/** Scarto minimo usato per le probabilità, anche con cicli identici. */
+const MIN_SPREAD = 0.6;
 export const LUTEAL_LENGTH = 14;
 /** Durate fuori da questo intervallo sono quasi sempre un inizio dimenticato. */
 const MIN_PLAUSIBLE = 15;
@@ -20,8 +24,10 @@ export interface Prediction {
   periodLength: number;
   /** Inizio previsto del prossimo ciclo. */
   nextStart: ISODate | null;
-  /** Giorni di incertezza (±) sulla previsione. */
+  /** Giorni di incertezza (±) sulla previsione: lo scarto tipico arrotondato. */
   uncertainty: number;
+  /** Scarto tipico stimato delle durate, in giorni. */
+  spread: number;
   ovulation: ISODate | null;
   fertileStart: ISODate | null;
   fertileEnd: ISODate | null;
@@ -48,9 +54,36 @@ function mean(xs: number[]): number {
   return xs.reduce((s, x) => s + x, 0) / xs.length;
 }
 
+/** Pesi dei cicli recenti, dal più vecchio: l'ultimo vale 1, il precedente RECENCY_DECAY, e così via. */
+function recencyWeights(n: number): number[] {
+  return Array.from({ length: n }, (_, i) => RECENCY_DECAY ** (n - 1 - i));
+}
+
+function weightedMean(xs: readonly number[], ws: readonly number[]): number {
+  const tw = ws.reduce((s, w) => s + w, 0);
+  return xs.reduce((s, x, i) => s + x * ws[i], 0) / tw;
+}
+
+/** Durata media pesata sui cicli recenti. */
 export function averageCycleLength(cycles: readonly Cycle[]): number {
   const lens = cycleLengths(cycles).slice(-HISTORY_WINDOW);
-  return lens.length ? Math.round(mean(lens)) : DEFAULT_CYCLE_LENGTH;
+  return lens.length ? Math.round(weightedMean(lens, recencyWeights(lens.length))) : DEFAULT_CYCLE_LENGTH;
+}
+
+/**
+ * Scarto tipico delle durate (deviazione standard pesata), avvicinato a PRIOR_SPREAD
+ * quando i cicli sono pochi: con un solo ciclo vale circa PRIOR_SPREAD.
+ */
+export function cycleSpread(cycles: readonly Cycle[]): number {
+  const lens = cycleLengths(cycles).slice(-HISTORY_WINDOW);
+  if (lens.length === 0) return PRIOR_SPREAD;
+  const ws = recencyWeights(lens.length);
+  const m = weightedMean(lens, ws);
+  const tw = ws.reduce((s, w) => s + w, 0);
+  const variance = lens.reduce((s, x, i) => s + ws[i] * (x - m) ** 2, 0) / tw;
+  // un ciclo osservato in più conta come peso 1: con n cicli il prior pesa 1 / (n + 1)
+  const n = lens.length;
+  return Math.sqrt((PRIOR_WEIGHT * PRIOR_SPREAD ** 2 + n * variance) / (PRIOR_WEIGHT + n));
 }
 
 export function averagePeriodLength(cycles: readonly Cycle[]): number {
@@ -66,6 +99,8 @@ export function predict(cycles: readonly Cycle[], today: ISODate): Prediction {
   const sorted = sortCycles(cycles).filter((c) => compareDates(c.start, today) <= 0);
   const cycleLength = averageCycleLength(sorted);
   const periodLength = averagePeriodLength(sorted);
+  const spread = cycleSpread(sorted);
+  const uncertainty = Math.round(spread);
   const last = sorted[sorted.length - 1];
   if (!last) {
     return {
@@ -73,7 +108,8 @@ export function predict(cycles: readonly Cycle[], today: ISODate): Prediction {
       cycleLength,
       periodLength,
       nextStart: null,
-      uncertainty: UNCERTAINTY_DAYS,
+      uncertainty,
+      spread,
       ovulation: null,
       fertileStart: null,
       fertileEnd: null,
@@ -87,7 +123,8 @@ export function predict(cycles: readonly Cycle[], today: ISODate): Prediction {
     cycleLength,
     periodLength,
     nextStart,
-    uncertainty: sorted.length < CONFIDENT_AFTER ? UNCERTAINTY_DAYS : 0,
+    uncertainty,
+    spread,
     ovulation,
     fertileStart: addDays(ovulation, -5),
     fertileEnd: addDays(ovulation, 1),
@@ -129,4 +166,36 @@ export function cycleContaining(cycles: readonly Cycle[], date: ISODate): Cycle 
 /** Ultimo giorno di mestruazione di un ciclo: quello registrato o quello stimato. */
 export function periodEnd(cycle: Cycle, periodLength: number): ISODate {
   return cycle.end ?? addDays(cycle.start, periodLength - 1);
+}
+
+/** Funzione di ripartizione della normale standard (Abramowitz e Stegun 7.1.26). */
+export function normalCdf(z: number): number {
+  const t = 1 / (1 + 0.3275911 * (Math.abs(z) / Math.SQRT2));
+  const y =
+    1 -
+    ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) *
+      t *
+      Math.exp(-(z * z) / 2);
+  return z >= 0 ? (1 + y) / 2 : (1 - y) / 2;
+}
+
+/**
+ * Probabilità che `date` (dopo oggi) sia un giorno di mestruazione di un ciclo previsto.
+ * Ogni inizio previsto è una normale con scarto `spread`, che cresce con la distanza:
+ * il ciclo k-esimo ha scarto spread × √(k + 1).
+ */
+export function periodChance(p: Prediction, today: ISODate, date: ISODate, horizon = 12): number {
+  if (!p.nextStart || compareDates(date, today) <= 0) return 0;
+  let chance = 0;
+  const starts = projectedStarts(p, today, horizon);
+  for (let k = 0; k < starts.length; k++) {
+    const sd = Math.max(MIN_SPREAD, p.spread * Math.sqrt(k + 1));
+    const off = diffDays(starts[k], date);
+    if (off < -4 * sd - 1) break;
+    // inizio tra (date - periodLength, date]: il giorno cade dentro la mestruazione
+    const pk = normalCdf((off + 0.5) / sd) - normalCdf((off - p.periodLength + 0.5) / sd);
+    // in ritardo l'inizio non può cadere prima di oggi: la massa si concentra da oggi in poi
+    chance = Math.max(chance, pk);
+  }
+  return Math.min(1, chance);
 }

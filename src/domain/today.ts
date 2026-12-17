@@ -1,7 +1,7 @@
 import { compareDates, diffDays, type ISODate } from './date';
 import { cycleContaining, predict, projectedStarts, type Prediction } from './cycle';
 import { cycleDay, phaseForDay, PLANTS } from './phase';
-import { baseValue, pastMoodSamples, reading, type Reading } from './thermometer';
+import { personalReading, type Reading } from './thermometer';
 import type { AppState, Phase } from './types';
 
 export interface DayState {
@@ -48,15 +48,22 @@ export function dayState(
   }
   const day = cycleDay(start, date);
   const phase = phaseForDay(day, prediction.cycleLength, periodLength);
-  const base = baseValue(day, prediction.cycleLength, periodLength);
-  const samples = pastMoodSamples(state.cycles, state.days, day, start);
+  const r = personalReading({
+    cycles: state.cycles,
+    days: state.days,
+    day,
+    currentStart: start,
+    date,
+    cycleLength: prediction.cycleLength,
+    periodLength,
+  });
   return {
     date,
     cycleStart: start,
     cycleDay: day,
     phase,
     plant: PLANTS[phase],
-    reading: reading(base, samples),
+    reading: r,
     projected,
   };
 }

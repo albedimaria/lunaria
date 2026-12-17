@@ -43,7 +43,7 @@ export function CalendarGrid({ cells, selected, onPress, onLongPress, isDisabled
                 style={[
                   styles.circle,
                   c.period === 'recorded' && styles.period,
-                  c.period === 'predicted' && styles.predicted,
+                  c.period === 'predicted' && [styles.predicted, { borderColor: predictedBorder(c.chance) }],
                   c.ovulation && !c.period && styles.ovulation,
                   c.isToday && !sel && !c.period && !c.ovulation && styles.today,
                   sel && styles.selected,
@@ -76,6 +76,12 @@ export function CalendarGrid({ cells, selected, onPress, onLongPress, isDisabled
       </View>
     </View>
   );
+}
+
+/** Bordo del giorno previsto: più la previsione è sicura, più è pieno. */
+function predictedBorder(chance: number): string {
+  const alpha = 0.3 + 0.7 * Math.min(1, Math.max(0, chance));
+  return `rgba(107, 63, 160, ${alpha.toFixed(2)})`;
 }
 
 const styles = StyleSheet.create({

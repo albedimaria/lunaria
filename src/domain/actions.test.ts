@@ -81,6 +81,11 @@ describe('calendario', () => {
   test('mestruazione prevista nel ciclo successivo', () => {
     const jan = monthGrid(s, 2027, 1, '2026-12-17');
     expect(jan.find((c) => c.date === '2027-01-02')?.period).toBe('predicted');
-    expect(jan.find((c) => c.date === '2027-01-07')?.period).toBeNull();
+    const at = (d: string) => jan.find((c) => c.date === d)!;
+    // con un solo ciclo i bordi della finestra prevista sono sfumati
+    expect(at('2027-01-04').chance).toBeGreaterThan(at('2027-01-07').chance);
+    expect(at('2027-01-04').chance).toBeGreaterThan(0.6);
+    expect(at('2027-01-11').period).toBeNull();
+    expect(at('2027-01-11').chance).toBe(0);
   });
 });

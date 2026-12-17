@@ -1,7 +1,10 @@
 import {
   averageCycleLength,
   cycleLengths,
+  cycleSpread,
   daysUntilNext,
+  normalCdf,
+  periodChance,
   DEFAULT_CYCLE_LENGTH,
   DEFAULT_PERIOD_LENGTH,
   predict,
@@ -44,25 +47,39 @@ describe('previsione', () => {
     expect(daysUntilNext(p, '2026-12-17')).toBe(16);
   });
 
-  test('sei cicli regolari da 30: media 30, nessuna incertezza', () => {
+  test('sei cicli regolari da 30: media 30, incertezza di un giorno', () => {
     const cycles = history('2026-06-01', [30, 30, 30, 30, 30]);
     expect(cycles).toHaveLength(6);
     const today = addDays(cycles[5].start, 3);
     const p = predict(cycles, today);
     expect(p.cycleLength).toBe(30);
     expect(p.nextStart).toBe(addDays(cycles[5].start, 30));
-    expect(p.uncertainty).toBe(0);
+    expect(p.uncertainty).toBe(1);
+    expect(p.spread).toBeLessThan(1);
   });
 
-  test('usa solo gli ultimi 6 cicli', () => {
-    const cycles = history('2025-01-01', [40, 40, 40, 26, 26, 26, 26, 26, 26]);
+  test('usa solo gli ultimi 8 cicli', () => {
+    const cycles = history('2025-01-01', [40, 40, 40, 26, 26, 26, 26, 26, 26, 26, 26]);
     expect(averageCycleLength(cycles)).toBe(26);
   });
 
-  test('cicli irregolari: media arrotondata', () => {
+  test('cicli irregolari: media pesata sui più recenti', () => {
     const cycles = history('2026-03-01', [25, 33, 27, 31, 29, 24]);
-    // ultimi 6: 25 33 27 31 29 24 → 169 / 6 = 28.17
+    // pesi 0.75^5 … 1: la media pesata (27.6) sta sotto quella semplice (28.2)
     expect(averageCycleLength(cycles)).toBe(28);
+    expect(averageCycleLength(history('2026-01-01', [24, 24, 24, 32, 32]))).toBe(29);
+  });
+
+  test('i cicli recenti pesano di più', () => {
+    expect(averageCycleLength(history('2026-01-01', [26, 26, 26, 26, 34]))).toBeGreaterThan(28);
+  });
+
+  test('variabilità: cicli irregolari allargano la previsione', () => {
+    const regular = predict(history('2026-01-01', [28, 28, 28, 28, 28, 28]), '2026-07-01');
+    const irregular = predict(history('2026-01-01', [24, 33, 26, 35, 25, 31]), '2026-07-01');
+    expect(regular.uncertainty).toBeLessThanOrEqual(1);
+    expect(irregular.uncertainty).toBeGreaterThanOrEqual(3);
+    expect(cycleSpread([])).toBe(2);
   });
 
   test('scarta durate implausibili (inizio dimenticato)', () => {
@@ -70,9 +87,40 @@ describe('previsione', () => {
     expect(cycleLengths(cycles)).toEqual([28, 28]);
   });
 
-  test('due cicli: ancora ±2, tre cicli: certezza', () => {
-    expect(predict(history('2026-10-01', [29]), '2026-11-05').uncertainty).toBe(2);
-    expect(predict(history('2026-09-01', [29, 29]), '2026-11-05').uncertainty).toBe(0);
+  test('più cicli regolari, meno incertezza', () => {
+    const one = predict([c('2026-10-01')], '2026-10-05').spread;
+    const two = predict(history('2026-10-01', [29]), '2026-11-05').spread;
+    const five = predict(history('2026-06-01', [29, 29, 29, 29]), '2026-11-05').spread;
+    expect(one).toBe(2);
+    expect(two).toBeLessThan(one);
+    expect(five).toBeLessThan(two);
+  });
+
+  test('probabilità di mestruazione nei giorni previsti', () => {
+    const cycles = history('2026-01-01', [28, 28, 28, 28, 28, 28]);
+    const today = addDays(cycles[6].start, 5);
+    const p = predict(cycles, today);
+    const next = p.nextStart as string;
+    expect(periodChance(p, today, addDays(next, 1))).toBeGreaterThan(0.8);
+    expect(periodChance(p, today, addDays(next, -4))).toBeLessThan(0.05);
+    expect(periodChance(p, today, today)).toBe(0);
+    // un ciclo lontano è più sfumato del prossimo
+    const far = addDays(next, 28 * 3 + 1);
+    expect(periodChance(p, today, far)).toBeLessThan(periodChance(p, today, addDays(next, 1)));
+  });
+
+  test('con pochi dati i bordi della finestra sono sfumati', () => {
+    const p = predict([c('2026-12-01')], '2026-12-05');
+    const next = p.nextStart as string;
+    const edge = periodChance(p, '2026-12-05', addDays(next, -2));
+    expect(edge).toBeGreaterThan(0.05);
+    expect(edge).toBeLessThan(0.5);
+  });
+
+  test('normale standard', () => {
+    expect(normalCdf(0)).toBeCloseTo(0.5, 6);
+    expect(normalCdf(1.96)).toBeCloseTo(0.975, 3);
+    expect(normalCdf(-1.96)).toBeCloseTo(0.025, 3);
   });
 
   test('durata della mestruazione dalla fine registrata', () => {

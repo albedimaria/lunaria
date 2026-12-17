@@ -1,6 +1,6 @@
-import { addDays, compareDates, type ISODate } from './date';
+import { addDays, compareDates, diffDays, weekdayMon0, type ISODate } from './date';
 import { ovulationDay, phaseForDay } from './phase';
-import { sortCycles } from './cycle';
+import { DEFAULT_PERIOD_LENGTH, sortCycles } from './cycle';
 import type { Band, Cycle, DayLog, Mood } from './types';
 
 /** Dove si colloca ogni umore sul termometro (0 = 🧸, 4 = 🔥). */
@@ -76,6 +76,8 @@ export interface Reading {
   value: number;
   band: Band;
   samples: number;
+  /** La lettura viene dal modello personale (3 o più cicli completi). */
+  personal?: boolean;
 }
 
 /** Quanti semi mostra il termometro. */
@@ -97,4 +99,166 @@ export function reading(base: number, samples: readonly number[]): Reading {
   const w = Math.min(MAX_CORRECTION, samples.length * WEIGHT_PER_SAMPLE);
   const value = base + w * (avg - base);
   return { base, value, band: toBand(value), samples: samples.length };
+}
+
+/* ---------- Termometro personale ---------- */
+
+/** Cicli completi necessari prima che lo storico pesi più della fase. */
+export const PERSONAL_AFTER = 3;
+/** Peso massimo dello storico nel modello personale. */
+export const MAX_PERSONAL = 0.85;
+/** Peso aggiunto da ogni umore (pesato dalla vicinanza) nel modello personale. */
+const PERSONAL_WEIGHT_PER_SAMPLE = 0.25;
+/** Larghezza del nucleo gaussiano sui giorni del ciclo, e distanza massima considerata. */
+const KERNEL_SD = 1.2;
+const KERNEL_REACH = 3;
+/** Pseudo-osservazioni che tirano a zero l'effetto del giorno della settimana. */
+const WEEKDAY_SHRINK = 4;
+/** Effetto massimo del giorno della settimana, in fasce. */
+const MAX_WEEKDAY = 1;
+
+/**
+ * Posizione di un giorno nel ciclo: fino all'ovulazione si conta dall'inizio,
+ * dopo si conta all'indietro dal ciclo successivo. Così cicli di durata diversa
+ * si allineano sia sulla mestruazione sia sui giorni premestruali.
+ */
+export interface CyclePosition {
+  anchor: 'start' | 'end';
+  pos: number;
+}
+
+export function cyclePosition(day: number, cycleLength: number): CyclePosition {
+  if (day <= ovulationDay(cycleLength)) return { anchor: 'start', pos: day };
+  return { anchor: 'end', pos: Math.max(1, cycleLength - day + 1) };
+}
+
+export interface MoodPoint extends CyclePosition {
+  date: ISODate;
+  weekday: number;
+  value: number;
+  /** Valore di base per fase quel giorno: serve a misurare lo scarto. */
+  base: number;
+}
+
+/** Umori registrati nei cicli completi iniziati prima di `before`, con la loro posizione nel ciclo. */
+export function moodHistory(cycles: readonly Cycle[], days: readonly DayLog[], before: ISODate): MoodPoint[] {
+  const moods = new Map<ISODate, Mood>();
+  for (const d of days) if (d.mood) moods.set(d.date, d.mood);
+  const sorted = sortCycles(cycles);
+  const out: MoodPoint[] = [];
+  for (let i = 0; i + 1 < sorted.length; i++) {
+    const c = sorted[i];
+    const next = sorted[i + 1].start;
+    if (compareDates(next, before) > 0) break;
+    const length = diffDays(c.start, next);
+    if (length < 15 || length > 60) continue;
+    const periodLength = c.end ? Math.min(12, diffDays(c.start, c.end) + 1) : DEFAULT_PERIOD_LENGTH;
+    for (let day = 1; day <= length; day++) {
+      const date = addDays(c.start, day - 1);
+      const m = moods.get(date);
+      if (!m) continue;
+      out.push({
+        ...cyclePosition(day, length),
+        date,
+        weekday: weekdayMon0(date),
+        value: MOOD_VALUE[m],
+        base: baseValue(day, length, periodLength),
+      });
+    }
+  }
+  return out;
+}
+
+/** Cicli completi (con un inizio successivo) iniziati prima di `before`. */
+export function completedCycles(cycles: readonly Cycle[], before: ISODate): number {
+  const sorted = sortCycles(cycles);
+  let n = 0;
+  for (let i = 0; i + 1 < sorted.length; i++) {
+    if (compareDates(sorted[i + 1].start, before) > 0) break;
+    const length = diffDays(sorted[i].start, sorted[i + 1].start);
+    if (length >= 15 && length <= 60) n++;
+  }
+  return n;
+}
+
+function kernelMean(points: readonly MoodPoint[], target: CyclePosition): { mean: number; weight: number; samples: number } {
+  let weight = 0;
+  let sum = 0;
+  let samples = 0;
+  for (const p of points) {
+    if (p.anchor !== target.anchor) continue;
+    const dist = Math.abs(p.pos - target.pos);
+    if (dist > KERNEL_REACH) continue;
+    const w = Math.exp(-(dist * dist) / (2 * KERNEL_SD * KERNEL_SD));
+    weight += w;
+    sum += w * p.value;
+    samples++;
+  }
+  return { mean: weight > 0 ? sum / weight : 0, weight, samples };
+}
+
+interface History {
+  points: (MoodPoint & { residual: number })[];
+}
+
+/** Lo storico non cambia tra un giorno e l'altro del calendario: lo calcolo una volta per stato. */
+const historyCache = new WeakMap<readonly DayLog[], WeakMap<readonly Cycle[], Map<ISODate, History>>>();
+
+function cachedHistory(cycles: readonly Cycle[], days: readonly DayLog[], before: ISODate): History {
+  let byCycles = historyCache.get(days);
+  if (!byCycles) historyCache.set(days, (byCycles = new WeakMap()));
+  let byDate = byCycles.get(cycles);
+  if (!byDate) byCycles.set(cycles, (byDate = new Map()));
+  let h = byDate.get(before);
+  if (!h) {
+    const raw = moodHistory(cycles, days, before);
+    h = { points: raw.map((p) => ({ ...p, residual: p.value - kernelMean(raw, p).mean })) };
+    byDate.set(before, h);
+  }
+  return h;
+}
+
+export interface PersonalInput {
+  cycles: readonly Cycle[];
+  days: readonly DayLog[];
+  /** Giorno del ciclo in corso (da 1). */
+  day: number;
+  currentStart: ISODate;
+  date: ISODate;
+  cycleLength: number;
+  periodLength: number;
+}
+
+/**
+ * Lettura del termometro per un giorno.
+ * Con meno di PERSONAL_AFTER cicli completi: base per fase corretta dagli umori dello stesso giorno.
+ * Dopo: media degli umori passati nelle posizioni vicine del ciclo (nucleo gaussiano),
+ * che pesa fino a MAX_PERSONAL, più l'effetto del giorno della settimana.
+ */
+export function personalReading(input: PersonalInput): Reading {
+  const { cycles, days, day, currentStart, date, cycleLength, periodLength } = input;
+  const base = baseValue(day, cycleLength, periodLength);
+  if (completedCycles(cycles, currentStart) < PERSONAL_AFTER) {
+    return reading(base, pastMoodSamples(cycles, days, day, currentStart));
+  }
+  const history = cachedHistory(cycles, days, currentStart);
+  const target = cyclePosition(day, cycleLength);
+  const near = kernelMean(history.points, target);
+  let value = base;
+  if (near.weight > 0) {
+    const weight = Math.min(MAX_PERSONAL, near.weight * PERSONAL_WEIGHT_PER_SAMPLE);
+    value = base + weight * (near.mean - base);
+  }
+  // effetto del giorno della settimana: scarto dalla media dello stesso giorno del ciclo
+  const weekday = weekdayMon0(date);
+  let residual = 0;
+  let count = 0;
+  for (const p of history.points) {
+    if (p.weekday !== weekday) continue;
+    residual += p.residual;
+    count++;
+  }
+  const offset = Math.max(-MAX_WEEKDAY, Math.min(MAX_WEEKDAY, residual / (count + WEEKDAY_SHRINK)));
+  value = Math.min(4, Math.max(0, value + offset));
+  return { base, value, band: toBand(value), samples: near.samples, personal: true };
 }

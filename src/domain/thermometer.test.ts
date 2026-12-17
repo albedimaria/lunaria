@@ -1,4 +1,4 @@
-import { addDays } from './date';
+import { addDays, weekdayMon0 } from './date';
 import { baseValue, MAX_CORRECTION, pastMoodSamples, reading, toBand } from './thermometer';
 import { dayState } from './today';
 import type { Cycle, DayLog } from './types';
@@ -66,7 +66,9 @@ describe('termometro: correzione dagli umori', () => {
     expect(plain?.phase).toBe('mestruale');
     expect(plain?.reading.band).toBe(0);
     expect(corrected?.reading.samples).toBe(3);
-    expect(corrected?.reading.band).toBe(2);
+    // tre cicli completi: modello personale, lo storico pesa 0.75
+    expect(corrected?.reading.personal).toBe(true);
+    expect(corrected?.reading.band).toBe(3);
   });
 });
 
@@ -77,5 +79,76 @@ describe('seedLevel', () => {
     expect(seedLevel(2.6)).toBe(4);
     expect(seedLevel(-1)).toBe(0);
     expect(seedLevel(9)).toBe(6);
+  });
+});
+
+describe('termometro personale', () => {
+  const { personalReading, completedCycles, cyclePosition, moodHistory } =
+    require('./thermometer') as typeof import('./thermometer');
+  // quattro cicli da 28 giorni, il quinto in corso
+  const starts = ['2026-07-06', '2026-08-03', '2026-08-31', '2026-09-28', '2026-10-26'];
+  const cycles: Cycle[] = starts.map((s) => ({ start: s, end: null }));
+  const current = starts[4];
+
+  test('posizione nel ciclo: dall\'inizio fino all\'ovulazione, poi dalla fine', () => {
+    expect(cyclePosition(3, 28)).toEqual({ anchor: 'start', pos: 3 });
+    expect(cyclePosition(26, 28)).toEqual({ anchor: 'end', pos: 3 });
+    expect(cyclePosition(35, 28)).toEqual({ anchor: 'end', pos: 1 });
+  });
+
+  test('conta solo i cicli completi', () => {
+    expect(completedCycles(cycles, current)).toBe(4);
+    expect(completedCycles(cycles.slice(0, 3), starts[2])).toBe(2);
+  });
+
+  test('cicli di durata diversa si allineano sui giorni premestruali', () => {
+    const cs: Cycle[] = [{ start: '2026-01-01', end: null }, { start: '2026-02-02', end: null }];
+    // 32 giorni: il giorno 30 è il terzultimo
+    const h = moodHistory(cs, [{ date: addDays('2026-01-01', 29), mood: 'nervosa', intimacy: false }], '2026-02-02');
+    expect(h).toHaveLength(1);
+    expect(h[0]).toMatchObject({ anchor: 'end', pos: 3, value: 1 });
+  });
+
+  test('con meno di tre cicli resta la correzione leggera', () => {
+    const r = personalReading({
+      cycles: cycles.slice(0, 3),
+      days: [],
+      day: 2,
+      currentStart: starts[2],
+      date: addDays(starts[2], 1),
+      cycleLength: 28,
+      periodLength: 5,
+    });
+    expect(r.personal).toBeUndefined();
+    expect(r.value).toBe(0);
+  });
+
+  test('lo storico per giorno del ciclo pesa più della fase', () => {
+    // in tutti i cicli passati, il giorno 2 e i vicini sono stati affettuosi
+    const days: DayLog[] = starts.slice(0, 4).flatMap((s) =>
+      [0, 1, 2].map((o) => ({ date: addDays(s, o), mood: 'affettuosa' as const, intimacy: false })),
+    );
+    const r = personalReading({ cycles, days, day: 2, currentStart: current, date: addDays(current, 1), cycleLength: 28, periodLength: 5 });
+    expect(r.personal).toBe(true);
+    expect(r.base).toBe(0);
+    expect(r.value).toBeGreaterThan(2.3);
+    expect(r.band).toBe(3);
+  });
+
+  test('il giorno della settimana sposta la lettura', () => {
+    // umori registrati in luteale: piccante il sabato, serena negli altri giorni
+    const days: DayLog[] = [];
+    for (const s of starts.slice(0, 4)) {
+      for (let d = 16; d <= 20; d++) {
+        const date = addDays(s, d - 1);
+        days.push({ date, mood: weekdayMon0(date) === 5 ? 'piccante' : 'serena', intimacy: false });
+      }
+    }
+    const read = (date: string) =>
+      personalReading({ cycles, days, day: 1 + Math.round((Date.parse(date) - Date.parse(current)) / 864e5), currentStart: current, date, cycleLength: 28, periodLength: 5 });
+    // giorno 10 (follicolare): sabato 2026-11-07 contro venerdì 2026-11-06
+    const sat = read('2026-11-07');
+    const fri = read('2026-11-06');
+    expect(sat.value).toBeGreaterThan(fri.value);
   });
 });
