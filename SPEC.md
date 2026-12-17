@@ -1,0 +1,128 @@
+# Lunaria
+
+## Obiettivo
+App Android personale, gratuita e open source (MIT), per un solo utente: Alberto inserisce i dati del ciclo della sua ragazza e l'app gli dice ogni giorno se lei ha più bisogno di coccole o di qualcosa di più piccante, con un consiglio concreto.
+
+## Decisioni prese (dal grilling del 2026-12-17)
+- **Un solo utente, solo lato partner.** Lei non usa l'app: niente modalità partner, niente sync, niente account. È la differenza rispetto a Flo for Partners.
+- **Android + Expo** (ultimo SDK stabile, TypeScript, expo-router). APK installato direttamente con `eas build -p android --profile preview`. Niente Play Store, niente iOS.
+- **Dati solo sul telefono** (expo-sqlite). Nessun server, nessun cloud, nessuna analytics. Backup = export/import di un file JSON.
+- **Cosa si registra:**
+  - inizio del ciclo, e la fine se la si conosce;
+  - rapporti (solo la data: sono sempre protetti, nessun campo "protetto");
+  - umore osservato, scelto tra 6 emoji fisse e senza testo libero: serena, stanca, nervosa, giù, affettuosa, piccante 🔥;
+  - voto 👍/👎 al consiglio del giorno.
+- **Fuori:** sintomi dettagliati, temperatura basale, test di ovulazione. Lo scopo è capire se oggi servono coccole o qualcosa di più forte.
+- **Previsione:** durata media degli ultimi 6 cicli; senza storico vale il default di 28 giorni, con 5 di mestruazione. Mostra ±2 giorni di incertezza finché ci sono meno di 3 cicli. Ovulazione stimata 14 giorni prima del ciclo previsto. Finestra fertile solo informativa.
+- **Primo avvio:** una sola domanda, «Quando è iniziato l'ultimo ciclo?», con un calendario e il pulsante «Non ricordo». Con «Non ricordo» la Home mostra solo un pulsante grande, «Il ciclo è iniziato oggi», e tutto parte dal giorno 1.
+- **Termometro 🧸 coccole ↔ 🔥 piccante.** Si usa il fuoco, mai il peperoncino.
+  - **Base per fase:** il valore parte dalla fase.
+
+    | Fase | Termometro |
+    |---|---|
+    | Mestruale | coccole |
+    | Follicolare | in salita |
+    | Ovulazione ±2 giorni | piccante |
+    | Inizio luteale | neutro |
+    | Ultimi 5-7 giorni prima del ciclo | coccole |
+
+  - **Correzione:** si sposta verso la media degli umori segnati nello stesso giorno del ciclo nei cicli passati.
+- **Consiglio del giorno:** una raccolta fissa di circa 80 consigli in italiano, divisi per fascia del termometro e per fase, in `src/content/tips.ts`. Funziona offline, senza AI. I consigli con 👍 tornano più spesso, quelli con 👎 meno.
+- **Notifiche locali** (expo-notifications), mai più di 2-3 a settimana:
+  - cambio di fascia del termometro;
+  - ciclo in arrivo, 2 giorni prima;
+  - ciclo in ritardo, dal giorno dopo la previsione, con l'azione «È arrivato» direttamente dalla notifica.
+
+  Il testo contiene solo umore e consiglio, mai il giorno o la fase. Testo in chiaro di default. La versione discreta («Nuovo aggiornamento») e la notifica giornaliera sono opzioni nelle impostazioni, spente di default.
+- **Sblocco con impronta** (expo-local-authentication): opzione, spenta di default.
+- **3 tab:** Oggi, Calendario, Impostazioni.
+  - **Oggi:** termometro, consiglio con 👍/👎, fase, giorno del ciclo, conto alla rovescia al prossimo ciclo, pulsanti rapidi per segnare ciclo, rapporto e umore.
+  - **Calendario:** il mese con ciclo segnato e previsto, ovulazione, rapporti ed emoji dell'umore. Si tocca un giorno per modificarlo.
+  - **Impostazioni:** notifiche, orario, versione discreta, impronta, backup.
+- **Widget Android** nell'MVP (react-native-android-widget): termometro e consiglio del giorno. Va verificata la compatibilità con l'SDK prima di partire.
+- **Rapporto con un gesto:** tenendo premuto un giorno del calendario il rapporto si segna o si toglie, con vibrazione (expo-haptics). Si segna anche dal pulsante «Rapporto» in Oggi e dal foglio del giorno.
+- **UI: direzione «notturno botanico»**, approvata il 2026-12-17.
+  - **Riferimento visivo:** `design/notturno.html`. Le regole sono in `refs/NOTES.md`, da leggere prima di toccare la UI.
+  - **Palette:**
+
+    | Colore | Hex | Uso |
+    |---|---|---|
+    | Nero inchiostro | #0C0814 | sfondo |
+    | Notte | #1A1129 | fogli dal basso |
+    | Viola lunaria | #6B3FA0 | giorni del ciclo |
+    | Ocra | #D8A93B | accento |
+    | Osso | #EDEBF2 | testo |
+    | Verde | #3F6B4E | solo in dettagli minimi |
+
+    Niente rosa e niente viola fumo.
+  - **Medaglione:** al centro di Oggi c'è un medaglione con l'incisione botanica della pianta della fase, in ocra su nero. Le incisioni sono tavole di pubblico dominio (Köhler 1887, Witte 1868) ricolorate. Sul widget l'effetto si ottiene ricolorando i PNG in fase di build; nell'app basta il PNG già ricolorato. Le fonti vanno in `CREDITS.md`.
+  - **Termometro:** 5 semi ocra sull'arco inferiore del medaglione, da 🧸 a 🔥.
+  - **Fasi = piante:**
+
+    | Fase | Pianta |
+    |---|---|
+    | Mestruale | Papavero |
+    | Follicolare | Lunaria |
+    | Ovulazione | Belladonna |
+    | Inizio luteale | Mandragora |
+    | Premestruale | Aconito |
+
+    Nella UI compare solo il nome della pianta, senza numeri romani né carte.
+  - **Caratteri:** IM Fell English, sempre in tondo e mai in corsivo, per il nome della pianta, i consigli e i titoli. IM Fell English SC per il marchio. Figtree per l'interfaccia. Niente gotico.
+  - **Icone:** SVG a tratto sottile in ocra (goccia, due semi, luna). Le emoji servono solo per l'umore e per gli estremi del termometro.
+  - **Da evitare:** tralci o piante decorative ai bordi, carte dei tarocchi, cliché goth (teschi, candele, stelle), corsivo, gradienti, glass, card con ombra.
+- **Notifiche: una frase sola, senza titolo.** Esempi del tono:
+  - «Stasera nessuna fretta di dormire.»
+  - «Ciclo previsto ieri.», con le azioni «È iniziato» e «Non ancora».
+- **Aggiornamenti senza reinstallare: EAS Update (OTA) con expo-updates**, `runtimeVersion.policy: "fingerprint"`.
+  - Le modifiche a JS, testi, consigli, immagini e stile arrivano da sole all'apertura dell'app, pubblicate con `eas update --branch production`.
+  - Serve un APK nuovo solo se cambia il codice nativo: un modulo nativo nuovo, un permesso o un salto di SDK.
+  - Per questo il primo build include già tutti i moduli nativi previsti: expo-notifications, expo-sqlite, expo-local-authentication, expo-haptics, react-native-android-widget, expo-updates, expo-document-picker e expo-sharing per il backup.
+  - L'APK `preview` punta al canale `production`.
+- **Copy:** ogni testo che l'utente legge (consigli, notifiche, UI) passa dalla skill `stop-slop` e rispetta le regole copy del `CLAUDE.md` globale. Alberto approva la raccolta dei consigli.
+- **Licenza MIT**, repo pubblico su GitHub.
+- **Firma APK:** si usa una sola chiave fin dal primo build. Cambiarla obbliga a disinstallare e fa perdere i dati.
+
+## Fuori scope
+- Modalità partner, sync, account, cloud.
+- Chat AI.
+- iOS.
+- Sintomi, temperatura basale, contraccezione.
+- Più profili.
+- Pubblicazione su Play Store.
+
+## File e interfacce
+- `app/` (expo-router):
+  - `(tabs)/index.tsx`: Oggi
+  - `(tabs)/calendar.tsx`
+  - `(tabs)/settings.tsx`
+  - `onboarding.tsx`
+- `src/domain/`: logica pura, senza import di React Native, testata con Jest.
+  - `cycle.ts`: previsione
+  - `phase.ts`: fase e giorno del ciclo
+  - `thermometer.ts`: base per fase più correzione dagli umori
+  - `tips.ts`: selezione pesata dai voti
+  - `notifications.ts`: piano delle notifiche, cioè quali notifiche e quando, dato lo stato
+- `src/db/`: schema expo-sqlite, migrazioni, export/import JSON.
+- `src/content/tips.ts`: raccolta dei consigli.
+- `src/widget/`: widget Android.
+- `.maestro/`: flussi end-to-end.
+
+## Pass bar
+- [ ] `npx tsc --noEmit` esce 0
+- [ ] `npx jest` esce 0, con test su `src/domain/` per:
+  - previsione: nessuno storico, 1 ciclo, 6 cicli, cicli irregolari, ritardo;
+  - fase per ogni giorno del ciclo;
+  - termometro, sia con la sola base sia corretto dagli umori;
+  - selezione dei consigli pesata dai voti;
+  - piano delle notifiche: cambio di fascia, ciclo in arrivo, ritardo, al massimo 3 a settimana senza la giornaliera, testo senza giorno né fase.
+- [ ] `npx expo-doctor` esce 0
+- [ ] Export e reimport JSON: test che dopo il round-trip lo stato sia identico.
+- [ ] `src/content/tips.ts` ha almeno 80 consigli, almeno 15 per fascia. È passato da stop-slop e Alberto l'ha approvato.
+- [ ] `eas build -p android --profile preview` produce l'APK (si lancia solo dopo il «vai» di Alberto).
+- [ ] Flusso Maestro `.maestro/onboarding.yaml` verde sull'emulatore: «Non ricordo» → «Il ciclo è iniziato oggi» → la Home mostra il termometro su 🧸 → segno l'umore → il giorno compare in Calendario con l'emoji.
+- [ ] Contrasto: testo su sfondo almeno 4.5:1 (WCAG AA), verificato con `check_contrast` di dembrandt.
+- [ ] Test che il calendario, tenendo premuto un giorno, segni il rapporto e tenendolo premuto di nuovo lo tolga (Jest o Maestro).
+- [ ] Screenshot di Oggi, Calendario con il foglio del giorno, foglio Umore, notifica e widget, confrontati con `design/notturno.html`: stessa palette, medaglione inciso in ocra, nessun corsivo, nessun tralcio decorativo.
+- [ ] OTA: dopo aver installato l'APK, una modifica di solo testo pubblicata con `eas update --branch production` compare sul telefono alla seconda apertura, senza reinstallare.
+- [ ] Verifica sul telefono di Alberto: APK installato; dal pulsante di debug «Invia notifica di prova» la notifica arriva e l'azione «È arrivato» registra il ciclo; il widget è sulla Home e si aggiorna.

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Lunaria, mock v3</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=IM+Fell+English+SC&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0C0814;--notte:#1A1129;--viola:#6B3FA0;--verde:#3F6B4E;--ocra:#D8A93B;--osso:#EDEBF2;--muto:#8F80AE;--filo:#3A2C52}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#2a2236;font-family:"Figtree",sans-serif;color:var(--osso);padding:36px 12px 60px}
+  .wall{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:12px;align-items:center}
+  .cap{font-size:14px;color:#cfc4e2}
+  .phone{width:360px;height:760px;border-radius:36px;overflow:hidden;position:relative;border:8px solid #000;background:var(--ink)}
+  .status{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;color:var(--muto)}
+  .tabs{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:14px 0 18px;font-size:13px;color:#6f628c;border-top:1px solid #1d1528;background:var(--ink)}
+  .tabs .on{color:var(--ocra);font-weight:600}
+  .vine{position:absolute;pointer-events:none}
+
+  /* OGGI */
+  .top{display:flex;justify-content:space-between;align-items:baseline;padding:10px 24px 0}
+  .word{font-family:"IM Fell English SC";font-size:19px;color:var(--ocra);letter-spacing:.04em}
+  .date{font-size:13px;color:var(--muto)}
+  .medal{position:relative;width:300px;height:300px;margin:14px auto 0}
+  .medal .disc{position:absolute;inset:42px;border-radius:50%;overflow:hidden;background:var(--ink)}
+  .medal .disc img{width:100%;height:100%;object-fit:cover;object-position:center 35%;filter:url(#gold)}
+  .medal svg.ring{position:absolute;inset:0}
+  .plant{font-family:"IM Fell English";font-size:34px;text-align:center;margin-top:0}
+  .meta{text-align:center;font-size:13px;color:var(--muto);margin-top:4px}
+  .tip{font-family:"IM Fell English";font-size:20px;line-height:1.42;text-align:center;margin:16px 34px 0;color:#E2DDEB}
+  .vote{display:flex;gap:8px;justify-content:center;margin-top:14px}
+  .vote button{background:none;border:1px solid var(--filo);border-radius:18px;padding:5px 13px;font-size:15px}
+  .quick{position:absolute;left:20px;right:20px;bottom:74px;display:flex;gap:8px}
+  .quick button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:none;border:1px solid var(--filo);color:var(--osso);border-radius:22px;padding:11px 0;font:500 14px "Figtree"}
+
+  /* CALENDARIO */
+  .cal{padding:8px 18px 0}
+  .cal .head{display:flex;justify-content:space-between;align-items:baseline}
+  .cal h2{font-family:"IM Fell English";font-weight:400;font-size:30px}
+  .cal .nav{font-size:20px;color:var(--muto);letter-spacing:14px}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);margin-top:14px;text-align:center}
+  .dow{font-size:12px;color:var(--muto);padding-bottom:8px}
+  .d{height:52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:14px;color:#d9d2e8;padding-top:4px}
+  .d span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+  .d.out{color:#3e3352}
+  .d.per span{background:var(--viola);color:var(--osso)}
+  .d.pred span{border:1.2px dashed var(--viola)}
+  .d.ovu span{border:1.2px solid var(--ocra);color:var(--ocra)}
+  .d.sel span{background:var(--ocra);color:var(--ink);border:none}
+  .d em{font-style:normal;font-size:11px;line-height:1;height:11px}
+  .d em.dot::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ocra)}
+  .sheet{position:absolute;left:0;right:0;bottom:52px;background:var(--notte);border-radius:22px 22px 0 0;padding:16px 22px 18px;border-top:1px solid var(--filo)}
+  .sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--filo);margin:0 auto 12px}
+  .sheet h3{font-family:"IM Fell English";font-weight:400;font-size:22px}
+  .sheet .row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid #2a1f3d;font-size:14px}
+  .sheet .row:first-of-type{border-top:none}
+  .sheet .row b{font-weight:500;color:var(--muto)}
+  .tog{border:1px solid var(--filo);border-radius:16px;padding:5px 12px;font-size:13px}
+  .tog.on{border-color:var(--ocra);color:var(--ocra)}
+  .press{font-size:12px;color:var(--muto);text-align:center;margin-top:6px}
+
+  /* UMORE */
+  .dim{position:absolute;inset:0;background:#05030acc}
+  .msheet{position:absolute;left:0;right:0;bottom:0;background:var(--notte);border-radius:24px 24px 0 0;padding:16px 22px 30px;border-top:1px solid var(--filo)}
+  .msheet h3{font-family:"IM Fell English";font-weight:400;font-size:26px;margin-top:4px}
+  .msheet p{font-size:13px;color:var(--muto);margin-top:2px}
+  .moods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+  .mood{border:1px solid var(--filo);border-radius:18px;padding:14px 0 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#d9d2e8}
+  .mood i{font-style:normal;font-size:28px}
+  .mood.on{border-color:var(--ocra);color:var(--ocra)}
+  .save{margin-top:18px;width:100%;background:var(--ocra);color:var(--ink);border:none;border-radius:24px;padding:14px 0;font:600 15px "Figtree"}
+
+  /* HOME */
+  .home{background:linear-gradient(#3b2f4f,#1b1424)}
+  .notif{margin:14px 12px 0;background:#ECE8F2;color:#1b1424;border-radius:20px;padding:12px 14px;font-size:14px}
+  .notif .h{display:flex;gap:8px;align-items:center;font-size:12px;color:#5c5070;margin-bottom:5px}
+  .notif .h i{width:18px;height:18px;border-radius:5px;background:var(--ink);display:grid;place-items:center}
+  .notif .acts{display:flex;gap:18px;margin-top:10px;font-weight:600;color:var(--viola);font-size:13px}
+  .widget{margin:22px 12px 0;background:var(--ink);border-radius:26px;padding:14px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 0 0 1px var(--filo)}
+  .widget .m{width:74px;height:74px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 1px var(--ocra),0 0 0 4px var(--ink),0 0 0 5px #6b5420}
+  .widget .m img{width:100%;height:100%;object-fit:cover;filter:url(#gold)}
+  .widget .t{font-family:"IM Fell English";font-size:17px;line-height:1.3}
+  .widget .s{display:flex;gap:5px;margin-top:8px;align-items:center;font-size:12px}
+  .pip{width:9px;height:9px;border-radius:50%;border:1px solid var(--ocra)}
+  .pip.f{background:var(--ocra)}
+  .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 0;margin:34px 20px 0;justify-items:center}
+  .apps div{width:52px;height:52px;border-radius:16px;background:#ffffff22}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <!-- incisione: linee scure diventano ocra, carta diventa notte -->
+  <filter id="gold" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 1 0"/>
+    <feComponentTransfer><feFuncR type="gamma" exponent="2.2"/><feFuncG type="gamma" exponent="2.2"/><feFuncB type="gamma" exponent="2.2"/></feComponentTransfer>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.85 0.047"/>
+      <feFuncG type="table" tableValues="0.66 0.031"/>
+      <feFuncB type="table" tableValues="0.23 0.078"/>
+    </feComponentTransfer>
+  </filter>
+  <!-- simboli -->
+  <symbol id="leaf" viewBox="0 0 20 20"><path d="M2 18 C 4 8, 10 3, 18 2 C 17 10, 12 16, 2 18 Z M2 18 L 12 8" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+  <symbol id="drop" viewBox="0 0 20 20"><path d="M10 2 C 13 7, 16 10, 16 13 A6 6 0 0 1 4 13 C 4 10, 7 7, 10 2 Z" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="seeds" viewBox="0 0 20 20"><circle cx="7" cy="10" r="4.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="13.5" cy="10" r="4.5" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="moon" viewBox="0 0 20 20"><path d="M13 3 A8 8 0 1 0 17 14 A6.5 6.5 0 1 1 13 3 Z" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+</svg>
+
+<div class="wall">
+
+  <!-- 1 OGGI -->
+  <div class="col">
+    <div class="cap">Oggi</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      
+      <div class="top"><span class="word">Lunaria</span><span class="date">mercoledì 17 dicembre</span></div>
+      <div class="medal">
+        <div class="disc"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Atropa_belladonna_-_Köhler–s_Medizinal-Pflanzen-018.jpg?width=500" alt=""></div>
+        <svg class="ring" viewBox="0 0 300 300" fill="none">
+          <circle cx="150" cy="150" r="112" stroke="#D8A93B" stroke-width="1.2"/>
+          <circle cx="150" cy="150" r="118" stroke="#D8A93B" stroke-width=".5" opacity=".6"/>
+          <g stroke="#D8A93B" stroke-width="1.2" fill="#D8A93B">
+            <circle cx="26" cy="195" r="7"/><circle cx="74" cy="258" r="7"/><circle cx="150" cy="282" r="7"/><circle cx="226" cy="258" r="7"/><circle cx="274" cy="195" r="7"/>
+          </g>
+          <text x="2" y="170" font-size="16">🧸</text>
+          <text x="279" y="170" font-size="16">🔥</text>
+        </svg>
+      </div>
+      <div class="plant">Belladonna</div>
+      <div class="meta">giorno 13, il prossimo ciclo tra 15 giorni</div>
+      <p class="tip">Prenota fuori per stasera. Il posto sceglilo tu.</p>
+      <div class="vote"><button>👍</button><button>👎</button></div>
+      <div class="quick">
+        <button><svg width="16" height="16" color="#D8A93B"><use href="#drop"/></svg>Ciclo</button>
+        <button><svg width="16" height="16" color="#D8A93B"><use href="#seeds"/></svg>Rapporto</button>
+        <button><svg width="16" height="16" color="#D8A93B"><use href="#moon"/></svg>Umore</button>
+      </div>
+      <div class="tabs"><span class="on">Oggi</span><span>Calendario</span><span>Impostazioni</span></div>
+    </div>
+  </div>
+
+  <!-- 2 CALENDARIO -->
+  <div class="col">
+    <div class="cap">Calendario, giorno selezionato</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="cal">
+        <div class="head"><h2>Dicembre</h2><span class="nav">‹ ›</span></div>
+        <div class="grid">
+          <div class="dow">L</div><div class="dow">M</div><div class="dow">M</div><div class="dow">G</div><div class="dow">V</div><div class="dow">S</div><div class="dow">D</div>
+          <div class="d out"><span>30</span><em></em></div>
+          <div class="d"><span>1</span><em></em></div><div class="d"><span>2</span><em></em></div><div class="d"><span>3</span><em></em></div><div class="d"><span>4</span><em>😌</em></div>
+          <div class="d per"><span>5</span><em></em></div><div class="d per"><span>6</span><em>😴</em></div>
+          <div class="d per"><span>7</span><em></em></div><div class="d per"><span>8</span><em>😤</em></div><div class="d per"><span>9</span><em></em></div>
+          <div class="d"><span>10</span><em></em></div><div class="d"><span>11</span><em class="dot"></em></div><div class="d"><span>12</span><em></em></div><div class="d"><span>13</span><em></em></div>
+          <div class="d"><span>14</span><em>🥰</em></div><div class="d ovu"><span>15</span><em></em></div><div class="d ovu"><span>16</span><em class="dot"></em></div>
+          <div class="d sel"><span>17</span><em>🔥</em></div><div class="d ovu"><span>18</span><em></em></div><div class="d ovu"><span>19</span><em></em></div>
+          <div class="d"><span>20</span><em></em></div><div class="d"><span>21</span><em></em></div>
+        </div>
+        <p class="press">Tieni premuto un giorno per segnare un rapporto</p>
+      </div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <h3>Mercoledì 17</h3>
+        <div class="row" style="margin-top:6px"><b>Fase</b><span style="color:var(--ocra)">Belladonna</span></div>
+        <div class="row"><b>Umore</b><span>🔥 piccante</span></div>
+        <div class="row"><b>Rapporto</b><span class="tog on">✓ segnato</span></div>
+        <div class="row"><b>Ciclo</b><span class="tog">Inizia qui</span></div>
+      </div>
+      <div class="tabs"><span>Oggi</span><span class="on">Calendario</span><span>Impostazioni</span></div>
+    </div>
+  </div>
+
+  <!-- 3 UMORE -->
+  <div class="col">
+    <div class="cap">Segna l'umore</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="top"><span class="word">Lunaria</span><span class="date">mercoledì 17 dicembre</span></div>
+      <div class="medal" style="opacity:.5"><div class="disc"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Atropa_belladonna_-_Köhler–s_Medizinal-Pflanzen-018.jpg?width=500" alt=""></div></div>
+      <div class="dim"></div>
+      <div class="msheet">
+        <div class="grab" style="width:36px;height:4px;border-radius:2px;background:var(--filo);margin:0 auto 10px"></div>
+        <h3>Com'è oggi?</h3>
+        <p>Una scelta, la puoi cambiare quando vuoi.</p>
+        <div class="moods">
+          <div class="mood"><i>😌</i>serena</div>
+          <div class="mood"><i>😴</i>stanca</div>
+          <div class="mood"><i>😤</i>nervosa</div>
+          <div class="mood"><i>😔</i>giù</div>
+          <div class="mood"><i>🥰</i>affettuosa</div>
+          <div class="mood on"><i>🔥</i>piccante</div>
+        </div>
+        <button class="save">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 NOTIFICA + WIDGET -->
+  <div class="col">
+    <div class="cap">Notifiche e widget</div>
+    <div class="phone home">
+      <div class="status" style="color:#ddd"><span>9:00</span><span>●●●</span></div>
+      <div class="notif">
+        <div class="h"><i><svg width="12" height="12" color="#D8A93B"><use href="#moon"/></svg></i>Lunaria · ora</div>
+        Stasera nessuna fretta di dormire.
+      </div>
+      <div class="notif" style="margin-top:8px">
+        <div class="h"><i><svg width="12" height="12" color="#D8A93B"><use href="#moon"/></svg></i>Lunaria · 2 gen</div>
+        Ciclo previsto ieri.
+        <div class="acts"><span>È iniziato</span><span>Non ancora</span></div>
+      </div>
+      <div class="widget">
+        <div class="m"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Atropa_belladonna_-_Köhler–s_Medizinal-Pflanzen-018.jpg?width=300" alt=""></div>
+        <div>
+          <div class="t">Prenota fuori per stasera.</div>
+          <div class="s">🧸<i class="pip f"></i><i class="pip f"></i><i class="pip f"></i><i class="pip f"></i><i class="pip f"></i>🔥</div>
+        </div>
+      </div>
+      <div class="apps"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
