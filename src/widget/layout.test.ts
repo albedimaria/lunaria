@@ -7,6 +7,8 @@ describe('formati del widget', () => {
     expect(widgetLayout({ width: 330, height: 60 }).format).toBe('compact');
     expect(widgetLayout({ width: 330, height: 130 }).format).toBe('wide');
     expect(widgetLayout({ width: 330, height: 300 }).format).toBe('tall');
+    // la misura proposta da Android sull'emulatore: 3 × 2 celle
+    expect(widgetLayout({ width: 266, height: 224 })).toMatchObject({ format: 'tall', dial: 98 });
   });
 
   test('il quadrante sta sempre nello spazio', () => {
