@@ -6,6 +6,13 @@ const state: AppState = {
   days: [{ date: '2026-12-17', mood: 'piccante', intimacy: true }],
   votes: [{ tipId: 'a', date: '2026-12-17', vote: 1 }],
   settings: { ...DEFAULT_SETTINGS, onboarded: true },
+  notes: {
+    food: 'il sushi',
+    flowers: 'le peonie',
+    cheer: '',
+    supplies: 'tisane',
+    dates: [{ label: 'Anniversario', date: '06-21' }],
+  },
 };
 
 describe('backup JSON', () => {
@@ -15,6 +22,34 @@ describe('backup JSON', () => {
     expect(parseBackup(serialize(back))).toEqual(back);
     expect(back.days).toEqual(state.days);
     expect(back.settings).toEqual(state.settings);
+  });
+
+  test('le note sopravvivono al round-trip', () => {
+    expect(parseBackup(serialize(state)).notes).toEqual(state.notes);
+  });
+
+  test('un backup della versione 1 (senza note) resta importabile', () => {
+    const v1 = JSON.stringify({
+      format: 'lunaria-backup',
+      version: 1,
+      exportedAt: '2026-12-17T10:00:00.000Z',
+      cycles: [{ start: '2026-11-07', end: '2026-11-11' }],
+      days: [{ date: '2026-11-08', mood: 'stanca', intimacy: true }],
+      votes: [{ tipId: 'cocc-01', date: '2026-11-08', vote: 1 }],
+      settings: { onboarded: true, notificationHour: 20 },
+    });
+    const s = parseBackup(v1);
+    expect(s.cycles).toEqual([{ start: '2026-11-07', end: '2026-11-11' }]);
+    expect(s.days).toEqual([{ date: '2026-11-08', mood: 'stanca', intimacy: true }]);
+    expect(s.settings.notificationHour).toBe(20);
+    expect(s.notes).toEqual(EMPTY_STATE.notes);
+    // e riesportato diventa un backup della versione corrente con lo stesso contenuto
+    expect(parseBackup(serialize(s))).toEqual(s);
+  });
+
+  test('note: data importante non valida', () => {
+    const bad = '{"format":"lunaria-backup","version":2,"cycles":[],"days":[],"notes":{"dates":[{"label":"x","date":"02-30"}]}}';
+    expect(() => parseBackup(bad)).toThrow(BackupError);
   });
 
   test('stato vuoto', () => {

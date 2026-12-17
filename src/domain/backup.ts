@@ -5,13 +5,21 @@ import {
   type AppState,
   type Cycle,
   type DayLog,
+  EMPTY_NOTES,
+  type ImportantDate,
   type Mood,
+  NOTE_FIELDS,
+  type Notes,
   type Settings,
   type TipVote,
 } from './types';
 
 export const BACKUP_FORMAT = 'lunaria-backup';
-export const BACKUP_VERSION = 1;
+/** 2: aggiunge le note su di lei. I backup della versione 1 restano importabili. */
+export const BACKUP_VERSION = 2;
+/** Lunghezza massima di una nota. */
+export const MAX_NOTE_LENGTH = 160;
+const MAX_DATES = 20;
 
 export interface BackupFile extends AppState {
   format: typeof BACKUP_FORMAT;
@@ -42,7 +50,27 @@ export function normalize(state: AppState): AppState {
       .map((v) => ({ tipId: v.tipId, date: v.date, vote: v.vote }))
       .sort((a, b) => compareDates(a.date, b.date) || a.tipId.localeCompare(b.tipId)),
     settings: { ...DEFAULT_SETTINGS, ...state.settings },
+    notes: normalizeNotes(state.notes),
   };
+}
+
+export function isMonthDay(x: unknown): x is string {
+  if (typeof x !== 'string' || !/^\d{2}-\d{2}$/.test(x)) return false;
+  const [m, d] = x.split('-').map(Number);
+  // 2024 è bisestile: il 29 febbraio vale
+  return m >= 1 && m <= 12 && d >= 1 && d <= new Date(Date.UTC(2024, m, 0)).getUTCDate();
+}
+
+export function normalizeNotes(notes: Notes | undefined): Notes {
+  const n = notes ?? EMPTY_NOTES;
+  const out: Notes = { ...EMPTY_NOTES, dates: [] };
+  for (const f of NOTE_FIELDS) out[f] = (n[f] ?? '').trim().slice(0, MAX_NOTE_LENGTH);
+  out.dates = (n.dates ?? [])
+    .map((d) => ({ label: d.label.trim().slice(0, MAX_NOTE_LENGTH), date: d.date }))
+    .filter((d) => d.label && isMonthDay(d.date))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.label.localeCompare(b.label))
+    .slice(0, MAX_DATES);
+  return out;
 }
 
 export function toBackup(state: AppState, now: Date = new Date()): BackupFile {
@@ -110,6 +138,24 @@ function parseSettings(x: unknown): Settings {
   return s;
 }
 
+function parseNotes(x: unknown): Notes {
+  if (x === undefined) return EMPTY_NOTES;
+  const o = asObject(x, 'note');
+  const out: Notes = { ...EMPTY_NOTES, dates: [] };
+  for (const f of NOTE_FIELDS) {
+    const v = o[f];
+    if (v === undefined) continue;
+    if (typeof v !== 'string') fail(`nota ${f} non valida`);
+    out[f] = v;
+  }
+  out.dates = asArray(o.dates ?? [], 'elenco delle date').map((d): ImportantDate => {
+    const od = asObject(d, 'data importante');
+    if (typeof od.label !== 'string' || !isMonthDay(od.date)) fail('data importante non valida');
+    return { label: od.label, date: od.date };
+  });
+  return out;
+}
+
 /** Legge un file di backup e restituisce lo stato, o lancia `BackupError`. */
 export function parseBackup(json: string): AppState {
   let raw: unknown;
@@ -126,5 +172,6 @@ export function parseBackup(json: string): AppState {
     days: asArray(o.days, 'elenco dei giorni').map(parseDay),
     votes: asArray(o.votes ?? [], 'elenco dei voti').map(parseVote),
     settings: parseSettings(o.settings),
+    notes: parseNotes(o.notes),
   });
 }

@@ -14,6 +14,7 @@ import {
   voteTip,
 } from '../../src/domain/actions';
 import { metaLine, summarize } from '../../src/domain/summary';
+import { tipText } from '../../src/domain/tips';
 import { useApp } from '../../src/state/AppProvider';
 import { Icon } from '../../src/ui/Icon';
 import { MOOD_LABEL } from '../../src/ui/labels';
@@ -86,7 +87,7 @@ export default function Today() {
         {tip ? (
           <>
             <Text style={styles.tip} testID="tip">
-              {tip.text}
+              {tipText(tip, state.notes)}
             </Text>
             <Text style={styles.why} testID="tip-why">
               {PHASE_WHY[day.phase]}

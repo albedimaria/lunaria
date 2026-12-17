@@ -11,6 +11,8 @@ export interface NotificationLines {
   band: Record<Band, readonly string[]>;
   /** Due giorni prima del ciclo previsto. */
   arriving: readonly string[];
+  /** Due giorni prima, quando le note hanno le scorte: `{nota}` prende l'elenco. */
+  arrivingWithSupplies: string;
   /** Il giorno dopo la previsione. */
   lateFirst: string;
   /** I giorni di ritardo successivi. */
@@ -27,6 +29,8 @@ export interface PlannedNotification {
   body: string;
   /** Mostra le azioni «È iniziato» e «Non ancora». */
   periodActions: boolean;
+  /** Mostra tre umori da salvare senza aprire l'app. */
+  moodActions: boolean;
 }
 
 export const HORIZON_DAYS = 14;
@@ -83,6 +87,7 @@ export function planNotifications(
     hour,
     body: settings.discreet ? lines.discreet : body,
     periodActions: kind === 'late',
+    moodActions: kind === 'band' || kind === 'daily',
   });
 
   const out: PlannedNotification[] = [];
@@ -97,7 +102,9 @@ export function planNotifications(
   // Ciclo in arrivo: due giorni prima.
   if (prediction.lateDays === 0) {
     const d = addDays(prediction.nextStart, -2);
-    if (inRange(d)) out.push(make('arriving', d, pick(lines.arriving, d)));
+    const supplies = state.notes.supplies.trim();
+    const body = supplies ? lines.arrivingWithSupplies.replace('{nota}', supplies) : pick(lines.arriving, d);
+    if (inRange(d)) out.push(make('arriving', d, body));
   }
 
   // Cambio di fascia del termometro.

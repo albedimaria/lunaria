@@ -1,6 +1,6 @@
 import { compareDates, type ISODate } from './date';
 import { normalize } from './backup';
-import type { AppState, DayLog, Mood, Settings } from './types';
+import type { AppState, DayLog, Mood, Notes, Settings } from './types';
 
 /** Riduttori puri: ogni modifica allo stato passa da qui. */
 
@@ -59,4 +59,8 @@ export function todayVote(state: AppState, tipId: string, date: ISODate): 1 | -1
 
 export function updateSettings(state: AppState, patch: Partial<Settings>): AppState {
   return { ...state, settings: { ...state.settings, ...patch } };
+}
+
+export function updateNotes(state: AppState, patch: Partial<Notes>): AppState {
+  return normalize({ ...state, notes: { ...state.notes, ...patch } });
 }

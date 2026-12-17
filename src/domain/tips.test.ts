@@ -1,5 +1,6 @@
 import { addDays } from './date';
-import { candidates, pickTip, voteWeight } from './tips';
+import { candidates, isWeekend, pickTip, tipText, voteWeight } from './tips';
+import { EMPTY_NOTES } from './types';
 import type { Tip, TipVote } from './types';
 
 const tips: Tip[] = [
@@ -63,5 +64,40 @@ describe('consiglio di oggi', () => {
     const before = summarize(state, '2026-12-17', TIPS).tip!;
     const voted = { ...state, votes: [{ tipId: before.id, date: '2026-12-17', vote: -1 }] };
     expect(summarize(voted, '2026-12-17', TIPS).tip!.id).toBe(before.id);
+  });
+});
+
+describe('weekend e note', () => {
+  const pool: Tip[] = [
+    { id: 'x', text: 'X', band: 2 },
+    { id: 'w', text: 'W', band: 2, weekend: true },
+  ];
+
+  test('i consigli del weekend escono solo il sabato e la domenica', () => {
+    expect(isWeekend('2026-12-19')).toBe(true); // sabato
+    expect(isWeekend('2026-12-18')).toBe(false); // venerdì
+    expect(candidates(pool, 2, 'luteale', '2026-12-18').map((t) => t.id)).toEqual(['x']);
+    expect(candidates(pool, 2, 'luteale', '2026-12-20').map((t) => t.id)).toEqual(['x', 'w']);
+    for (let i = 0; i < 60; i++) {
+      const date = addDays('2026-01-05', i * 7); // lunedì
+      expect(pickTip({ tips: pool, band: 2, phase: 'luteale', date, votes: [] })?.id).toBe('x');
+    }
+  });
+
+  test('nel weekend i consigli del weekend escono più spesso', () => {
+    let w = 0;
+    for (let i = 0; i < 400; i++) {
+      const date = addDays('2026-01-03', i * 7); // sabato
+      if (pickTip({ tips: pool, band: 2, phase: 'luteale', date, votes: [] })?.id === 'w') w++;
+    }
+    expect(w / 400).toBeGreaterThan(0.6);
+  });
+
+  test('la variante con la nota solo se la nota c\'è', () => {
+    const tip: Tip = { id: 'f', text: 'Comprale dei fiori.', band: 1, withNote: { field: 'flowers', text: 'Portale dei fiori: {nota}.' } };
+    expect(tipText(tip, EMPTY_NOTES)).toBe('Comprale dei fiori.');
+    expect(tipText(tip, { ...EMPTY_NOTES, flowers: '  ' })).toBe('Comprale dei fiori.');
+    expect(tipText(tip, { ...EMPTY_NOTES, flowers: 'le peonie' })).toBe('Portale dei fiori: le peonie.');
+    expect(tipText({ id: 'g', text: 'G.', band: 1 }, { ...EMPTY_NOTES, flowers: 'le peonie' })).toBe('G.');
   });
 });

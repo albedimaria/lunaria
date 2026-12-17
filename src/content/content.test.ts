@@ -22,6 +22,19 @@ describe('raccolta dei consigli', () => {
     for (const t of TIPS) for (const b of banned) expect(t.text).not.toMatch(b);
   });
 
+  test('consigli del weekend: almeno tre per fascia', () => {
+    for (const band of BANDS) expect(TIPS.filter((t) => t.band === band && t.weekend).length).toBeGreaterThanOrEqual(3);
+  });
+
+  test('varianti con la nota: un solo {nota}, punto finale', () => {
+    const withNote = TIPS.filter((t) => t.withNote);
+    expect(withNote.length).toBeGreaterThanOrEqual(4);
+    for (const t of withNote) {
+      expect(t.withNote!.text.split('{nota}')).toHaveLength(2);
+      expect(t.withNote!.text).toMatch(/\.$/);
+    }
+  });
+
   test('testi brevi, punto finale', () => {
     for (const t of TIPS) {
       expect(t.text.length).toBeLessThanOrEqual(80);

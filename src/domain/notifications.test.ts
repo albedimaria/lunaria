@@ -2,7 +2,7 @@ import { NOTIFICATION_LINES } from '../content/notifications';
 import { addDays, compareDates } from './date';
 import { applyWeeklyCap, HORIZON_DAYS, planNotifications, type PlannedNotification } from './notifications';
 import { PLANTS } from './phase';
-import { DEFAULT_SETTINGS, PHASES, type AppState, type Settings } from './types';
+import { DEFAULT_SETTINGS, EMPTY_NOTES, PHASES, type AppState, type Settings } from './types';
 
 function state(starts: string[], settings: Partial<Settings> = {}): AppState {
   return {
@@ -10,6 +10,7 @@ function state(starts: string[], settings: Partial<Settings> = {}): AppState {
     days: [],
     votes: [],
     settings: { ...DEFAULT_SETTINGS, onboarded: true, ...settings },
+    notes: EMPTY_NOTES,
   };
 }
 
@@ -29,6 +30,7 @@ function maxInAnyWeek(ns: PlannedNotification[]): number {
 const allBodies = (): string[] => [
   ...Object.values(NOTIFICATION_LINES.band).flat(),
   ...NOTIFICATION_LINES.arriving,
+  NOTIFICATION_LINES.arrivingWithSupplies.replace('{nota}', 'tisane e cioccolato'),
   NOTIFICATION_LINES.lateFirst,
   ...NOTIFICATION_LINES.late,
   NOTIFICATION_LINES.discreet,
@@ -48,6 +50,23 @@ describe('piano delle notifiche', () => {
     const arriving = ns.filter((n) => n.kind === 'arriving');
     expect(arriving.map((n) => n.date)).toEqual(['2026-12-27']);
     expect(arriving[0].periodActions).toBe(false);
+    expect(arriving[0].moodActions).toBe(false);
+  });
+
+  test('ciclo in arrivo con le scorte nelle note: la lista entra nella frase', () => {
+    const s = { ...state(['2026-12-01']), notes: { ...EMPTY_NOTES, supplies: 'tisane, cioccolato fondente' } };
+    const arriving = plan(s, '2026-12-20').filter((n) => n.kind === 'arriving');
+    expect(arriving).toHaveLength(1);
+    expect(arriving[0].body).toBe('Nei prossimi giorni tieni in casa: tisane, cioccolato fondente.');
+    // la versione discreta nasconde anche la lista
+    const discreet = plan({ ...s, settings: { ...s.settings, discreet: true } }, '2026-12-20');
+    expect(discreet.find((n) => n.kind === 'arriving')?.body).toBe(NOTIFICATION_LINES.discreet);
+  });
+
+  test('le azioni dell’umore stanno solo sulle notifiche del termometro', () => {
+    const ns = plan(state(['2026-12-01'], { daily: true }), '2026-12-03', 14);
+    for (const n of ns) expect(n.moodActions).toBe(n.kind === 'band' || n.kind === 'daily');
+    expect(ns.some((n) => n.moodActions)).toBe(true);
   });
 
   test('ritardo: dal giorno dopo la previsione, con le azioni', () => {

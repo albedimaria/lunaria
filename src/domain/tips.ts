@@ -1,5 +1,5 @@
-import type { ISODate } from './date';
-import type { Band, Phase, Tip, TipVote } from './types';
+import { weekdayMon0, type ISODate } from './date';
+import type { Band, Notes, Phase, Tip, TipVote } from './types';
 
 /** Peso di un consiglio dato il saldo dei voti (👍 − 👎). */
 export function voteWeight(net: number): number {
@@ -30,8 +30,17 @@ export function seeded(seed: string): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-export function candidates(tips: readonly Tip[], band: Band, phase: Phase): Tip[] {
-  const inBand = tips.filter((t) => t.band === band);
+/** Quanto pesa un consiglio del weekend il sabato e la domenica, rispetto agli altri. */
+export const WEEKEND_BOOST = 3;
+
+export function isWeekend(date: ISODate): boolean {
+  return weekdayMon0(date) >= 5;
+}
+
+/** Consigli adatti a fascia e fase; quelli del weekend solo il sabato e la domenica. */
+export function candidates(tips: readonly Tip[], band: Band, phase: Phase, date?: ISODate): Tip[] {
+  const weekend = date ? isWeekend(date) : false;
+  const inBand = tips.filter((t) => t.band === band && (!t.weekend || weekend));
   const withPhase = inBand.filter((t) => !t.phases || t.phases.includes(phase));
   return withPhase.length ? withPhase : inBand;
 }
@@ -48,12 +57,12 @@ export interface PickInput {
 
 /** Sceglie il consiglio del giorno, pesato dai voti e stabile per tutta la giornata. */
 export function pickTip({ tips, band, phase, date, votes, recent = [] }: PickInput): Tip | null {
-  let pool = candidates(tips, band, phase);
+  let pool = candidates(tips, band, phase, date);
   const fresh = pool.filter((t) => !recent.includes(t.id));
   if (fresh.length) pool = fresh;
   if (!pool.length) return null;
   const net = netVotes(votes);
-  const weights = pool.map((t) => voteWeight(net.get(t.id) ?? 0));
+  const weights = pool.map((t) => voteWeight(net.get(t.id) ?? 0) * (t.weekend ? WEEKEND_BOOST : 1));
   const total = weights.reduce((s, w) => s + w, 0);
   let r = seeded(`${date}:${band}`) * total;
   for (let i = 0; i < pool.length; i++) {
@@ -61,4 +70,10 @@ export function pickTip({ tips, band, phase, date, votes, recent = [] }: PickInp
     if (r < 0) return pool[i];
   }
   return pool[pool.length - 1];
+}
+
+/** Testo da mostrare: la variante con la nota se lei ha quella nota, altrimenti il testo generico. */
+export function tipText(tip: Tip, notes: Notes): string {
+  const value = tip.withNote ? notes[tip.withNote.field].trim() : '';
+  return tip.withNote && value ? tip.withNote.text.replace('{nota}', value) : tip.text;
 }

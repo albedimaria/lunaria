@@ -1,4 +1,5 @@
 import type { NotificationLines } from '../domain/notifications';
+import type { Mood } from '../domain/types';
 
 /** Una frase sola, senza titolo, mai il giorno o la fase. */
 export const NOTIFICATION_LINES: NotificationLines = {
@@ -30,7 +31,20 @@ export const NOTIFICATION_LINES: NotificationLines = {
     ],
   },
   arriving: ['Fai scorta di tisane e cioccolato fondente.', 'Controlla che in casa ci sia la borsa dell’acqua calda.'],
+  arrivingWithSupplies: 'Nei prossimi giorni tieni in casa: {nota}.',
   lateFirst: 'Ciclo previsto ieri.',
   late: ['Il ciclo tarda ancora.'],
   discreet: 'Nuovo aggiornamento',
+};
+
+/** I tre umori che si possono salvare dalla notifica, senza aprire l'app (Android ne mostra al massimo tre). */
+export const MOOD_ACTIONS: readonly Mood[] = ['stanca', 'serena', 'affettuosa'];
+
+export const MOOD_ACTION_LABELS: Record<Mood, string> = {
+  serena: 'Serena',
+  stanca: 'Stanca',
+  nervosa: 'Nervosa',
+  giu: 'Giù',
+  affettuosa: 'Affettuosa',
+  piccante: 'Piccante',
 };

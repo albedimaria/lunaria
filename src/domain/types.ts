@@ -50,12 +50,37 @@ export const DEFAULT_SETTINGS: Settings = {
   biometric: false,
 };
 
+/** Una data che ritorna ogni anno, come un compleanno. */
+export interface ImportantDate {
+  label: string;
+  /** Mese e giorno, `MM-DD`. */
+  date: string;
+}
+
+/** Note su di lei: i consigli e il promemoria le usano quando ci sono. */
+export interface Notes {
+  /** Cibo preferito. */
+  food: string;
+  flowers: string;
+  /** Cose che la tirano su. */
+  cheer: string;
+  /** Scorte da avere in casa per i giorni del ciclo. */
+  supplies: string;
+  dates: ImportantDate[];
+}
+
+export const NOTE_FIELDS = ['food', 'flowers', 'cheer', 'supplies'] as const;
+export type NoteField = (typeof NOTE_FIELDS)[number];
+
+export const EMPTY_NOTES: Notes = { food: '', flowers: '', cheer: '', supplies: '', dates: [] };
+
 /** Tutto lo stato dell'app: è anche il formato del backup JSON. */
 export interface AppState {
   cycles: Cycle[];
   days: DayLog[];
   votes: TipVote[];
   settings: Settings;
+  notes: Notes;
 }
 
 export const EMPTY_STATE: AppState = {
@@ -63,6 +88,7 @@ export const EMPTY_STATE: AppState = {
   days: [],
   votes: [],
   settings: DEFAULT_SETTINGS,
+  notes: EMPTY_NOTES,
 };
 
 export interface Tip {
@@ -71,4 +97,8 @@ export interface Tip {
   band: Band;
   /** Fasi in cui ha senso; assente = tutte. */
   phases?: Phase[];
+  /** Solo il sabato e la domenica. */
+  weekend?: boolean;
+  /** Variante che usa una nota su di lei: `{nota}` prende il testo della nota. */
+  withNote?: { field: NoteField; text: string };
 }

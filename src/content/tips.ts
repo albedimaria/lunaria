@@ -1,15 +1,22 @@
-import type { Band, Phase, Tip } from '../domain/types';
+import type { Band, NoteField, Phase, Tip } from '../domain/types';
 
 /**
  * Raccolta dei consigli del giorno, per fascia del termometro:
  * 0 coccole, 1 tenerezza, 2 equilibrio, 3 calore, 4 piccante.
  * `phases` limita un consiglio alle fasi in cui ha senso.
+ * `note` è la variante che usa una nota su di lei, se c'è: `{nota}` prende il suo testo.
  */
-const raw: Record<Band, (string | [string, Phase[]])[]> = {
+interface Entry {
+  text: string;
+  phases?: Phase[];
+  note?: [NoteField, string];
+}
+
+const raw: Record<Band, (string | [string, Phase[]] | Entry)[]> = {
   0: [
     ['Prepara la borsa dell’acqua calda prima che te la chieda.', ['mestruale']],
     'Stasera cucina tu, qualcosa di caldo e semplice.',
-    'Compra il suo cioccolato preferito tornando a casa.',
+    { text: 'Compra il suo cioccolato preferito tornando a casa.', note: ['food', 'Tornando a casa passa a prendere una cosa che le piace: {nota}.'] },
     'Proponi un film scelto da lei, sul divano, con una coperta.',
     'Fatti carico della spesa di questa settimana.',
     'Massaggiale i piedi mentre guardate la televisione.',
@@ -19,7 +26,7 @@ const raw: Record<Band, (string | [string, Phase[]])[]> = {
     ['Rispondi con calma anche se il tono è brusco.', ['premestruale']],
     'Libera la sua sera da una faccenda di casa.',
     'Scaldale il pigiama sul termosifone prima di andare a letto.',
-    'Ordina dal suo ristorante preferito e apparecchia tu.',
+    { text: 'Ordina dal suo ristorante preferito e apparecchia tu.', note: ['food', 'Ordina la sua cena preferita e apparecchia tu: {nota}.'] },
     'Accarezzale i capelli finché non si addormenta.',
     ['Chiedile se le serve qualcosa dalla farmacia.', ['mestruale']],
     ['Rimanda alla settimana prossima le discussioni che possono aspettare.', ['premestruale']],
@@ -31,9 +38,9 @@ const raw: Record<Band, (string | [string, Phase[]])[]> = {
     'Preparale la colazione e portagliela a letto.',
     'Lasciale un biglietto nella borsa.',
     'Chiedile della giornata e ascolta senza dare consigli.',
-    'Riguardate insieme le foto di un viaggio.',
+    { text: 'Riguardate insieme le foto di un viaggio.', note: ['cheer', 'Stasera proponile una cosa che la tira su: {nota}.'] },
     'Prendila per mano mentre camminate.',
-    'Comprale un mazzo di fiori di stagione.',
+    { text: 'Comprale un mazzo di fiori di stagione.', note: ['flowers', 'Tornando a casa portale dei fiori: {nota}.'] },
     'Organizza una cena con gli amici che preferisce.',
     'Ricordale una cosa che ha fatto bene questa settimana.',
     'Cucinate insieme una ricetta nuova.',
@@ -103,15 +110,52 @@ const raw: Record<Band, (string | [string, Phase[]])[]> = {
   ],
 };
 
+/** Consigli in più per il sabato e la domenica. */
+const weekend: Record<Band, string[]> = {
+  0: [
+    'Sabato mattina lasciala dormire e pensa tu alla colazione.',
+    'Fai tu le commissioni del sabato, così lei resta a casa.',
+    'Porta la colazione a letto e rimanda ogni impegno a dopo pranzo.',
+  ],
+  1: [
+    'Proponi una colazione fuori, nel bar che preferisce.',
+    'Una gita di mezza giornata in un posto dove non siete mai stati.',
+    'Domenica sera cucinate insieme e apparecchiate con cura.',
+  ],
+  2: [
+    'Organizza una passeggiata in un mercato o in un borgo vicino.',
+    'Proponi una mostra o un museo che lei voleva vedere.',
+    'Invita a cena gli amici con cui lei sta bene.',
+  ],
+  3: [
+    'Prenota un tavolo per due in un posto nuovo.',
+    'Sabato sera vestitevi bene anche se restate in casa.',
+    'Una colazione lunga a letto, senza telefoni.',
+  ],
+  4: [
+    'Sabato mattina la sveglia può restare spenta.',
+    'Prenota una notte fuori, anche a pochi chilometri da casa.',
+    'Domenica pomeriggio tieni lontani ospiti e impegni.',
+  ],
+};
+
 const PREFIX: Record<Band, string> = { 0: 'cocc', 1: 'tene', 2: 'equi', 3: 'calo', 4: 'picc' };
 
+function toTip(entry: string | [string, Phase[]] | Entry, id: string, band: Band): Tip {
+  const e: Entry = typeof entry === 'string' ? { text: entry } : Array.isArray(entry) ? { text: entry[0], phases: entry[1] } : entry;
+  const tip: Tip = { id, text: e.text, band };
+  if (e.phases) tip.phases = e.phases;
+  if (e.note) tip.withNote = { field: e.note[0], text: e.note[1] };
+  return tip;
+}
+
+/** Gli id restano stabili: i voti salvati si riferiscono a questi. */
 export const TIPS: readonly Tip[] = (Object.keys(raw) as unknown as Band[]).flatMap((key) => {
   const band = Number(key) as Band;
-  return raw[band].map((entry, i): Tip => {
-    const [text, phases] = typeof entry === 'string' ? [entry, undefined] : entry;
-    const id = `${PREFIX[band]}-${String(i + 1).padStart(2, '0')}`;
-    return phases ? { id, text, band, phases } : { id, text, band };
-  });
+  return [
+    ...raw[band].map((entry, i) => toTip(entry, `${PREFIX[band]}-${String(i + 1).padStart(2, '0')}`, band)),
+    ...weekend[band].map((text, i): Tip => ({ id: `${PREFIX[band]}-w${String(i + 1).padStart(2, '0')}`, text, band, weekend: true })),
+  ];
 });
 
 /** Riga sotto il consiglio: il motivo, legato alla fase del ciclo. */

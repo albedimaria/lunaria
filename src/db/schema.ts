@@ -21,6 +21,11 @@ export const MIGRATIONS: readonly string[] = [
      key TEXT PRIMARY KEY NOT NULL,
      value TEXT NOT NULL
    );`,
+  // v2: note su di lei, una riga per campo (valore JSON)
+  `CREATE TABLE IF NOT EXISTS notes (
+     key TEXT PRIMARY KEY NOT NULL,
+     value TEXT NOT NULL
+   );`,
 ];
 
 export async function migrate(db: SqlDriver): Promise<void> {
