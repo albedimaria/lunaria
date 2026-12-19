@@ -45,6 +45,7 @@ function Root() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="notes" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="history" options={{ animation: 'slide_from_right' }} />
       </Stack>
     </LockGate>
   );

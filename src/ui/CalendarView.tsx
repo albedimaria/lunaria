@@ -1,17 +1,19 @@
 import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { endPeriod, removeCycle, setMood, startCycle, toggleIntimacy } from '../domain/actions';
+import { endPeriod, removeCycle, startCycle, toggleIntimacy, toggleSignal } from '../domain/actions';
 import { monthGrid } from '../domain/calendar';
 import { monthSummary } from '../domain/month';
 import { compareDates, monthOf, type ISODate } from '../domain/date';
 import { dayState } from '../domain/today';
 import type { AppState } from '../domain/types';
 import { CalendarGrid } from './CalendarGrid';
+import { withDayEntry } from './dayEdit';
 import { dayMonth, MOOD_EMOJI, MOOD_LABEL, sheetDate } from './labels';
 import { MonthNav } from './MonthNav';
 import { MoodSheet } from './MoodSheet';
 import { Section, ValueRow } from './Rows';
+import { SignalChips } from './SignalChips';
 import { colors, fonts } from './theme';
 
 interface Props {
@@ -70,10 +72,11 @@ export function CalendarView({ state, today, update }: Props) {
         <MoodSheet
           visible={moodOpen}
           initial={state.days.find((d) => d.date === selected)?.mood ?? null}
+          signals={state.days.find((d) => d.date === selected)?.signals ?? []}
           onClose={() => setMoodOpen(false)}
-          onSave={(m) => {
+          onSave={(m, signals) => {
             setMoodOpen(false);
-            update((s) => setMood(s, selected, m));
+            update((s) => withDayEntry(s, selected, m, signals));
           }}
         />
       ) : null}
@@ -192,6 +195,10 @@ function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, updat
             )}
           </View>
           <View style={styles.row}>
+            <Text style={styles.rowLabel}>Segnali</Text>
+            <SignalChips compact value={log?.signals ?? []} onToggle={(signal) => update((s) => toggleSignal(s, date, signal))} />
+          </View>
+          <View style={styles.row}>
             <Text style={styles.rowLabel}>Rapporto</Text>
             <Toggle
               label={log?.intimacy ? '✓ segnato' : 'Segna'}
@@ -226,7 +233,7 @@ function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, updat
 
 const styles = StyleSheet.create({
   wrap: { flex: 1 },
-  cal: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 280 },
+  cal: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 430 },
   press: { fontFamily: fonts.ui, fontSize: 14, color: colors.muto, textAlign: 'center', marginTop: 6 },
   /** Il calendario ha un margine suo: le righe arrivano ai bordi come nelle altre schermate. */
   month: { marginHorizontal: -18, marginTop: -6 },
@@ -255,13 +262,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 11,
+    paddingVertical: 8,
     borderTopWidth: 1,
     borderTopColor: colors.divider,
     minHeight: 48,
   },
   rowFirst: { borderTopWidth: 0, marginTop: 6 },
-  rowLabel: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.muto },
+  rowLabel: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.muto, marginRight: 12 },
   rowValue: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.osso },
   tog: { borderWidth: 1, borderColor: colors.filo, borderRadius: 16, paddingVertical: 5, paddingHorizontal: 12 },
   togOn: { borderColor: colors.ocra },

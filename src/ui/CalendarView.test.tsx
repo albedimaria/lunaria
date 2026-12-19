@@ -6,6 +6,9 @@ import { CalendarView } from './CalendarView';
 
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 
+// il primo test carica tutto React Native: su una macchina occupata i 5 secondi di default non bastano
+jest.setTimeout(30_000);
+
 const TODAY = '2026-12-17';
 
 function Harness({ onState }: { onState: (s: AppState) => void }) {
@@ -54,5 +57,20 @@ describe('calendario: pressione lunga', () => {
     await fireEvent.press(screen.getByTestId('day-2026-12-17'));
     expect(screen.getByTestId('day-sheet')).toBeTruthy();
     expect(screen.getByText('Giovedì 17')).toBeTruthy();
+  });
+
+  test('nel foglio del giorno si segnano e si tolgono i segnali', async () => {
+    let last: AppState = EMPTY_STATE;
+    await render(<Harness onState={(s) => (last = s)} />);
+    await fireEvent.press(screen.getByTestId('day-2026-12-11'));
+
+    await fireEvent.press(screen.getByTestId('signal-dolori'));
+    await fireEvent.press(screen.getByTestId('signal-sonno'));
+    expect(last.days).toEqual([{ date: '2026-12-11', mood: null, intimacy: false, signals: ['dolori', 'sonno'] }]);
+    expect(screen.getByTestId('signal-dolori').props.accessibilityState).toMatchObject({ checked: true });
+
+    await fireEvent.press(screen.getByTestId('signal-dolori'));
+    await fireEvent.press(screen.getByTestId('signal-sonno'));
+    expect(last.days).toEqual([]);
   });
 });

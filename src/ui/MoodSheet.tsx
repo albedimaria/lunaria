@@ -1,25 +1,32 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { MOODS, type Mood } from '../domain/types';
+import { MOODS, type Mood, type Signal } from '../domain/types';
 import { MOOD_EMOJI, MOOD_LABEL } from './labels';
 import { Sheet } from './Sheet';
+import { SignalChips } from './SignalChips';
 import { colors, fonts } from './theme';
 
 interface Props {
   visible: boolean;
   initial: Mood | null;
+  signals: readonly Signal[];
   onClose: () => void;
-  onSave: (mood: Mood | null) => void;
+  onSave: (mood: Mood | null, signals: Signal[]) => void;
 }
 
-/** «Com'è oggi?»: sei umori fissi, uno solo. */
-export function MoodSheet({ visible, initial, onClose, onSave }: Props) {
+/** «Com'è oggi?»: sei umori fissi, uno solo, e i segnali osservati. Si salva tutto insieme. */
+export function MoodSheet({ visible, initial, signals: initialSignals, onClose, onSave }: Props) {
   const [mood, setMood] = useState<Mood | null>(initial);
+  const [signals, setSignals] = useState<Signal[]>([...initialSignals]);
   useEffect(() => {
-    if (visible) setMood(initial);
-  }, [visible, initial]);
+    if (!visible) return;
+    setMood(initial);
+    setSignals([...initialSignals]);
+    // si riparte dai valori salvati solo all'apertura
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
   return (
-    <Sheet visible={visible} onClose={onClose} testID="mood-sheet">
+    <Sheet visible={visible} onClose={onClose} testID="mood-sheet" scroll>
       <Text style={styles.title}>Com’è oggi?</Text>
       <Text style={styles.sub}>Una scelta, la puoi cambiare quando vuoi.</Text>
       <View style={styles.grid}>
@@ -41,11 +48,18 @@ export function MoodSheet({ visible, initial, onClose, onSave }: Props) {
           );
         })}
       </View>
+      <Text style={styles.section} accessibilityRole="header">
+        Segnali
+      </Text>
+      <SignalChips
+        value={signals}
+        onToggle={(s) => setSignals((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]))}
+      />
       <Pressable
         testID="mood-save"
         accessibilityRole="button"
         style={({ pressed }) => [styles.save, pressed && { opacity: 0.85 }]}
-        onPress={() => onSave(mood)}
+        onPress={() => onSave(mood, signals)}
       >
         <Text style={styles.saveText}>Salva</Text>
       </Pressable>
@@ -54,23 +68,24 @@ export function MoodSheet({ visible, initial, onClose, onSave }: Props) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.fell, fontSize: 26, color: colors.osso, marginTop: 4 },
+  title: { fontFamily: fonts.fell, fontSize: 26, color: colors.osso },
   sub: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.muto, marginTop: 2 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 18 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 },
   mood: {
     width: '31.5%',
     borderWidth: 1,
     borderColor: colors.filo,
     borderRadius: 18,
-    paddingTop: 14,
-    paddingBottom: 12,
+    paddingTop: 11,
+    paddingBottom: 10,
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
   },
   moodOn: { borderColor: colors.ocra },
-  emoji: { fontSize: 28 },
+  emoji: { fontSize: 26 },
   label: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.day },
   labelOn: { color: colors.ocra },
-  save: { marginTop: 18, backgroundColor: colors.ocra, borderRadius: 24, paddingVertical: 14, alignItems: 'center' },
+  section: { fontFamily: fonts.fellSC, fontSize: 17, color: colors.ocra, letterSpacing: 0.6, marginTop: 20, marginBottom: 10 },
+  save: { marginTop: 20, backgroundColor: colors.ocra, borderRadius: 24, paddingVertical: 14, alignItems: 'center' },
   saveText: { fontFamily: fonts.ui, fontSize: 16, color: colors.ink },
 });

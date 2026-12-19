@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,11 @@ interface Props {
   onClose: () => void;
   children: ReactNode;
   testID?: string;
+  /**
+   * Per i fogli lunghi: il contenuto scorre e il foglio si trascina dalla maniglia,
+   * così il gesto per chiudere non ruba lo scorrimento.
+   */
+  scroll?: boolean;
 }
 
 const EASE_SHEET = Easing.bezier(0.32, 0.72, 0, 1);
@@ -20,7 +25,7 @@ const CLOSE_MS = 200;
 const FLICK = 700;
 
 /** Foglio che sale dal basso su fondo oscurato. Si chiude toccando fuori, con Indietro o trascinandolo giù. */
-export function Sheet({ visible, onClose, children, testID }: Props) {
+export function Sheet({ visible, onClose, children, testID, scroll }: Props) {
   // resta montato finché l'uscita non è finita
   const [mounted, setMounted] = useState(visible);
   if (visible && !mounted) setMounted(true);
@@ -28,7 +33,7 @@ export function Sheet({ visible, onClose, children, testID }: Props) {
   return (
     <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <GestureHandlerRootView style={styles.root}>
-        <Body visible={visible} onClose={onClose} onGone={() => setMounted(false)} testID={testID}>
+        <Body visible={visible} onClose={onClose} onGone={() => setMounted(false)} testID={testID} scroll={scroll}>
           {children}
         </Body>
       </GestureHandlerRootView>
@@ -36,7 +41,7 @@ export function Sheet({ visible, onClose, children, testID }: Props) {
   );
 }
 
-function Body({ visible, onClose, onGone, children, testID }: Props & { onGone: () => void }) {
+function Body({ visible, onClose, onGone, children, testID, scroll }: Props & { onGone: () => void }) {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const { height: screen } = useWindowDimensions();
@@ -86,19 +91,45 @@ function Body({ visible, onClose, onGone, children, testID }: Props & { onGone: 
       <Animated.View style={[StyleSheet.absoluteFill, styles.dim, dimStyle]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Chiudi" />
       </Animated.View>
-      <GestureDetector gesture={pan}>
+      {scroll ? (
         <Animated.View
-          style={[styles.sheet, { paddingBottom: 30 + insets.bottom }, sheetStyle]}
+          style={[styles.sheet, styles.sheetScroll, { maxHeight: screen - insets.top - TOP_GAP }, sheetStyle]}
           onLayout={(e) => height.set(e.nativeEvent.layout.height)}
           testID={testID}
         >
-          <View style={styles.grab} />
-          {children}
+          <GestureDetector gesture={pan}>
+            <View style={styles.handle}>
+              <View style={[styles.grab, styles.grabInHandle]} />
+            </View>
+          </GestureDetector>
+          <ScrollView
+            style={styles.scroller}
+            contentContainerStyle={{ paddingHorizontal: PADDING, paddingBottom: 30 + insets.bottom }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {children}
+          </ScrollView>
         </Animated.View>
-      </GestureDetector>
+      ) : (
+        <GestureDetector gesture={pan}>
+          <Animated.View
+            style={[styles.sheet, { paddingBottom: 30 + insets.bottom }, sheetStyle]}
+            onLayout={(e) => height.set(e.nativeEvent.layout.height)}
+            testID={testID}
+          >
+            <View style={styles.grab} />
+            {children}
+          </Animated.View>
+        </GestureDetector>
+      )}
     </>
   );
 }
+
+const PADDING = 22;
+/** Spazio lasciato sopra un foglio lungo, per vedere che sotto c'è la pagina. */
+const TOP_GAP = 56;
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
@@ -113,8 +144,13 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     borderTopWidth: 1,
     borderColor: colors.filo,
-    paddingHorizontal: 22,
+    paddingHorizontal: PADDING,
     paddingTop: 12,
   },
+  sheetScroll: { paddingHorizontal: 0, paddingTop: 0 },
+  /** Zona larga da afferrare, attorno alla maniglia. */
+  handle: { paddingTop: 12, paddingBottom: 4 },
+  grabInHandle: { marginBottom: 10 },
+  scroller: { flexGrow: 0 },
   grab: { width: 36, height: 4, borderRadius: 2, backgroundColor: colors.filo, alignSelf: 'center', marginBottom: 14 },
 });

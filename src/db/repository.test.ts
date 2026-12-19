@@ -103,6 +103,47 @@ describe('database ed export JSON', () => {
     expect(serialize(await loadState(b), new Date(0))).toBe(serialize(await loadState(a), new Date(0)));
   });
 
+  test('segnali: si salvano, e un giorno con soli segnali resta', async () => {
+    const db = await memoryDb();
+    const withSignals: AppState = {
+      ...sample,
+      days: [
+        { date: '2026-12-06', mood: 'stanca', intimacy: false, signals: ['dolori', 'sonno'] },
+        { date: '2026-12-07', mood: null, intimacy: false, signals: ['gonfiore'] },
+      ],
+    };
+    await saveState(db, withSignals);
+    expect(await loadState(db)).toEqual(withSignals);
+    const rows = await db.all<{ date: string; signals: string | null }>('SELECT date, signals FROM days ORDER BY date');
+    expect(rows).toEqual([
+      { date: '2026-12-06', signals: '["dolori","sonno"]' },
+      { date: '2026-12-07', signals: '["gonfiore"]' },
+    ]);
+    // senza segnali la colonna resta vuota
+    await saveState(db, sample);
+    const empty = await db.all<{ signals: string | null }>('SELECT signals FROM days');
+    expect(empty.every((r) => r.signals === null)).toBe(true);
+  });
+
+  test('segnali rovinati o sconosciuti nel database non fermano il caricamento', async () => {
+    const db = await memoryDb();
+    await db.run('INSERT INTO days (date, mood, intimacy, signals) VALUES (?, ?, ?, ?)', ['2026-12-06', 'stanca', 0, '{non json']);
+    await db.run('INSERT INTO days (date, mood, intimacy, signals) VALUES (?, ?, ?, ?)', ['2026-12-07', null, 1, '["dolori","altro"]']);
+    expect((await loadState(db)).days).toEqual([
+      { date: '2026-12-06', mood: 'stanca', intimacy: false },
+      { date: '2026-12-07', mood: null, intimacy: true, signals: ['dolori'] },
+    ]);
+  });
+
+  test('dalla versione 2 alla 3: i giorni già segnati restano, senza segnali', async () => {
+    const db = await memoryDbAt(2);
+    await db.run('INSERT INTO days (date, mood, intimacy) VALUES (?, ?, ?)', ['2026-12-06', 'stanca', 1]);
+    await migrate(db);
+    expect((await loadState(db)).days).toEqual([{ date: '2026-12-06', mood: 'stanca', intimacy: true }]);
+    await saveState(db, { ...EMPTY_STATE, days: [{ date: '2026-12-06', mood: 'stanca', intimacy: true, signals: ['testa'] }] });
+    expect((await loadState(db)).days[0].signals).toEqual(['testa']);
+  });
+
   test('salvataggi contemporanei: nessuno si perde, vince l’ultimo', async () => {
     const db = await memoryDb();
     const withMood = { ...sample, days: [...sample.days, { date: '2026-12-20', mood: 'stanca' as const, intimacy: false }] };

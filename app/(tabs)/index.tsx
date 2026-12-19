@@ -3,15 +3,19 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PHASE_WHY, TIPS } from '../../src/content/tips';
-import { endPeriod, hasIntimacy, removeCycle, setMood, startCycle, todayVote, toggleIntimacy, voteTip } from '../../src/domain/actions';
+import { endPeriod, hasIntimacy, removeCycle, startCycle, todayVote, toggleIntimacy, voteTip } from '../../src/domain/actions';
 import { dialDays } from '../../src/domain/dial';
+import { outlook } from '../../src/domain/outlook';
 import { nextCycleLine, summarize } from '../../src/domain/summary';
 import { tipText } from '../../src/domain/tips';
 import { useApp } from '../../src/state/AppProvider';
 import { Icon, type IconName } from '../../src/ui/Icon';
 import { capitalize, MOOD_LABEL } from '../../src/ui/labels';
 import { CycleDial } from '../../src/ui/CycleDial';
+import { withDayEntry } from '../../src/ui/dayEdit';
 import { MoodSheet } from '../../src/ui/MoodSheet';
+import { OutlookStrip } from '../../src/ui/OutlookStrip';
+import { PhaseSheet } from '../../src/ui/PhaseSheet';
 import { Pill } from '../../src/ui/Pill';
 import { Sheet } from '../../src/ui/Sheet';
 import { Thermometer } from '../../src/ui/Thermometer';
@@ -26,6 +30,8 @@ export default function Today() {
   const summary = useMemo(() => summarize(state, today, TIPS), [state, today]);
   const [moodOpen, setMoodOpen] = useState(false);
   const [cycleOpen, setCycleOpen] = useState(false);
+  const [phaseOpen, setPhaseOpen] = useState(false);
+  const next = useMemo(() => outlook(state, today), [state, today]);
   /** Altezza visibile della pagina e altezza dei testi sotto il quadrante. */
   const [viewport, setViewport] = useState(0);
   const [copy, setCopy] = useState(0);
@@ -91,9 +97,23 @@ export default function Today() {
             dimmed={moodOpen}
           />
           <View onLayout={(e) => setCopy(e.nativeEvent.layout.height)}>
-            <Text style={styles.plant} testID="plant-name">
-              {day.plant}
-            </Text>
+            <Pressable
+              onPress={() => setPhaseOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={day.plant}
+              accessibilityHint="Spiega questa fase"
+              testID="open-phase"
+              style={({ pressed }) => [styles.plantRow, pressed && { opacity: 0.7 }]}
+            >
+              {/* uno spazio largo come la freccia tiene il nome al centro */}
+              <View style={styles.plantSide} />
+              <Text style={styles.plant} testID="plant-name">
+                {day.plant}
+              </Text>
+              <View style={styles.plantSide}>
+                <Icon name="chevron" size={17} color={colors.muto} />
+              </View>
+            </Pressable>
             <Text style={styles.meta}>{nextCycleLine(summary)}</Text>
             {tip ? (
               <>
@@ -121,6 +141,7 @@ export default function Today() {
                 </View>
               </>
             ) : null}
+            <OutlookStrip days={next} />
           </View>
         </View>
       </ScrollView>
@@ -139,7 +160,7 @@ export default function Today() {
         <BarButton
           icon="heart"
           label={mood ? capitalize(MOOD_LABEL[mood]) : 'Umore'}
-          on={!!mood}
+          on={!!mood || !!log?.signals?.length}
           testID="quick-mood"
           onPress={() => setMoodOpen(true)}
         />
@@ -148,12 +169,15 @@ export default function Today() {
       <MoodSheet
         visible={moodOpen}
         initial={mood}
+        signals={log?.signals ?? []}
         onClose={() => setMoodOpen(false)}
-        onSave={(m) => {
+        onSave={(m, signals) => {
           setMoodOpen(false);
-          update((s) => setMood(s, today, m));
+          update((s) => withDayEntry(s, today, m, signals));
         }}
       />
+
+      <PhaseSheet phase={day.phase} visible={phaseOpen} onClose={() => setPhaseOpen(false)} />
 
       <Sheet visible={cycleOpen} onClose={() => setCycleOpen(false)} testID="cycle-sheet">
         <Text style={styles.sheetTitle}>Ciclo</Text>
@@ -269,7 +293,9 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 22, paddingTop: 10 },
   word: { fontFamily: fonts.fellSC, fontSize: 20, color: colors.ocra, letterSpacing: 0.8 },
   body: { flex: 1, justifyContent: 'center', paddingVertical: DIAL_GAPS / 2 },
-  plant: { fontFamily: fonts.fell, fontSize: 36, lineHeight: 42, color: colors.osso, textAlign: 'center', paddingTop: 8 },
+  plantRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', paddingTop: 8, minHeight: 48 },
+  plantSide: { width: 26, alignItems: 'flex-end', paddingTop: 4 },
+  plant: { fontFamily: fonts.fell, fontSize: 36, lineHeight: 42, color: colors.osso, textAlign: 'center' },
   meta: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 20, color: colors.muto, textAlign: 'center' },
   tip: {
     fontFamily: fonts.fell,

@@ -38,6 +38,8 @@ export default function HerScreen() {
             onPress={() => router.push('/notes')}
             testID="open-notes"
           />
+          <View style={styles.rule} />
+          <Row label="Storico" chevron onPress={() => router.push('/history')} testID="open-history" />
         </View>
 
         {dates.length ? (
@@ -90,6 +92,7 @@ const styles = StyleSheet.create({
   scroll: { paddingTop: 8, paddingBottom: 40 },
   title: { fontFamily: fonts.fell, fontSize: 34, color: colors.osso, paddingHorizontal: MARGIN },
   first: { marginTop: 14 },
+  rule: { height: 1, backgroundColor: colors.divider },
   insight: { paddingHorizontal: MARGIN, paddingVertical: 12 },
   insightTitle: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: colors.muto },
   insightDetail: { fontFamily: fonts.ui, fontSize: 17, lineHeight: 24, color: colors.osso, marginTop: 2 },

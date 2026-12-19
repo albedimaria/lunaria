@@ -1,7 +1,7 @@
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { colors } from './theme';
 
-export type IconName = 'drop' | 'seeds' | 'moon' | 'calendar' | 'gear' | 'heart' | 'thumbUp' | 'thumbDown' | 'chevron' | 'leaf';
+export type IconName = 'drop' | 'seeds' | 'moon' | 'calendar' | 'gear' | 'heart' | 'thumbUp' | 'thumbDown' | 'chevron' | 'leaf' | 'cramp' | 'head' | 'tired' | 'sleep' | 'bloat';
 
 /** Pollice a filo: polsino e mano, in su. Il pollice in giù è lo stesso ruotato. */
 const THUMB = 'M3.5 9 H6.5 V16.5 H3.5 Z M6.5 9 L9.6 3.6 C10.4 2.6 12.1 3.1 11.9 4.6 L11.4 7.8 H15.4 A1.8 1.8 0 0 1 17.2 9.9 L16.2 14.9 A2 2 0 0 1 14.2 16.5 H6.5';
@@ -47,6 +47,39 @@ export function Icon({ name, size = 16, color = colors.ocra }: { name: IconName;
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+      )}
+      {/* segnali: fitta, testa, occhio chiuso, sonno, gonfiore */}
+      {name === 'cramp' && (
+        <Path d="M11.5 2.5 L5 11 H9.5 L8.5 17.5 L15 9 H10.5 Z" stroke={color} strokeWidth={1.3} strokeLinejoin="round" />
+      )}
+      {name === 'head' && (
+        <>
+          <Circle cx={10} cy={10} r={7} stroke={color} strokeWidth={1.3} />
+          <Path d="M6 10.5 L8 8 L10 11.5 L12 8 L14 10.5" stroke={color} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
+      {name === 'tired' && (
+        <Path
+          d="M3 9 C6 13.5 14 13.5 17 9 M5.5 12.2 L4.3 14.2 M10 13 V15.3 M14.5 12.2 L15.7 14.2"
+          stroke={color}
+          strokeWidth={1.3}
+          strokeLinecap="round"
+        />
+      )}
+      {name === 'sleep' && (
+        <Path
+          d="M4 5 H10 L4 12 H10 M12 10.5 H16.5 L12 16 H16.5"
+          stroke={color}
+          strokeWidth={1.3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+      {name === 'bloat' && (
+        <>
+          <Circle cx={10} cy={10} r={3.2} stroke={color} strokeWidth={1.3} />
+          <Circle cx={10} cy={10} r={7.2} stroke={color} strokeWidth={1.3} strokeDasharray="2.6 2.6" />
+        </>
       )}
       {name === 'chevron' && <Path d="M7.5 4.5 L13 10 L7.5 15.5" stroke={color} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />}
       {name === 'thumbUp' && <Path d={THUMB} stroke={color} strokeWidth={1.3} strokeLinejoin="round" />}

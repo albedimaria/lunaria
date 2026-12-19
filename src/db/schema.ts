@@ -26,6 +26,8 @@ export const MIGRATIONS: readonly string[] = [
      key TEXT PRIMARY KEY NOT NULL,
      value TEXT NOT NULL
    );`,
+  // v3: segnali osservati nel giorno, come array JSON; NULL se non ce ne sono
+  `ALTER TABLE days ADD COLUMN signals TEXT;`,
 ];
 
 export async function migrate(db: SqlDriver): Promise<void> {

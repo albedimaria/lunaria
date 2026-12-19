@@ -53,6 +53,16 @@ export function dayMonth(iso: string): string {
   return `${d} ${MONTHS[m - 1]}`;
 }
 
+/** «mer» */
+export function weekdayShort(iso: string): string {
+  return WEEKDAYS[parts(iso).wd].slice(0, 3);
+}
+
+/** «17 dicembre 2025» */
+export function dayMonthYear(iso: string): string {
+  return `${dayMonth(iso)} ${parts(iso).y}`;
+}
+
 /** «Mercoledì 17» */
 export function sheetDate(iso: string): string {
   const { d, wd } = parts(iso);
@@ -61,6 +71,13 @@ export function sheetDate(iso: string): string {
 
 export function monthName(month1: number): string {
   return capitalize(MONTHS[month1 - 1]);
+}
+
+const MONTHS_SHORT = MONTHS.map((m) => m.slice(0, 3));
+
+/** «dic» */
+export function monthShort(month1: number): string {
+  return MONTHS_SHORT[month1 - 1];
 }
 
 export const WEEKDAY_INITIALS = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];

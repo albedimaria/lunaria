@@ -1,15 +1,33 @@
 import { normalize } from '../domain/backup';
-import { DEFAULT_SETTINGS, EMPTY_NOTES, type AppState, type Mood, type Notes, type Settings } from '../domain/types';
+import { DEFAULT_SETTINGS, EMPTY_NOTES, SIGNALS, type AppState, type DayLog, type Mood, type Notes, type Settings, type Signal } from '../domain/types';
 import type { SqlDriver } from './driver';
 
 interface CycleRow { start: string; end: string | null }
-interface DayRow { date: string; mood: string | null; intimacy: number }
+interface DayRow { date: string; mood: string | null; intimacy: number; signals: string | null }
 interface VoteRow { tip_id: string; date: string; vote: number }
 interface SettingRow { key: string; value: string }
 
+/** La colonna `signals` è un array JSON: testo rovinato o voci sconosciute non fermano il caricamento. */
+function parseSignals(text: string | null): Signal[] {
+  if (!text) return [];
+  try {
+    const value: unknown = JSON.parse(text);
+    return Array.isArray(value) ? SIGNALS.filter((s) => value.includes(s)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function dayFromRow(row: DayRow): DayLog {
+  const day: DayLog = { date: row.date, mood: row.mood as Mood | null, intimacy: row.intimacy === 1 };
+  const signals = parseSignals(row.signals);
+  if (signals.length) day.signals = signals;
+  return day;
+}
+
 export async function loadState(db: SqlDriver): Promise<AppState> {
   const cycles = await db.all<CycleRow>('SELECT start, end FROM cycles ORDER BY start');
-  const days = await db.all<DayRow>('SELECT date, mood, intimacy FROM days ORDER BY date');
+  const days = await db.all<DayRow>('SELECT date, mood, intimacy, signals FROM days ORDER BY date');
   const votes = await db.all<VoteRow>('SELECT tip_id, date, vote FROM votes ORDER BY date, tip_id');
   const settingRows = await db.all<SettingRow>('SELECT key, value FROM settings');
   const noteRows = await db.all<SettingRow>('SELECT key, value FROM notes');
@@ -25,7 +43,7 @@ export async function loadState(db: SqlDriver): Promise<AppState> {
   }
   return normalize({
     cycles: cycles.map((c) => ({ start: c.start, end: c.end })),
-    days: days.map((d) => ({ date: d.date, mood: d.mood as Mood | null, intimacy: d.intimacy === 1 })),
+    days: days.map(dayFromRow),
     votes: votes.map((v) => ({ tipId: v.tip_id, date: v.date, vote: v.vote === 1 ? 1 : -1 })),
     settings,
     notes,
@@ -51,7 +69,8 @@ async function writeState(db: SqlDriver, state: AppState): Promise<void> {
     await db.exec('DELETE FROM cycles; DELETE FROM days; DELETE FROM votes; DELETE FROM settings; DELETE FROM notes;');
     for (const c of s.cycles) await db.run('INSERT INTO cycles (start, end) VALUES (?, ?)', [c.start, c.end]);
     for (const d of s.days) {
-      await db.run('INSERT INTO days (date, mood, intimacy) VALUES (?, ?, ?)', [d.date, d.mood, d.intimacy ? 1 : 0]);
+      const signals = d.signals?.length ? JSON.stringify(d.signals) : null;
+      await db.run('INSERT INTO days (date, mood, intimacy, signals) VALUES (?, ?, ?, ?)', [d.date, d.mood, d.intimacy ? 1 : 0, signals]);
     }
     for (const v of s.votes) {
       await db.run('INSERT INTO votes (tip_id, date, vote) VALUES (?, ?, ?)', [v.tipId, v.date, v.vote]);
