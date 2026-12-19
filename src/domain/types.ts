@@ -4,6 +4,11 @@ export type Mood = 'serena' | 'stanca' | 'nervosa' | 'giu' | 'affettuosa' | 'pic
 
 export const MOODS: readonly Mood[] = ['serena', 'stanca', 'nervosa', 'giu', 'affettuosa', 'piccante'];
 
+/** Segnali che Alberto vede da fuori: non sintomi clinici. */
+export type Signal = 'dolori' | 'testa' | 'stanchezza' | 'sonno' | 'gonfiore';
+
+export const SIGNALS: readonly Signal[] = ['dolori', 'testa', 'stanchezza', 'sonno', 'gonfiore'];
+
 export type Phase = 'mestruale' | 'follicolare' | 'ovulazione' | 'luteale' | 'premestruale';
 
 export const PHASES: readonly Phase[] = ['mestruale', 'follicolare', 'ovulazione', 'luteale', 'premestruale'];
@@ -23,6 +28,8 @@ export interface DayLog {
   date: ISODate;
   mood: Mood | null;
   intimacy: boolean;
+  /** Segnali osservati quel giorno; assente o vuoto = nessuno. */
+  signals?: Signal[];
 }
 
 export interface TipVote {

@@ -1,6 +1,6 @@
 import { compareDates, type ISODate } from './date';
 import { normalize } from './backup';
-import type { AppState, DayLog, Mood, Notes, Settings } from './types';
+import type { AppState, DayLog, Mood, Notes, Settings, Signal } from './types';
 
 /** Riduttori puri: ogni modifica allo stato passa da qui. */
 
@@ -29,7 +29,8 @@ function updateDay(state: AppState, date: ISODate, f: (d: DayLog) => DayLog): Ap
   const current = state.days.find((d) => d.date === date) ?? { date, mood: null, intimacy: false };
   const next = f(current);
   const rest = state.days.filter((d) => d.date !== date);
-  const days = next.mood === null && !next.intimacy ? rest : [...rest, next];
+  const empty = next.mood === null && !next.intimacy && !(next.signals?.length);
+  const days = empty ? rest : [...rest, next];
   return normalize({ ...state, days });
 }
 
@@ -39,6 +40,15 @@ export function setMood(state: AppState, date: ISODate, mood: Mood | null): AppS
 
 export function toggleIntimacy(state: AppState, date: ISODate): AppState {
   return updateDay(state, date, (d) => ({ ...d, intimacy: !d.intimacy }));
+}
+
+/** Aggiunge o toglie un segnale osservato in quel giorno. */
+export function toggleSignal(state: AppState, date: ISODate, signal: Signal): AppState {
+  return updateDay(state, date, (d) => {
+    const current = d.signals ?? [];
+    const signals = current.includes(signal) ? current.filter((s) => s !== signal) : [...current, signal];
+    return { ...d, signals };
+  });
 }
 
 export function hasIntimacy(state: AppState, date: ISODate): boolean {

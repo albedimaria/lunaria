@@ -1,7 +1,7 @@
 import { addDays, compareDates, diffDays, weekdayMon0, type ISODate } from './date';
 import { ovulationDay, phaseForDay } from './phase';
 import { DEFAULT_PERIOD_LENGTH, sortCycles } from './cycle';
-import type { Band, Cycle, DayLog, Mood } from './types';
+import type { Band, Cycle, DayLog, Mood, Signal } from './types';
 
 /** Dove si colloca ogni umore sul termometro (0 = 🧸, 4 = 🔥). */
 export const MOOD_VALUE: Record<Mood, number> = {
@@ -78,6 +78,8 @@ export interface Reading {
   samples: number;
   /** La lettura viene dal modello personale (3 o più cicli completi). */
   personal?: boolean;
+  /** Segnali osservati quel giorno che hanno spostato la lettura verso 🧸. */
+  signals?: number;
 }
 
 /** Quanti semi mostra il termometro. */
@@ -235,7 +237,34 @@ export interface PersonalInput {
  * Dopo: media degli umori passati nelle posizioni vicine del ciclo (nucleo gaussiano),
  * che pesa fino a MAX_PERSONAL, più l'effetto del giorno della settimana.
  */
+/**
+ * Quanto ogni segnale osservato oggi sposta la lettura verso 🧸: una quota del valore.
+ * Il gonfiore pesa meno degli altri.
+ */
+export const SIGNAL_PULL: Record<Signal, number> = {
+  dolori: 0.35,
+  testa: 0.3,
+  stanchezza: 0.3,
+  sonno: 0.2,
+  gonfiore: 0.15,
+};
+/** Spostamento massimo dai segnali, come quota del valore. */
+export const MAX_SIGNAL_PULL = 0.6;
+
+/** Sposta una lettura verso 🧸 in base ai segnali osservati quel giorno. */
+export function applySignals(r: Reading, signals: readonly Signal[] | undefined): Reading {
+  if (!signals?.length) return r;
+  const pull = Math.min(MAX_SIGNAL_PULL, signals.reduce((s, x) => s + SIGNAL_PULL[x], 0));
+  const value = r.value * (1 - pull);
+  return { ...r, value, band: toBand(value), signals: signals.length };
+}
+
 export function personalReading(input: PersonalInput): Reading {
+  const today = input.days.find((d) => d.date === input.date);
+  return applySignals(personalReadingFromMoods(input), today?.signals);
+}
+
+function personalReadingFromMoods(input: PersonalInput): Reading {
   const { cycles, days, day, currentStart, date, cycleLength, periodLength } = input;
   const base = baseValue(day, cycleLength, periodLength);
   if (completedCycles(cycles, currentStart) < PERSONAL_AFTER) {

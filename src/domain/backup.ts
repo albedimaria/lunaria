@@ -2,6 +2,7 @@ import { compareDates, isISODate } from './date';
 import {
   DEFAULT_SETTINGS,
   MOODS,
+  SIGNALS,
   type AppState,
   type Cycle,
   type DayLog,
@@ -11,12 +12,16 @@ import {
   NOTE_FIELDS,
   type Notes,
   type Settings,
+  type Signal,
   type TipVote,
 } from './types';
 
 export const BACKUP_FORMAT = 'lunaria-backup';
-/** 2: aggiunge le note su di lei. I backup della versione 1 restano importabili. */
-export const BACKUP_VERSION = 2;
+/**
+ * 2: aggiunge le note su di lei. 3: aggiunge i segnali osservati nei giorni.
+ * I backup delle versioni precedenti restano importabili.
+ */
+export const BACKUP_VERSION = 3;
 /** Lunghezza massima di una nota. */
 export const MAX_NOTE_LENGTH = 160;
 const MAX_DATES = 20;
@@ -35,11 +40,22 @@ function lastBy<T>(items: readonly T[], key: (t: T) => string): T[] {
   return [...m.values()];
 }
 
+/** Segnali validi, senza doppioni, nell'ordine di SIGNALS. */
+export function cleanSignals(xs: readonly unknown[] | undefined): Signal[] {
+  if (!xs) return [];
+  return SIGNALS.filter((s) => xs.includes(s));
+}
+
 /** Ordina, toglie i doppioni (vince l'ultimo) e ripulisce: due stati uguali hanno la stessa forma. */
 export function normalize(state: AppState): AppState {
   const days = lastBy(state.days, (d) => d.date)
-    .filter((d) => d.mood !== null || d.intimacy)
-    .map((d) => ({ date: d.date, mood: d.mood, intimacy: d.intimacy }))
+    .map((d) => {
+      const signals = cleanSignals(d.signals);
+      const out: DayLog = { date: d.date, mood: d.mood, intimacy: d.intimacy };
+      if (signals.length) out.signals = signals;
+      return out;
+    })
+    .filter((d) => d.mood !== null || d.intimacy || (d.signals?.length ?? 0) > 0)
     .sort((a, b) => compareDates(a.date, b.date));
   return {
     cycles: lastBy(state.cycles, (c) => c.start)
@@ -114,7 +130,13 @@ function parseDay(x: unknown): DayLog {
   if (!isISODate(o.date)) fail('data del giorno non valida');
   const mood = o.mood ?? null;
   if (mood !== null && !MOODS.includes(mood as Mood)) fail('umore non valido');
-  return { date: o.date, mood: mood as Mood | null, intimacy: o.intimacy === true };
+  const day: DayLog = { date: o.date, mood: mood as Mood | null, intimacy: o.intimacy === true };
+  if (o.signals !== undefined && o.signals !== null) {
+    if (!Array.isArray(o.signals) || o.signals.some((s) => !SIGNALS.includes(s as Signal))) fail('segnali non validi');
+    const signals = cleanSignals(o.signals);
+    if (signals.length) day.signals = signals;
+  }
+  return day;
 }
 
 function parseVote(x: unknown): TipVote {
