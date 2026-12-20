@@ -90,7 +90,7 @@ function Entry({ entry: e, longest, first, sameYear }: { entry: CycleEntry; long
   const facts: [string, string][] = [];
   if (e.periodLength !== null) facts.push(['Mestruazione', days(e.periodLength)]);
   if (e.intimacy) facts.push(['Rapporti', String(e.intimacy)]);
-  if (e.topMood) facts.push(['Umore', MOOD_LABEL[e.topMood]]);
+  if (e.topMood) facts.push(['Più spesso', MOOD_LABEL[e.topMood]]);
   for (const s of SIGNALS) {
     const n = e.signals[s];
     if (n) facts.push([capitalize(SIGNAL_LABEL[s]), days(n)]);
