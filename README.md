@@ -7,7 +7,12 @@ The app works offline, with no account, server, analytics or AI. Your partner in
 The interface is in Italian. Download the latest APK from [Releases](https://github.com/albedimaria/lunaria/releases) and install it over any earlier version: your data stays.
 
 <p>
-  <img src="docs/screenshots/today.png" width="200" alt="Today: the belladonna engraving inside a dial of cycle days, the thermometer in the top row and the tip of the day">
+  <img src="docs/screenshots/today.png" width="200" alt="Today: the honesty engraving inside a dial of cycle days, the tip of the day and the next three days">
+  <img src="docs/screenshots/phase.png" width="200" alt="The sheet that explains the current phase">
+  <img src="docs/screenshots/signals.png" width="200" alt="Mood sheet with the observed signals">
+  <img src="docs/screenshots/history.png" width="200" alt="History: a year of cycles and ovulation days">
+</p>
+<p>
   <img src="docs/screenshots/calendar.png" width="200" alt="Calendar with logged, predicted and ovulation days, and a summary of the month">
   <img src="docs/screenshots/insights.png" width="200" alt="What I noticed: cycle regularity and recurring moods">
   <img src="docs/screenshots/stats.png" width="200" alt="Statistics: length of each cycle with its period days">
@@ -19,11 +24,13 @@ The interface is in Italian. Download the latest APK from [Releases](https://git
 
 ## Features
 
-- **Today:** a dial with one seed per day of the cycle around the plant of the phase, the thermometer in the top row, and the tip of the day with 👍/👎 and one line on why it fits the phase. A bar at the bottom logs a period, sex or a mood.
-- **Calendar:** logged periods, ovulation, sex and a mood emoji on each day, with a summary of the month below the grid. Predicted days fade with their probability. Long-press a day to mark or unmark sex.
-- **Lei (Her):** a tab with your notes about her (food, flowers, what cheers her up, supplies, important dates), what the app has noticed and the statistics. Some tips use the notes when they exist.
-- **What I noticed:** cycle regularity, period length and the mood that recurs in each phase. With too little data the screen stays empty.
+- **Today:** a dial with one seed per day of the cycle around the plant of the phase, the thermometer in the top row, and the tip of the day with 👍/👎 and one line on why it fits the phase. A strip shows the thermometer for the next three days. Tap the plant name for a sheet that explains the phase. A bar at the bottom logs a period, sex or a mood.
+- **Calendar:** logged periods, ovulation, sex, signals and a mood emoji on each day, with a summary of the month below the grid. Predicted days fade with their probability. Long-press a day to mark or unmark sex.
+- **Lei (Her):** a tab with your notes about her (food, flowers, what cheers her up, supplies, important dates), what the app has noticed, the statistics and the history. Some tips use the notes when they exist.
+- **Signals:** cramps, headache, tiredness, restless sleep and bloating, as chips in the mood sheet and in the day sheet.
+- **What I noticed:** cycle regularity, period length, the mood that recurs in each phase, and a cycle that runs longer or shorter than usual. With too little data the screen stays empty.
 - **Statistics:** a chart of every cycle's length with its period days and the average.
+- **History:** every cycle as a list, or a whole year at a glance.
 - **Prediction:** a weighted average of the last 8 cycles, with a margin the app estimates from your own data. With no history it assumes 28 days with 5 of bleeding. It places ovulation 14 days before the next period and shows the fertile window for information.
 - **Thermometer:** each phase sets a base value. After 3 complete cycles the app follows your mood history by position in the cycle and by day of the week.
 - **Tips:** a fixed collection grouped by thermometer band and phase, with extra ones for Saturday and Sunday. Tips you rate 👍 come back more often, tips you rate 👎 less.
@@ -32,7 +39,7 @@ The interface is in Italian. Download the latest APK from [Releases](https://git
 - **Widget:** a small version of the dial with the tip and the thermometer, in a square size or a one-row 4×1 size.
 - **First run:** one question about when the last period started. If you don't remember, you tap "It started today" when it comes.
 
-Out of scope: partner mode, sync, symptoms, basal temperature, contraception, iOS and the Play Store.
+Out of scope: partner mode, sync, detailed symptom tracking, basal temperature, contraception, iOS and the Play Store.
 
 ## Look
 
@@ -54,7 +61,7 @@ The engravings are public-domain plates from Wikimedia Commons, recoloured in oc
 - react-native-android-widget
 - EAS Build, and EAS Update through expo-updates with a fingerprint runtime version
 
-The domain logic (prediction, phase, thermometer, insights, tip selection, notification plan, backup rotation) lives in `src/domain/` as plain TypeScript with Jest tests.
+The domain logic (prediction, phase, thermometer, insights, anomalies, tip selection, notification plan, backup rotation) lives in `src/domain/` as plain TypeScript with Jest tests.
 
 ## Build
 
@@ -83,7 +90,7 @@ EAS manages the signing key. Keep the same key for every build: a new one forces
 
 ## Privacy
 
-Your data stays on the phone, in a local SQLite database. The app makes no network requests apart from expo-updates checking for a new bundle. Every week the app saves a copy on the phone and keeps the last 4; you restore one from Settings. To move to a new phone, export a JSON file from Settings and import it there. Version 2 files include your notes, and the app still imports version 1 files.
+Your data stays on the phone, in a local SQLite database. The app makes no network requests apart from expo-updates checking for a new bundle. Every week the app saves a copy on the phone and keeps the last 4; you restore one from Settings. To move to a new phone, export a JSON file from Settings and import it there. Version 3 files include your notes and signals, and the app still imports files from earlier versions.
 
 ## License
 
