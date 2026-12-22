@@ -22,12 +22,10 @@ Negli errori del backup, un'impostazione o una nota sbagliata ora dà «impostaz
 - **Adattamenti:** «Scaldale il pigiama sul termosifone» in spagnolo diventa «Tenle lista la pijama y una cobija caliente», perché in Colombia i termosifoni sono rari. Negli esempi delle Note, le peonie diventano *girasoles* e la passeggiata al mare *ir al parque*.
 - **Inglese britannico:** *favourite*, *oestrogen*, *lift*, date nella forma 17 December.
 
-## Imperfezioni nell'italiano, lasciate come sono
+## Correzioni all'italiano
 
-Le correzioni proposte aspettano una decisione:
-
-- «1 cicli e 1 giorni segnati» e «1 giorni di ciclo» quando il numero è uno → «1 ciclo e 1 giorno segnato», «1 giorno di ciclo».
-- «impostazioni non valido» e «note non valido» → «impostazioni non valide», «note non valide».
+- Con il numero uno: «1 ciclo e 1 giorno segnato», «1 giorno di ciclo».
+- Negli errori del backup: «impostazioni non valide», «note non valide».
 
 ## Testi che restano in italiano fino a un APK nuovo
 
@@ -450,7 +448,7 @@ Le fasce del termometro si sentono solo con lo screen reader.
 | in corso, giorno 13 | ongoing, day 13 | en curso, día 13 |
 | Più lungo del solito | Longer than usual | Más largo de lo normal |
 | Più corto del solito | Shorter than usual | Más corto de lo normal |
-| …: 1 giorni di ciclo | …: 1 period day | …: 1 día de periodo |
+| …: 1 giorno di ciclo | …: 1 period day | …: 1 día de periodo |
 | …: 5 giorni di ciclo | …: 5 period days | …: 5 días de periodo |
 
 ## Note su di lei
@@ -516,11 +514,11 @@ Le fasce del termometro si sentono solo con lo screen reader.
 | Salva il backup | Save the backup | Guardar la copia |
 | Esportazione non riuscita | Could not export | No se pudo exportar |
 | Importare il backup? | Import the backup? | ¿Importar la copia? |
-| Contiene 1 cicli e 1 giorni segnati. I dati attuali verranno sostituiti. | It contains 1 cycle and 1 logged day. It will replace the current data. | Contiene 1 ciclo y 1 día registrado. Reemplazará los datos actuales. |
+| Contiene 1 ciclo e 1 giorno segnato. I dati attuali verranno sostituiti. | It contains 1 cycle and 1 logged day. It will replace the current data. | Contiene 1 ciclo y 1 día registrado. Reemplazará los datos actuales. |
 | Contiene 8 cicli e 66 giorni segnati. I dati attuali verranno sostituiti. | It contains 8 cycles and 66 logged days. It will replace the current data. | Contiene 8 ciclos y 66 días registrados. Reemplazará los datos actuales. |
 | File non valido | File not valid | Archivo no válido |
 | Ripristinare la copia automatica? | Restore the automatic copy? | ¿Restaurar la copia automática? |
-| La copia del … contiene 1 cicli e 1 giorni segnati. I dati attuali verranno sostituiti. | The copy from … contains 1 cycle and 1 logged day. It will replace the current data. | La copia del … contiene 1 ciclo y 1 día registrado. Reemplazará los datos actuales. |
+| La copia del … contiene 1 ciclo e 1 giorno segnato. I dati attuali verranno sostituiti. | The copy from … contains 1 cycle and 1 logged day. It will replace the current data. | La copia del … contiene 1 ciclo y 1 día registrado. Reemplazará los datos actuales. |
 | La copia del … contiene 8 cicli e 66 giorni segnati. I dati attuali verranno sostituiti. | The copy from … contains 8 cycles and 66 logged days. It will replace the current data. | La copia del … contiene 8 ciclos y 66 días registrados. Reemplazará los datos actuales. |
 | Ripristina | Restore | Restaurar |
 | Copia non leggibile | Could not read the copy | No se pudo leer la copia |
@@ -547,9 +545,9 @@ Le fasce del termometro si sentono solo con lo screen reader.
 | segnali non validi | The signs of a day are not valid. | Las señales de un día no son válidas. |
 | elenco dei voti non valido | The list of votes is not valid. | La lista de votos no es válida. |
 | voto non valido | One of the votes is not valid. | Uno de los votos no es válido. |
-| impostazioni non valido | The settings are not valid. | Los ajustes no son válidos. |
+| impostazioni non valide | The settings are not valid. | Los ajustes no son válidos. |
 | impostazione non valida | One of the settings is not valid. | Uno de los ajustes no es válido. |
-| note non valido | The notes are not valid. | Las notas no son válidas. |
+| note non valide | The notes are not valid. | Las notas no son válidas. |
 | nota non valida | One of the notes is not valid. | Una de las notas no es válida. |
 | elenco delle date non valido | The list of dates is not valid. | La lista de fechas no es válida. |
 | data importante non valida | One of the important dates is not valid. | Una de las fechas importantes no es válida. |

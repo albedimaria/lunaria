@@ -103,6 +103,16 @@ describe('plurali e date', () => {
     expect(STRINGS.es.today.nextCycle(-1, false)).not.toContain('días');
   });
 
+  test('italiano: singolare e plurale anche nella stessa frase', () => {
+    const { settings, history } = STRINGS.it;
+    expect(settings.importText(1, 1)).toContain('Contiene 1 ciclo e 1 giorno segnato.');
+    expect(settings.importText(1, 5)).toContain('Contiene 1 ciclo e 5 giorni segnati.');
+    expect(settings.importText(8, 1)).toContain('Contiene 8 cicli e 1 giorno segnato.');
+    expect(settings.restoreText('22/12/2026', 1, 5)).toContain('contiene 1 ciclo e 5 giorni segnati.');
+    expect(history.monthSummary('dic', 1)).toBe('dic: 1 giorno di ciclo');
+    expect(history.monthSummary('dic', 5)).toBe('dic: 5 giorni di ciclo');
+  });
+
   test('giorno e mese', () => {
     expect(LANGUAGES.map((l) => STRINGS[l].dayMonth('2026-12-17'))).toEqual(['17 dicembre', '17 December', '17 de diciembre']);
     expect(LANGUAGES.map((l) => STRINGS[l].weekdayName('2026-12-17'))).toEqual(['Giovedì', 'Thursday', 'Jueves']);

@@ -18,7 +18,8 @@ const dates = makeDates({
   numeric: (day, month1, year) => `${day}/${month1}/${year}`,
 });
 
-const days = (n: number) => `${n} ${n === 1 ? 'giorno' : 'giorni'}`;
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const days = (n: number) => count(n, 'giorno', 'giorni');
 
 /** «il 17 dicembre», ma «l’8 marzo», «l’11 marzo» e «l’1 marzo». */
 const withArticle = (date: string) => (/^(1|8|11) /.test(date) ? `l’${date}` : `il ${date}`);
@@ -93,9 +94,9 @@ const backupErrors: Record<BackupErrorCode, string> = {
   signals: 'segnali non validi',
   votes: 'elenco dei voti non valido',
   vote: 'voto non valido',
-  settings: 'impostazioni non valido',
+  settings: 'impostazioni non valide',
   setting: 'impostazione non valida',
-  notes: 'note non valido',
+  notes: 'note non valide',
   note: 'nota non valida',
   dates: 'elenco delle date non valido',
   date: 'data importante non valida',
@@ -404,7 +405,7 @@ export const it = {
     ongoing: (day: number) => `in corso, giorno ${day}`,
     longer: 'Più lungo del solito',
     shorter: 'Più corto del solito',
-    monthSummary: (month: string, n: number) => `${month}: ${n} giorni di ciclo`,
+    monthSummary: (month: string, n: number) => `${month}: ${count(n, 'giorno di ciclo', 'giorni di ciclo')}`,
   },
 
   notes: {
@@ -464,11 +465,11 @@ export const it = {
     exportFailed: 'Esportazione non riuscita',
     importTitle: 'Importare il backup?',
     importText: (cycles: number, days_: number) =>
-      `Contiene ${cycles} cicli e ${days_} giorni segnati. I dati attuali verranno sostituiti.`,
+      `Contiene ${count(cycles, 'ciclo', 'cicli')} e ${count(days_, 'giorno segnato', 'giorni segnati')}. I dati attuali verranno sostituiti.`,
     importInvalid: 'File non valido',
     restoreTitle: 'Ripristinare la copia automatica?',
     restoreText: (date: string, cycles: number, days_: number) =>
-      `La copia del ${date} contiene ${cycles} cicli e ${days_} giorni segnati. I dati attuali verranno sostituiti.`,
+      `La copia del ${date} contiene ${count(cycles, 'ciclo', 'cicli')} e ${count(days_, 'giorno segnato', 'giorni segnati')}. I dati attuali verranno sostituiti.`,
     restoreAction: 'Ripristina',
     restoreInvalid: 'Copia non leggibile',
     testFailed: 'Notifica non inviata',
