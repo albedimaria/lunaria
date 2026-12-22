@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { CalendarCell } from '../domain/calendar';
 import type { ISODate } from '../domain/date';
-import { MOOD_EMOJI, WEEKDAY_INITIALS } from './labels';
+import { MOOD_EMOJI } from './labels';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 interface Props {
@@ -14,10 +15,11 @@ interface Props {
 }
 
 export function CalendarGrid({ cells, selected, onPress, onLongPress, isDisabled }: Props) {
+  const t = useStrings();
   return (
     <View>
       <View style={styles.row}>
-        {WEEKDAY_INITIALS.map((d, i) => (
+        {t.weekdayInitials.map((d, i) => (
           <Text key={i} style={styles.dow}>
             {d}
           </Text>
@@ -31,7 +33,7 @@ export function CalendarGrid({ cells, selected, onPress, onLongPress, isDisabled
             <Pressable
               key={c.date}
               testID={`day-${c.date}`}
-              accessibilityLabel={`${c.day}${c.intimacy ? ', rapporto' : ''}${c.mood ? `, ${c.mood}` : ''}`}
+              accessibilityLabel={`${c.day}${c.intimacy ? `, ${t.calendar.legendIntimacy}` : ''}${c.mood ? `, ${t.mood[c.mood]}` : ''}`}
               accessibilityState={{ selected: sel, disabled }}
               disabled={disabled}
               onPress={() => onPress?.(c.date)}

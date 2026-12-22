@@ -1,7 +1,8 @@
+import { it as italian } from '../content/it';
 import { dateNotices, nextOccurrence, upcomingDates } from './anniversary';
 import { dialDays } from './dial';
 import { monthSummary } from './month';
-import { nextCycleLine, summarize } from './summary';
+import { summarize } from './summary';
 import { EMPTY_STATE, type AppState, type DayLog } from './types';
 
 describe('quadrante', () => {
@@ -37,8 +38,8 @@ describe('date importanti', () => {
       { label: 'compleanno', date: '01-01' },
       { label: 'troppo vicina', date: '12-19' },
     ];
-    expect(dateNotices(dates, '2026-12-17', '2027-01-30')).toEqual([{ on: '2026-12-29', labels: 'anniversario e compleanno' }]);
-    expect(dateNotices([{ label: 'x', date: '12-20' }], '2026-12-17', '2026-12-30')).toEqual([{ on: '2026-12-17', labels: 'x' }]);
+    expect(dateNotices(dates, '2026-12-17', '2027-01-30')).toEqual([{ on: '2026-12-29', labels: ['anniversario', 'compleanno'] }]);
+    expect(dateNotices([{ label: 'x', date: '12-20' }], '2026-12-17', '2026-12-30')).toEqual([{ on: '2026-12-17', labels: ['x'] }]);
   });
 
   test('in ordine di vicinanza', () => {
@@ -77,7 +78,10 @@ describe('riepilogo del mese', () => {
 });
 
 test('riga del prossimo ciclo', () => {
-  const line = (start: string, today: string) => nextCycleLine(summarize({ ...EMPTY_STATE, cycles: [{ start, end: null }] }, today, []));
+  const line = (start: string, today: string) => {
+    const s = summarize({ ...EMPTY_STATE, cycles: [{ start, end: null }] }, today, []);
+    return italian.today.nextCycle(s.daysToNext!, s.prediction.uncertainty > 0);
+  };
   expect(line('2026-12-05', '2026-12-17')).toBe('Il prossimo ciclo tra circa 16 giorni');
   expect(line('2026-12-05', '2027-01-01')).toBe('Il prossimo ciclo previsto domani');
   expect(line('2026-12-05', '2027-01-02')).toBe('Il prossimo ciclo previsto oggi');

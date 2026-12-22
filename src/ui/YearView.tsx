@@ -2,7 +2,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { makeDate, weekdayMon0 } from '../domain/date';
 import type { yearGrid } from '../domain/history';
-import { monthShort } from './labels';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 type Month = ReturnType<typeof yearGrid>[number];
@@ -26,6 +26,7 @@ export function YearView({ year, months }: { year: number; months: readonly Mont
 }
 
 function MiniMonth({ year, month, width }: { year: number; month: Month; width: number }) {
+  const t = useStrings();
   const cell = width / 7;
   const r = Math.min(4.2, cell * 0.32);
   const offset = weekdayMon0(makeDate(year, month.month1, 1));
@@ -34,9 +35,9 @@ function MiniMonth({ year, month, width }: { year: number; month: Month; width: 
     <View
       style={{ width }}
       accessible
-      accessibilityLabel={`${monthShort(month.month1)}: ${periodDays} giorni di ciclo`}
+      accessibilityLabel={t.history.monthSummary(t.monthShort(month.month1), periodDays)}
     >
-      <Text style={styles.name}>{monthShort(month.month1)}</Text>
+      <Text style={styles.name}>{t.monthShort(month.month1)}</Text>
       {/* sempre sei righe: i mesi restano allineati */}
       <Svg width={width} height={cell * 6} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {month.days.map((d, i) => {

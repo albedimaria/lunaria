@@ -1,8 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SIGNAL_LABEL } from '../content/signals';
 import { SIGNALS, type Signal } from '../domain/types';
 import { Icon, type IconName } from './Icon';
-import { capitalize } from './labels';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 const SIGNAL_ICON: Record<Signal, IconName> = {
@@ -22,6 +21,7 @@ interface Props {
 
 /** I segnali osservati nel giorno: simboli a filo, ocra quando segnati. Se ne possono segnare più d'uno. */
 export function SignalChips({ value, onToggle, compact = false }: Props) {
+  const t = useStrings();
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
       {SIGNALS.map((s) => {
@@ -32,12 +32,12 @@ export function SignalChips({ value, onToggle, compact = false }: Props) {
             onPress={() => onToggle(s)}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: on }}
-            accessibilityLabel={capitalize(SIGNAL_LABEL[s])}
+            accessibilityLabel={t.signal[s]}
             testID={`signal-${s}`}
             style={({ pressed }) => [styles.chip, compact && styles.round, on && styles.on, pressed && styles.pressed]}
           >
             <Icon name={SIGNAL_ICON[s]} size={compact ? 19 : 17} color={on ? colors.ocra : colors.muto} />
-            {compact ? null : <Text style={[styles.label, on && styles.labelOn]}>{SIGNAL_LABEL[s]}</Text>}
+            {compact ? null : <Text style={[styles.label, on && styles.labelOn]}>{t.signal[s]}</Text>}
           </Pressable>
         );
       })}

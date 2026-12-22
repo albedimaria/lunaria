@@ -9,11 +9,12 @@ import { dayState } from '../domain/today';
 import type { AppState } from '../domain/types';
 import { CalendarGrid } from './CalendarGrid';
 import { withDayEntry } from './dayEdit';
-import { dayMonth, MOOD_EMOJI, MOOD_LABEL, sheetDate } from './labels';
+import { MOOD_EMOJI } from './labels';
 import { MonthNav } from './MonthNav';
 import { MoodSheet } from './MoodSheet';
 import { Section, ValueRow } from './Rows';
 import { SignalChips } from './SignalChips';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 interface Props {
@@ -24,6 +25,7 @@ interface Props {
 
 /** Il mese con ciclo, ovulazione, rapporti e umori; il foglio del giorno sotto. */
 export function CalendarView({ state, today, update }: Props) {
+  const t = useStrings();
   const [{ year, month }, setYm] = useState(monthOf(today));
   const [selected, setSelected] = useState<ISODate | null>(null);
   const [moodOpen, setMoodOpen] = useState(false);
@@ -53,7 +55,7 @@ export function CalendarView({ state, today, update }: Props) {
           onPress={(d) => setSelected((cur) => (cur === d ? null : d))}
           onLongPress={toggleIntimacyOn}
         />
-        <Text style={styles.press}>Tieni premuto un giorno per segnare un rapporto</Text>
+        <Text style={styles.press}>{t.calendar.hint}</Text>
         <Legend />
         <MonthPanel state={state} year={year} month={month} today={today} />
       </ScrollView>
@@ -84,25 +86,21 @@ export function CalendarView({ state, today, update }: Props) {
   );
 }
 
-/** «11–15 dicembre», o «30 novembre – 4 dicembre» a cavallo di due mesi. */
-function dateRange(from: ISODate, to: ISODate): string {
-  return from.slice(0, 7) === to.slice(0, 7) ? `${Number(from.slice(8))}–${dayMonth(to)}` : `${dayMonth(from)} – ${dayMonth(to)}`;
-}
-
 /** Il mese in breve, sotto la griglia. Senza dati non compare. */
 function MonthPanel({ state, year, month, today }: { state: AppState; year: number; month: number; today: ISODate }) {
+  const t = useStrings();
   const m = useMemo(() => monthSummary(state, year, month, today), [state, year, month, today]);
   const rows = [
-    ...m.starts.map((d) => ({ label: 'Inizio del ciclo', value: dayMonth(d) })),
-    ...(m.nextStart ? [{ label: 'Prossimo ciclo', value: `circa ${dayMonth(m.nextStart)}` }] : []),
-    ...(m.ovulation ? [{ label: 'Ovulazione', value: dateRange(m.ovulation.from, m.ovulation.to) }] : []),
-    ...(m.intimacy ? [{ label: 'Rapporti', value: String(m.intimacy) }] : []),
-    ...(m.mood ? [{ label: 'Umore più frequente', value: MOOD_LABEL[m.mood] }] : []),
+    ...m.starts.map((d) => ({ label: t.calendar.cycleStart, value: t.dayMonth(d) })),
+    ...(m.nextStart ? [{ label: t.calendar.nextCycle, value: t.calendar.about(t.dayMonth(m.nextStart)) }] : []),
+    ...(m.ovulation ? [{ label: t.calendar.ovulation, value: t.dateRange(m.ovulation.from, m.ovulation.to) }] : []),
+    ...(m.intimacy ? [{ label: t.calendar.intimacies, value: String(m.intimacy) }] : []),
+    ...(m.mood ? [{ label: t.calendar.topMood, value: t.mood[m.mood] }] : []),
   ];
   if (!rows.length) return null;
   return (
     <View style={styles.month} testID="month-summary">
-      <Section title="Il mese">
+      <Section title={t.calendar.monthTitle}>
         {rows.map((r, i) => (
           <ValueRow key={i} label={r.label} value={r.value} />
         ))}
@@ -112,23 +110,24 @@ function MonthPanel({ state, year, month, today }: { state: AppState; year: numb
 }
 
 function Legend() {
+  const t = useStrings();
   return (
     <View style={styles.legend}>
       <View style={styles.legendItem}>
         <View style={[styles.swatch, { backgroundColor: colors.viola }]} />
-        <Text style={styles.legendText}>ciclo</Text>
+        <Text style={styles.legendText}>{t.calendar.legendCycle}</Text>
       </View>
       <View style={styles.legendItem}>
         <View style={[styles.swatch, { borderWidth: 1.2, borderStyle: 'dashed', borderColor: colors.viola }]} />
-        <Text style={styles.legendText}>previsto</Text>
+        <Text style={styles.legendText}>{t.calendar.legendPredicted}</Text>
       </View>
       <View style={styles.legendItem}>
         <View style={[styles.swatch, { borderWidth: 1.2, borderColor: colors.ocra }]} />
-        <Text style={styles.legendText}>ovulazione</Text>
+        <Text style={styles.legendText}>{t.calendar.legendOvulation}</Text>
       </View>
       <View style={styles.legendItem}>
         <View style={styles.legendDot} />
-        <Text style={styles.legendText}>rapporto</Text>
+        <Text style={styles.legendText}>{t.calendar.legendIntimacy}</Text>
       </View>
     </View>
   );
@@ -160,6 +159,7 @@ function Toggle({ label, on, onPress, testID }: { label: string; on?: boolean; o
 }
 
 function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, update }: PanelProps) {
+  const t = useStrings();
   const future = compareDates(date, today) > 0;
   const info = dayState(state, date, today);
   const log = state.days.find((d) => d.date === date);
@@ -170,55 +170,55 @@ function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, updat
 
   return (
     <View style={styles.sheet} testID="day-sheet">
-      <Pressable onPress={onClose} accessibilityLabel="Chiudi il giorno" hitSlop={10}>
+      <Pressable onPress={onClose} accessibilityLabel={t.calendar.closeDay} hitSlop={10}>
         <View style={styles.grab} />
       </Pressable>
-      <Text style={styles.sheetTitle}>{sheetDate(date)}</Text>
+      <Text style={styles.sheetTitle}>{t.sheetDate(date)}</Text>
       <View style={[styles.row, styles.rowFirst]}>
-        <Text style={styles.rowLabel}>Fase</Text>
+        <Text style={styles.rowLabel}>{t.calendar.phase}</Text>
         <Text style={{ color: colors.ocra, fontFamily: fonts.ui, fontSize: 15.5 }}>
-          {info ? `${info.plant}${future ? ', prevista' : ''}` : '—'}
+          {!info ? '—' : future ? t.calendar.predictedPlant(t.plants[info.phase]) : t.plants[info.phase]}
         </Text>
       </View>
       {future ? null : (
         <>
           <View style={styles.row}>
-            <Text style={styles.rowLabel}>Umore</Text>
+            <Text style={styles.rowLabel}>{t.calendar.mood}</Text>
             {log?.mood ? (
               <Pressable onPress={onMood} hitSlop={8} testID="day-mood">
                 <Text style={styles.rowValue}>
-                  {MOOD_EMOJI[log.mood]} {MOOD_LABEL[log.mood]}
+                  {MOOD_EMOJI[log.mood]} {t.mood[log.mood]}
                 </Text>
               </Pressable>
             ) : (
-              <Toggle label="Segna" onPress={onMood} testID="day-mood" />
+              <Toggle label={t.calendar.mark} onPress={onMood} testID="day-mood" />
             )}
           </View>
           <View style={styles.row}>
-            <Text style={styles.rowLabel}>Segnali</Text>
+            <Text style={styles.rowLabel}>{t.calendar.signals}</Text>
             <SignalChips compact value={log?.signals ?? []} onToggle={(signal) => update((s) => toggleSignal(s, date, signal))} />
           </View>
           <View style={styles.row}>
-            <Text style={styles.rowLabel}>Rapporto</Text>
+            <Text style={styles.rowLabel}>{t.calendar.intimacy}</Text>
             <Toggle
-              label={log?.intimacy ? '✓ segnato' : 'Segna'}
+              label={log?.intimacy ? t.calendar.marked : t.calendar.mark}
               on={log?.intimacy}
               onPress={onToggleIntimacy}
               testID="day-intimacy"
             />
           </View>
           <View style={styles.row}>
-            <Text style={styles.rowLabel}>Ciclo</Text>
+            <Text style={styles.rowLabel}>{t.calendar.cycle}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {inPeriod && owner ? (
                 <Toggle
-                  label={owner.end === date ? '✓ finisce qui' : 'Finisce qui'}
+                  label={owner.end === date ? t.calendar.endedHere : t.calendar.endsHere}
                   on={owner.end === date}
                   onPress={() => update((s) => endPeriod(s, date))}
                 />
               ) : null}
               <Toggle
-                label={cycle ? '✓ inizia qui' : 'Inizia qui'}
+                label={cycle ? t.calendar.startedHere : t.calendar.startsHere}
                 on={!!cycle}
                 testID="day-cycle"
                 onPress={() => update((s) => (cycle ? removeCycle(s, date) : startCycle(s, date)))}

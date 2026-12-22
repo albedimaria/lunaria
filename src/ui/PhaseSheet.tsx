@@ -1,11 +1,9 @@
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
-import { PHASE_GUIDE } from '../content/phaseGuide';
-import { PLANT_NOTE } from '../content/plants';
-import { PLANTS } from '../domain/phase';
 import { PHASES, type Phase } from '../domain/types';
 import { PLANT_PLATE, PLANT_PLATE_SMALL } from './plants';
 import { Sheet } from './Sheet';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 const PLATE_HEIGHT = 132;
@@ -16,8 +14,9 @@ const ROW_PLATE = 34;
  * che cosa succede in questi giorni e che cosa aiuta. Si apre dalla tavola o dal nome in Oggi.
  */
 export function PhaseSheet({ phase, visible, onClose }: { phase: Phase; visible: boolean; onClose: () => void }) {
-  const guide = PHASE_GUIDE[phase];
-  const note = PLANT_NOTE[phase];
+  const t = useStrings();
+  const guide = t.phaseGuide[phase];
+  const note = t.plantNote[phase];
   return (
     <Sheet visible={visible} onClose={onClose} testID="phase-sheet" scroll>
       <View style={styles.head}>
@@ -30,18 +29,18 @@ export function PhaseSheet({ phase, visible, onClose }: { phase: Phase; visible:
         />
         <View style={styles.names}>
           <Text style={styles.plant} accessibilityRole="header">
-            {PLANTS[phase]}
+            {t.plants[phase]}
           </Text>
           <Text style={styles.latin}>{note.latin}</Text>
         </View>
       </View>
       <Text style={styles.fact}>{note.fact}</Text>
 
-      <Text style={styles.section}>Le piante del ciclo</Text>
+      <Text style={styles.section}>{t.today.plantsTitle}</Text>
       {PHASES.map((p) => {
         const on = p === phase;
         return (
-          <View key={p} style={styles.row} accessible accessibilityLabel={`${PLANTS[p]}, ${PLANT_NOTE[p].days}`} accessibilityState={{ selected: on }}>
+          <View key={p} style={styles.row} accessible accessibilityLabel={`${t.plants[p]}, ${t.plantNote[p].days}`} accessibilityState={{ selected: on }}>
             <View style={styles.rowPlate}>
               <Image
                 source={PLANT_PLATE_SMALL[p]}
@@ -49,8 +48,8 @@ export function PhaseSheet({ phase, visible, onClose }: { phase: Phase; visible:
                 contentFit="contain"
               />
             </View>
-            <Text style={[styles.rowName, on && { color: colors.ocra }]}>{PLANTS[p]}</Text>
-            <Text style={[styles.rowDays, on && { color: colors.ocra }]}>{PLANT_NOTE[p].days}</Text>
+            <Text style={[styles.rowName, on && { color: colors.ocra }]}>{t.plants[p]}</Text>
+            <Text style={[styles.rowDays, on && { color: colors.ocra }]}>{t.plantNote[p].days}</Text>
           </View>
         );
       })}

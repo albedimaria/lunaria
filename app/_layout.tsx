@@ -11,11 +11,12 @@ import { LockGate } from '../src/ui/LockGate';
 import { colors, runtimeFonts } from '../src/ui/theme';
 
 function NotificationResponses() {
-  const { ready, update } = useApp();
+  const { ready, state, update } = useApp();
+  const { language } = state.settings;
   const last = Notifications.useLastNotificationResponse();
   useEffect(() => {
-    configureNotifications().catch(() => {});
-  }, []);
+    configureNotifications({ language }).catch(() => {});
+  }, [language]);
   useEffect(() => {
     if (!ready || !last) return;
     let handled = false;

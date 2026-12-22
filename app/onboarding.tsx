@@ -9,13 +9,14 @@ import { EMPTY_STATE } from '../src/domain/types';
 import { ensurePermission } from '../src/services/notifications';
 import { useApp } from '../src/state/AppProvider';
 import { CalendarGrid } from '../src/ui/CalendarGrid';
-import { longDate } from '../src/ui/labels';
 import { MonthNav } from '../src/ui/MonthNav';
 import { Pill } from '../src/ui/Pill';
+import { useStrings } from '../src/state/strings';
 import { colors, fonts } from '../src/ui/theme';
 
 /** Primo avvio: una domanda sola. */
 export default function Onboarding() {
+  const t = useStrings();
   const { today, update } = useApp();
   const [{ year, month }, setYm] = useState(monthOf(today));
   const [picked, setPicked] = useState<ISODate | null>(null);
@@ -34,7 +35,7 @@ export default function Onboarding() {
   return (
     <SafeAreaView style={styles.wrap}>
       <Text style={styles.word}>Lunaria</Text>
-      <Text style={styles.q}>Quando è iniziato l’ultimo ciclo?</Text>
+      <Text style={styles.q}>{t.onboarding.question}</Text>
       <View style={styles.cal}>
         <MonthNav
           year={year}
@@ -59,9 +60,9 @@ export default function Onboarding() {
           onPress={() => picked && finish(picked)}
           style={[styles.primary, !picked && styles.primaryOff]}
         >
-          <Text style={styles.primaryText}>{picked ? `Iniziato ${longDate(picked)}` : 'Scegli un giorno'}</Text>
+          <Text style={styles.primaryText}>{picked ? t.onboarding.started(t.longDate(picked)) : t.onboarding.pick}</Text>
         </Pressable>
-        <Pill label="Non ricordo" testID="onboarding-unknown" onPress={() => finish(null)} />
+        <Pill label={t.onboarding.unknown} testID="onboarding-unknown" onPress={() => finish(null)} />
       </View>
     </SafeAreaView>
   );

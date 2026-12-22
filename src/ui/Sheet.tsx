@@ -4,6 +4,7 @@ import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-na
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
+import { useStrings } from '../state/strings';
 import { colors } from './theme';
 
 interface Props {
@@ -42,6 +43,7 @@ export function Sheet({ visible, onClose, children, testID, scroll }: Props) {
 }
 
 function Body({ visible, onClose, onGone, children, testID, scroll }: Props & { onGone: () => void }) {
+  const t = useStrings();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const { height: screen } = useWindowDimensions();
@@ -89,7 +91,7 @@ function Body({ visible, onClose, onGone, children, testID, scroll }: Props & { 
   return (
     <>
       <Animated.View style={[StyleSheet.absoluteFill, styles.dim, dimStyle]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Chiudi" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t.common.close} />
       </Animated.View>
       {scroll ? (
         <Animated.View

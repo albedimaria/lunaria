@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Sheet } from './Sheet';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
@@ -13,10 +14,11 @@ interface Props {
 
 /** L'ora delle notifiche in un tocco solo. */
 export function HourSheet({ visible, value, onClose, onPick }: Props) {
+  const t = useStrings();
   return (
     <Sheet visible={visible} onClose={onClose} testID="hour-sheet">
       <Text style={styles.title} accessibilityRole="header">
-        Orario delle notifiche
+        {t.settings.hourTitle}
       </Text>
       <View style={styles.grid} accessibilityRole="radiogroup">
         {HOURS.map((h) => {
@@ -27,7 +29,7 @@ export function HourSheet({ visible, value, onClose, onPick }: Props) {
               onPress={() => onPick(h)}
               accessibilityRole="radio"
               accessibilityState={{ selected: on }}
-              accessibilityLabel={`Ore ${h}`}
+              accessibilityLabel={t.settings.hourLabel(h)}
               testID={`hour-${h}`}
               style={({ pressed }) => [styles.cell, pressed && styles.pressed, on && styles.on]}
             >

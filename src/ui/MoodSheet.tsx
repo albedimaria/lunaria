@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MOODS, type Mood, type Signal } from '../domain/types';
-import { MOOD_EMOJI, MOOD_LABEL } from './labels';
+import { MOOD_EMOJI } from './labels';
 import { Sheet } from './Sheet';
 import { SignalChips } from './SignalChips';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 
 /** «Com'è oggi?»: sei umori fissi, uno solo, e i segnali osservati. Si salva tutto insieme. */
 export function MoodSheet({ visible, initial, signals: initialSignals, onClose, onSave }: Props) {
+  const t = useStrings();
   const [mood, setMood] = useState<Mood | null>(initial);
   const [signals, setSignals] = useState<Signal[]>([...initialSignals]);
   useEffect(() => {
@@ -27,8 +29,8 @@ export function MoodSheet({ visible, initial, signals: initialSignals, onClose, 
   }, [visible]);
   return (
     <Sheet visible={visible} onClose={onClose} testID="mood-sheet" scroll>
-      <Text style={styles.title}>Com’è oggi?</Text>
-      <Text style={styles.sub}>Una scelta, la puoi cambiare quando vuoi.</Text>
+      <Text style={styles.title}>{t.moodSheet.title}</Text>
+      <Text style={styles.sub}>{t.moodSheet.intro}</Text>
       <View style={styles.grid}>
         {MOODS.map((m) => {
           const on = m === mood;
@@ -38,18 +40,18 @@ export function MoodSheet({ visible, initial, signals: initialSignals, onClose, 
               testID={`mood-${m}`}
               accessibilityRole="radio"
               accessibilityState={{ selected: on }}
-              accessibilityLabel={MOOD_LABEL[m]}
+              accessibilityLabel={t.mood[m]}
               onPress={() => setMood(on ? null : m)}
               style={[styles.mood, on && styles.moodOn]}
             >
               <Text style={styles.emoji}>{MOOD_EMOJI[m]}</Text>
-              <Text style={[styles.label, on && styles.labelOn]}>{MOOD_LABEL[m]}</Text>
+              <Text style={[styles.label, on && styles.labelOn]}>{t.mood[m]}</Text>
             </Pressable>
           );
         })}
       </View>
       <Text style={styles.section} accessibilityRole="header">
-        Segnali
+        {t.moodSheet.signals}
       </Text>
       <SignalChips
         value={signals}
@@ -61,7 +63,7 @@ export function MoodSheet({ visible, initial, signals: initialSignals, onClose, 
         style={({ pressed }) => [styles.save, pressed && { opacity: 0.85 }]}
         onPress={() => onSave(mood, signals)}
       >
-        <Text style={styles.saveText}>Salva</Text>
+        <Text style={styles.saveText}>{t.common.save}</Text>
       </Pressable>
     </Sheet>
   );

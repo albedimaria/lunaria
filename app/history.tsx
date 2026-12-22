@@ -1,27 +1,21 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SIGNAL_LABEL } from '../src/content/signals';
 import { monthOf } from '../src/domain/date';
 import { cycleHistory, yearGrid, type CycleEntry } from '../src/domain/history';
 import { SIGNALS } from '../src/domain/types';
 import { useApp } from '../src/state/AppProvider';
 import { Icon } from '../src/ui/Icon';
-import { capitalize, dayMonth, dayMonthYear, MOOD_LABEL } from '../src/ui/labels';
 import { Segmented } from '../src/ui/Segmented';
 import { SubScreen } from '../src/ui/SubScreen';
+import { useStrings } from '../src/state/strings';
 import { colors, fonts } from '../src/ui/theme';
 import { YearView } from '../src/ui/YearView';
 
 type View_ = 'list' | 'year';
-const VIEWS = [
-  { value: 'list', label: 'Lista' },
-  { value: 'year', label: 'Anno' },
-] as const;
-
-const days = (n: number) => `${n} ${n === 1 ? 'giorno' : 'giorni'}`;
 
 /** Tutti i cicli segnati, dal più recente, e l'anno a colpo d'occhio. */
 export default function HistoryScreen() {
+  const t = useStrings();
   const { state, today } = useApp();
   const [view, setView] = useState<View_>('list');
   const thisYear = monthOf(today).year;
@@ -32,22 +26,25 @@ export default function HistoryScreen() {
   const firstYear = entries.length ? monthOf(entries[entries.length - 1].start).year : thisYear;
 
   return (
-    <SubScreen title="Storico" testID="history">
+    <SubScreen title={t.history.title} testID="history">
       {entries.length === 0 ? (
         <Text style={styles.empty} testID="history-empty">
-          Lo storico compare quando segni il primo ciclo.
+          {t.history.empty}
         </Text>
       ) : (
         <>
           <View style={styles.bar}>
-            <Segmented options={VIEWS} value={view} onChange={setView} testID="history-view" />
+            <Segmented options={[
+                { value: 'list', label: t.history.list },
+                { value: 'year', label: t.history.year },
+              ]} value={view} onChange={setView} testID="history-view" />
             {view === 'year' ? (
               <View style={styles.years}>
-                <YearArrow label="Anno precedente" back disabled={year <= firstYear} onPress={() => setYear((y) => y - 1)} />
+                <YearArrow label={t.history.prevYear} back disabled={year <= firstYear} onPress={() => setYear((y) => y - 1)} />
                 <Text style={styles.year} testID="history-year">
                   {year}
                 </Text>
-                <YearArrow label="Anno successivo" disabled={year > thisYear} onPress={() => setYear((y) => y + 1)} />
+                <YearArrow label={t.history.nextYear} disabled={year > thisYear} onPress={() => setYear((y) => y + 1)} />
               </View>
             ) : null}
           </View>
@@ -87,19 +84,20 @@ function YearArrow({ label, back, disabled, onPress }: { label: string; back?: b
 
 /** Un ciclo: quando è iniziato, quanto è durato, e che cosa è stato segnato in quei giorni. */
 function Entry({ entry: e, longest, first, sameYear }: { entry: CycleEntry; longest: number; first: boolean; sameYear: boolean }) {
+  const t = useStrings();
   const facts: [string, string][] = [];
-  if (e.periodLength !== null) facts.push(['Mestruazione', days(e.periodLength)]);
-  if (e.intimacy) facts.push(['Rapporti', String(e.intimacy)]);
-  if (e.topMood) facts.push(['Più spesso', MOOD_LABEL[e.topMood]]);
+  if (e.periodLength !== null) facts.push([t.history.period, t.common.days(e.periodLength)]);
+  if (e.intimacy) facts.push([t.history.intimacies, String(e.intimacy)]);
+  if (e.topMood) facts.push([t.history.topMood, t.mood[e.topMood]]);
   for (const s of SIGNALS) {
     const n = e.signals[s];
-    if (n) facts.push([capitalize(SIGNAL_LABEL[s]), days(n)]);
+    if (n) facts.push([t.signal[s], t.common.days(n)]);
   }
-  const length = e.length === null ? `in corso, giorno ${e.days}` : days(e.length);
+  const length = e.length === null ? t.history.ongoing(e.days) : t.common.days(e.length);
   return (
     <View style={[styles.entry, !first && styles.line]} accessible testID={`cycle-${e.start}`}>
       <View style={styles.head}>
-        <Text style={styles.start}>{sameYear ? dayMonth(e.start) : dayMonthYear(e.start)}</Text>
+        <Text style={styles.start}>{sameYear ? t.dayMonth(e.start) : t.dayMonthYear(e.start)}</Text>
         <Text style={styles.length}>{length}</Text>
       </View>
       <View style={styles.track}>
@@ -107,7 +105,7 @@ function Entry({ entry: e, longest, first, sameYear }: { entry: CycleEntry; long
           {e.periodLength ? <View style={[styles.period, { width: `${Math.min(100, (e.periodLength / e.days) * 100)}%` }]} /> : null}
         </View>
       </View>
-      {e.anomaly ? <Text style={styles.anomaly}>{e.anomaly === 'long' ? 'Più lungo del solito' : 'Più corto del solito'}</Text> : null}
+      {e.anomaly ? <Text style={styles.anomaly}>{e.anomaly === 'long' ? t.history.longer : t.history.shorter}</Text> : null}
       {facts.length ? (
         <View style={styles.facts}>
           {facts.map(([label, value]) => (
@@ -122,19 +120,20 @@ function Entry({ entry: e, longest, first, sameYear }: { entry: CycleEntry; long
 }
 
 function YearLegend() {
+  const t = useStrings();
   return (
     <View style={styles.legend}>
       <View style={styles.legendItem}>
         <View style={[styles.swatch, { backgroundColor: colors.violaChiaro }]} />
-        <Text style={styles.legendText}>ciclo</Text>
+        <Text style={styles.legendText}>{t.calendar.legendCycle}</Text>
       </View>
       <View style={styles.legendItem}>
         <View style={[styles.swatch, { borderWidth: 1.2, borderColor: colors.violaChiaro }]} />
-        <Text style={styles.legendText}>previsto</Text>
+        <Text style={styles.legendText}>{t.calendar.legendPredicted}</Text>
       </View>
       <View style={styles.legendItem}>
         <View style={[styles.swatch, { borderWidth: 1.2, borderColor: colors.ocra }]} />
-        <Text style={styles.legendText}>ovulazione</Text>
+        <Text style={styles.legendText}>{t.calendar.legendOvulation}</Text>
       </View>
     </View>
   );

@@ -30,13 +30,13 @@ export function upcomingDates(dates: readonly ImportantDate[], today: ISODate): 
     .sort((a, b) => a.inDays - b.inDays || a.label.localeCompare(b.label));
 }
 
-/** Giorni in cui avvisare, tra `today` e `last`, con le etichette di quel giorno unite da «e». */
-export function dateNotices(dates: readonly ImportantDate[], today: ISODate, last: ISODate): { on: ISODate; labels: string }[] {
+/** Giorni in cui avvisare, tra `today` e `last`, con le etichette di quel giorno. */
+export function dateNotices(dates: readonly ImportantDate[], today: ISODate, last: ISODate): { on: ISODate; labels: string[] }[] {
   const byDay = new Map<ISODate, string[]>();
   for (const d of dates) {
     // si cerca dal giorno d'avviso in poi: se è già passato vale la volta dopo
     const on = addDays(nextOccurrence(d.date, addDays(today, DATE_NOTICE_DAYS)), -DATE_NOTICE_DAYS);
     if (compareDates(on, last) <= 0) byDay.set(on, [...(byDay.get(on) ?? []), d.label]);
   }
-  return [...byDay].map(([on, labels]) => ({ on, labels: labels.join(' e ') }));
+  return [...byDay].map(([on, labels]) => ({ on, labels }));
 }

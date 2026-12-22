@@ -1,4 +1,5 @@
 import { compareDates, isISODate } from './date';
+import { isLanguageSetting } from './language';
 import {
   DEFAULT_SETTINGS,
   MOODS,
@@ -32,7 +33,18 @@ export interface BackupFile extends AppState {
   exportedAt: string;
 }
 
-export class BackupError extends Error {}
+/** Che cosa non va nel file. Il testo per l'utente sta in `src/content`. */
+export type BackupErrorCode =
+  | 'notJson' | 'notLunaria' | 'version' | 'backup'
+  | 'cycles' | 'cycle' | 'cycleStart' | 'cycleEnd' | 'cycleOrder'
+  | 'days' | 'day' | 'dayDate' | 'mood' | 'signals'
+  | 'votes' | 'vote' | 'settings' | 'setting' | 'notes' | 'note' | 'dates' | 'date';
+
+export class BackupError extends Error {
+  constructor(readonly code: BackupErrorCode) {
+    super(code);
+  }
+}
 
 function lastBy<T>(items: readonly T[], key: (t: T) => string): T[] {
   const m = new Map<string, T>();
@@ -65,9 +77,15 @@ export function normalize(state: AppState): AppState {
     votes: lastBy(state.votes, (v) => `${v.tipId}|${v.date}`)
       .map((v) => ({ tipId: v.tipId, date: v.date, vote: v.vote }))
       .sort((a, b) => compareDates(a.date, b.date) || a.tipId.localeCompare(b.tipId)),
-    settings: { ...DEFAULT_SETTINGS, ...state.settings },
+    settings: normalizeSettings(state.settings),
     notes: normalizeNotes(state.notes),
   };
+}
+
+/** Una lingua sconosciuta, per esempio da un backup più nuovo, torna automatica. */
+function normalizeSettings(settings: Settings): Settings {
+  const s = { ...DEFAULT_SETTINGS, ...settings };
+  return isLanguageSetting(s.language) ? s : { ...s, language: DEFAULT_SETTINGS.language };
 }
 
 export function isMonthDay(x: unknown): x is string {
@@ -102,37 +120,37 @@ export function serialize(state: AppState, now?: Date): string {
   return JSON.stringify(toBackup(state, now), null, 2);
 }
 
-function fail(msg: string): never {
-  throw new BackupError(msg);
+function fail(code: BackupErrorCode): never {
+  throw new BackupError(code);
 }
 
-function asObject(x: unknown, what: string): Record<string, unknown> {
-  if (typeof x !== 'object' || x === null || Array.isArray(x)) fail(`${what} non valido`);
+function asObject(x: unknown, what: BackupErrorCode): Record<string, unknown> {
+  if (typeof x !== 'object' || x === null || Array.isArray(x)) fail(what);
   return x as Record<string, unknown>;
 }
 
-function asArray(x: unknown, what: string): unknown[] {
-  if (!Array.isArray(x)) fail(`${what} non valido`);
+function asArray(x: unknown, what: BackupErrorCode): unknown[] {
+  if (!Array.isArray(x)) fail(what);
   return x;
 }
 
 function parseCycle(x: unknown): Cycle {
-  const o = asObject(x, 'ciclo');
-  if (!isISODate(o.start)) fail('data di inizio ciclo non valida');
-  if (o.end !== null && o.end !== undefined && !isISODate(o.end)) fail('data di fine ciclo non valida');
+  const o = asObject(x, 'cycle');
+  if (!isISODate(o.start)) fail('cycleStart');
+  if (o.end !== null && o.end !== undefined && !isISODate(o.end)) fail('cycleEnd');
   const end = (o.end as string | null | undefined) ?? null;
-  if (end && compareDates(end, o.start) < 0) fail('il ciclo finisce prima di iniziare');
+  if (end && compareDates(end, o.start) < 0) fail('cycleOrder');
   return { start: o.start, end };
 }
 
 function parseDay(x: unknown): DayLog {
-  const o = asObject(x, 'giorno');
-  if (!isISODate(o.date)) fail('data del giorno non valida');
+  const o = asObject(x, 'day');
+  if (!isISODate(o.date)) fail('dayDate');
   const mood = o.mood ?? null;
-  if (mood !== null && !MOODS.includes(mood as Mood)) fail('umore non valido');
+  if (mood !== null && !MOODS.includes(mood as Mood)) fail('mood');
   const day: DayLog = { date: o.date, mood: mood as Mood | null, intimacy: o.intimacy === true };
   if (o.signals !== undefined && o.signals !== null) {
-    if (!Array.isArray(o.signals) || o.signals.some((s) => !SIGNALS.includes(s as Signal))) fail('segnali non validi');
+    if (!Array.isArray(o.signals) || o.signals.some((s) => !SIGNALS.includes(s as Signal))) fail('signals');
     const signals = cleanSignals(o.signals);
     if (signals.length) day.signals = signals;
   }
@@ -140,20 +158,20 @@ function parseDay(x: unknown): DayLog {
 }
 
 function parseVote(x: unknown): TipVote {
-  const o = asObject(x, 'voto');
+  const o = asObject(x, 'vote');
   if (typeof o.tipId !== 'string' || !isISODate(o.date) || (o.vote !== 1 && o.vote !== -1)) {
-    fail('voto non valido');
+    fail('vote');
   }
   return { tipId: o.tipId, date: o.date, vote: o.vote };
 }
 
 function parseSettings(x: unknown): Settings {
-  const o = x === undefined ? {} : asObject(x, 'impostazioni');
+  const o = x === undefined ? {} : asObject(x, 'settings');
   const s = { ...DEFAULT_SETTINGS };
   for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) {
     const v = o[key];
     if (v === undefined) continue;
-    if (typeof v !== typeof DEFAULT_SETTINGS[key]) fail(`impostazione ${key} non valida`);
+    if (typeof v !== typeof DEFAULT_SETTINGS[key]) fail('setting');
     (s as unknown as Record<string, unknown>)[key] = v;
   }
   if (s.notificationHour < 0 || s.notificationHour > 23) s.notificationHour = DEFAULT_SETTINGS.notificationHour;
@@ -162,17 +180,17 @@ function parseSettings(x: unknown): Settings {
 
 function parseNotes(x: unknown): Notes {
   if (x === undefined) return EMPTY_NOTES;
-  const o = asObject(x, 'note');
+  const o = asObject(x, 'notes');
   const out: Notes = { ...EMPTY_NOTES, dates: [] };
   for (const f of NOTE_FIELDS) {
     const v = o[f];
     if (v === undefined) continue;
-    if (typeof v !== 'string') fail(`nota ${f} non valida`);
+    if (typeof v !== 'string') fail('note');
     out[f] = v;
   }
-  out.dates = asArray(o.dates ?? [], 'elenco delle date').map((d): ImportantDate => {
-    const od = asObject(d, 'data importante');
-    if (typeof od.label !== 'string' || !isMonthDay(od.date)) fail('data importante non valida');
+  out.dates = asArray(o.dates ?? [], 'dates').map((d): ImportantDate => {
+    const od = asObject(d, 'date');
+    if (typeof od.label !== 'string' || !isMonthDay(od.date)) fail('date');
     return { label: od.label, date: od.date };
   });
   return out;
@@ -184,15 +202,15 @@ export function parseBackup(json: string): AppState {
   try {
     raw = JSON.parse(json);
   } catch {
-    fail('il file non è JSON');
+    fail('notJson');
   }
   const o = asObject(raw, 'backup');
-  if (o.format !== BACKUP_FORMAT) fail('il file non è un backup di Lunaria');
-  if (typeof o.version !== 'number' || o.version > BACKUP_VERSION) fail('versione del backup non supportata');
+  if (o.format !== BACKUP_FORMAT) fail('notLunaria');
+  if (typeof o.version !== 'number' || o.version > BACKUP_VERSION) fail('version');
   return normalize({
-    cycles: asArray(o.cycles, 'elenco dei cicli').map(parseCycle),
-    days: asArray(o.days, 'elenco dei giorni').map(parseDay),
-    votes: asArray(o.votes ?? [], 'elenco dei voti').map(parseVote),
+    cycles: asArray(o.cycles, 'cycles').map(parseCycle),
+    days: asArray(o.days, 'days').map(parseDay),
+    votes: asArray(o.votes ?? [], 'votes').map(parseVote),
     settings: parseSettings(o.settings),
     notes: parseNotes(o.notes),
   });

@@ -2,23 +2,25 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { OutlookDay } from '../domain/outlook';
 import { SEED_COUNT } from '../domain/thermometer';
 import { Icon } from './Icon';
-import { BAND_LABEL, longDate, weekdayName } from './labels';
+import type { Strings } from '../content';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 const SEEDS = Array.from({ length: SEED_COUNT }, (_, i) => i);
 
-function spoken(d: OutlookDay): string {
-  const what = d.cycleStarts ? ', ciclo previsto' : d.phaseStarts ? `, inizia ${d.plant}` : '';
-  return `${longDate(d.date)}: ${BAND_LABEL[d.band]}${what}`;
+function spoken(d: OutlookDay, t: Strings): string {
+  const what = d.cycleStarts ? t.today.outlookCycle : d.phaseStarts ? t.today.outlookPlant(t.plants[d.phase]) : '';
+  return t.today.outlook(t.longDate(d.date), t.band[d.band]) + what;
 }
 
 /** I prossimi giorni, uno per riga: giorno, termometro in piccolo e la pianta se inizia una fase o il ciclo. */
 export function OutlookRows({ days }: { days: readonly OutlookDay[] }) {
+  const t = useStrings();
   return (
     <View testID="outlook">
       {days.map((d) => (
-        <View key={d.date} style={styles.row} accessible accessibilityLabel={spoken(d)}>
-          <Text style={styles.weekday}>{weekdayName(d.date)}</Text>
+        <View key={d.date} style={styles.row} accessible accessibilityLabel={spoken(d, t)}>
+          <Text style={styles.weekday}>{t.weekdayName(d.date)}</Text>
           <View style={styles.seeds}>
             {SEEDS.map((s) => (
               <View key={s} style={[styles.seed, s <= d.seed && styles.full]} />
@@ -28,7 +30,7 @@ export function OutlookRows({ days }: { days: readonly OutlookDay[] }) {
             {d.cycleStarts ? <Icon name="drop" size={14} color={colors.violaChiaro} /> : null}
             {d.phaseStarts || d.cycleStarts ? (
               <Text style={styles.plant} numberOfLines={1}>
-                {d.plant}
+                {t.plants[d.phase]}
               </Text>
             ) : null}
           </View>

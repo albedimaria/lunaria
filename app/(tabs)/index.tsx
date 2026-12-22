@@ -2,15 +2,14 @@ import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { PHASE_WHY, TIPS } from '../../src/content/tips';
 import { endPeriod, hasIntimacy, removeCycle, startCycle, todayVote, toggleIntimacy, voteTip } from '../../src/domain/actions';
 import { dialDays } from '../../src/domain/dial';
 import { outlook } from '../../src/domain/outlook';
-import { nextCycleLine, summarize } from '../../src/domain/summary';
+import { summarize } from '../../src/domain/summary';
 import { tipText } from '../../src/domain/tips';
 import { useApp } from '../../src/state/AppProvider';
 import { Icon, type IconName } from '../../src/ui/Icon';
-import { capitalize, MOOD_LABEL } from '../../src/ui/labels';
+import { capitalize } from '../../src/content/dates';
 import { CycleDial } from '../../src/ui/CycleDial';
 import { withDayEntry } from '../../src/ui/dayEdit';
 import { MoodSheet } from '../../src/ui/MoodSheet';
@@ -20,26 +19,17 @@ import { Pill } from '../../src/ui/Pill';
 import { MARGIN } from '../../src/ui/Rows';
 import { Sheet } from '../../src/ui/Sheet';
 import { Thermometer } from '../../src/ui/Thermometer';
+import { useStrings } from '../../src/state/strings';
 import { colors, fonts } from '../../src/ui/theme';
-
-/** Testi delle sezioni sotto la prima schermata. */
-const COPY = {
-  tipTitle: 'Il consiglio di oggi',
-  tipQuestion: 'Ti è stato utile?',
-  yes: 'Sì',
-  no: 'No',
-  yesLabel: 'Consiglio utile',
-  noLabel: 'Consiglio da non ripetere',
-  outlookTitle: 'Prossimi giorni',
-} as const;
 
 const MAX_PERIOD_DAYS = 12;
 const MIN_GAP_DAYS = 10;
 
 export default function Today() {
+  const t = useStrings();
   const { state, today, update } = useApp();
   const { width, height } = useWindowDimensions();
-  const summary = useMemo(() => summarize(state, today, TIPS), [state, today]);
+  const summary = useMemo(() => summarize(state, today, t.tips), [state, today, t]);
   const [moodOpen, setMoodOpen] = useState(false);
   const [cycleOpen, setCycleOpen] = useState(false);
   const [phaseOpen, setPhaseOpen] = useState(false);
@@ -74,7 +64,7 @@ export default function Today() {
             style={({ pressed }) => [styles.bigButton, pressed && { opacity: 0.85 }]}
           >
             <Icon name="drop" size={22} color={colors.ink} />
-            <Text style={styles.bigText}>Il ciclo è iniziato oggi</Text>
+            <Text style={styles.bigText}>{t.today.startedToday}</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -116,24 +106,26 @@ export default function Today() {
             <Pressable
               onPress={() => setPhaseOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel={day.plant}
-              accessibilityHint="Spiega questa fase"
+              accessibilityLabel={t.plants[day.phase]}
+              accessibilityHint={t.today.explainPhase}
               testID="open-phase"
               style={({ pressed }) => [styles.caption, pressed && { opacity: 0.7 }]}
             >
               <Text style={styles.plant} testID="plant-name">
-                {day.plant}
+                {t.plants[day.phase]}
               </Text>
               <Icon name="chevron" size={14} color={colors.muto} />
             </Pressable>
-            <Text style={styles.meta}>{nextCycleLine(summary)}</Text>
+            <Text style={styles.meta}>
+              {summary.daysToNext === null ? '' : t.today.nextCycle(summary.daysToNext, summary.prediction.uncertainty > 0)}
+            </Text>
             {tip ? (
               <View style={styles.lead}>
                 <Text style={styles.tip} testID="tip" accessibilityRole="header">
                   {tipText(tip, state.notes)}
                 </Text>
                 <Text style={styles.why} testID="tip-why">
-                  {PHASE_WHY[day.phase]}
+                  {t.phaseWhy[day.phase]}
                 </Text>
               </View>
             ) : null}
@@ -142,22 +134,22 @@ export default function Today() {
         {tip ? (
           <View style={styles.block}>
             <Text style={styles.blockTitle} accessibilityRole="header">
-              {COPY.tipTitle}
+              {t.today.tipTitle}
             </Text>
             <View style={styles.ask}>
-              <Text style={styles.question}>{COPY.tipQuestion}</Text>
+              <Text style={styles.question}>{t.today.tipQuestion}</Text>
               <View style={styles.choice}>
                 <ChoiceButton
-                  text={COPY.yes}
+                  text={t.today.yes}
                   on={vote === 1}
-                  label={COPY.yesLabel}
+                  label={t.today.tipUseful}
                   testID="vote-up"
                   onPress={() => update((s) => voteTip(s, tip.id, today, 1))}
                 />
                 <ChoiceButton
-                  text={COPY.no}
+                  text={t.today.no}
                   on={vote === -1}
-                  label={COPY.noLabel}
+                  label={t.today.tipNotUseful}
                   testID="vote-down"
                   onPress={() => update((s) => voteTip(s, tip.id, today, -1))}
                 />
@@ -168,17 +160,17 @@ export default function Today() {
         {next.length ? (
           <View style={styles.block}>
             <Text style={styles.blockTitle} accessibilityRole="header">
-              {COPY.outlookTitle}
+              {t.today.outlookTitle}
             </Text>
             <OutlookRows days={next} />
           </View>
         ) : null}
       </ScrollView>
       <View style={styles.bar}>
-        <BarButton icon="drop" label="Ciclo" testID="quick-cycle" onPress={() => setCycleOpen(true)} />
+        <BarButton icon="drop" label={t.today.cycle} testID="quick-cycle" onPress={() => setCycleOpen(true)} />
         <BarButton
           icon="seeds"
-          label="Rapporto"
+          label={t.today.intimacy}
           on={intimacy}
           testID="quick-intimacy"
           onPress={() => {
@@ -188,7 +180,7 @@ export default function Today() {
         />
         <BarButton
           icon="heart"
-          label={mood ? capitalize(MOOD_LABEL[mood]) : 'Umore'}
+          label={mood ? capitalize(t.mood[mood]) : t.today.mood}
           on={!!mood || !!log?.signals?.length}
           testID="quick-mood"
           onPress={() => setMoodOpen(true)}
@@ -209,11 +201,11 @@ export default function Today() {
       <PhaseSheet phase={day.phase} visible={phaseOpen} onClose={() => setPhaseOpen(false)} />
 
       <Sheet visible={cycleOpen} onClose={() => setCycleOpen(false)} testID="cycle-sheet">
-        <Text style={styles.sheetTitle}>Ciclo</Text>
+        <Text style={styles.sheetTitle}>{t.today.cycle}</Text>
         <View style={styles.sheetActions}>
           {startedToday ? null : canStart ? (
             <Pill
-              label="È iniziato oggi"
+              label={t.today.cycleStart}
               testID="cycle-start-today"
               onPress={() => {
                 setCycleOpen(false);
@@ -224,7 +216,7 @@ export default function Today() {
           ) : null}
           {startedToday ? (
             <Pill
-              label="Togli l’inizio di oggi"
+              label={t.today.cycleUndoStart}
               onPress={() => {
                 setCycleOpen(false);
                 update((s) => removeCycle(s, today));
@@ -233,7 +225,7 @@ export default function Today() {
           ) : null}
           {canEnd && current ? (
             <Pill
-              label={current.end === today ? 'Fine segnata oggi' : 'È finito oggi'}
+              label={current.end === today ? t.today.cycleEnded : t.today.cycleEnd}
               on={current.end === today}
               onPress={() => {
                 setCycleOpen(false);
@@ -242,7 +234,7 @@ export default function Today() {
             />
           ) : null}
         </View>
-        <Text style={styles.sheetNote}>Per gli altri giorni usa il calendario.</Text>
+        <Text style={styles.sheetNote}>{t.today.otherDays}</Text>
       </Sheet>
     </SafeAreaView>
   );

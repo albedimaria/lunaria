@@ -1,4 +1,5 @@
 import type { ISODate } from './date';
+import type { LanguageSetting } from './language';
 
 export type Mood = 'serena' | 'stanca' | 'nervosa' | 'giu' | 'affettuosa' | 'piccante';
 
@@ -46,6 +47,7 @@ export interface Settings {
   discreet: boolean;
   daily: boolean;
   biometric: boolean;
+  language: LanguageSetting;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -55,6 +57,7 @@ export const DEFAULT_SETTINGS: Settings = {
   discreet: false,
   daily: false,
   biometric: false,
+  language: 'auto',
 };
 
 /** Una data che ritorna ogni anno, come un compleanno. */

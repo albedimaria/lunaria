@@ -3,20 +3,22 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import { useApp } from '../state/AppProvider';
 import { Pill } from './Pill';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 const RELOCK_AFTER_MS = 60_000;
 
 /** Con l'impronta attiva, chiede lo sblocco all'apertura e al ritorno dallo sfondo. */
 export function LockGate({ children }: { children: ReactNode }) {
+  const t = useStrings();
   const { state } = useApp();
   const enabled = state.settings.biometric;
   const [unlocked, setUnlocked] = useState(!enabled);
 
   const unlock = useCallback(async () => {
-    const res = await LocalAuthentication.authenticateAsync({ promptMessage: 'Sblocca Lunaria', cancelLabel: 'Annulla' });
+    const res = await LocalAuthentication.authenticateAsync({ promptMessage: t.lock.prompt, cancelLabel: t.common.cancel });
     if (res.success) setUnlocked(true);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!enabled) {
@@ -38,7 +40,7 @@ export function LockGate({ children }: { children: ReactNode }) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.word}>Lunaria</Text>
-      <Pill label="Sblocca" onPress={unlock} style={{ marginTop: 24, paddingHorizontal: 32 }} />
+      <Pill label={t.lock.unlock} onPress={unlock} style={{ marginTop: 24, paddingHorizontal: 32 }} />
     </View>
   );
 }

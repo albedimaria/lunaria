@@ -1,4 +1,4 @@
-import { cycleDay, ovulationDay, phaseForDay, PLANTS } from './phase';
+import { cycleDay, ovulationDay, phaseForDay } from './phase';
 import type { Phase } from './types';
 
 describe('fase per ogni giorno del ciclo', () => {
@@ -41,15 +41,5 @@ describe('fase per ogni giorno del ciclo', () => {
     expect(cycleDay('2026-12-05', '2026-12-05')).toBe(1);
     expect(cycleDay('2026-12-05', '2026-12-17')).toBe(13);
     expect(() => phaseForDay(0, 28, 5)).toThrow(RangeError);
-  });
-
-  test('ogni fase ha la sua pianta', () => {
-    expect(PLANTS).toEqual({
-      mestruale: 'Papavero',
-      follicolare: 'Lunaria',
-      ovulazione: 'Belladonna',
-      luteale: 'Mandragora',
-      premestruale: 'Aconito',
-    });
   });
 });
