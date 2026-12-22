@@ -17,6 +17,7 @@ import { MoodSheet } from '../../src/ui/MoodSheet';
 import { OutlookStrip } from '../../src/ui/OutlookStrip';
 import { PhaseSheet } from '../../src/ui/PhaseSheet';
 import { Pill } from '../../src/ui/Pill';
+import { MARGIN } from '../../src/ui/Rows';
 import { Sheet } from '../../src/ui/Sheet';
 import { Thermometer } from '../../src/ui/Thermometer';
 import { colors, fonts } from '../../src/ui/theme';
@@ -95,6 +96,7 @@ export default function Today() {
             phase={day.phase}
             size={dial}
             dimmed={moodOpen}
+            onPressPlant={() => setPhaseOpen(true)}
           />
           <View onLayout={(e) => setCopy(e.nativeEvent.layout.height)}>
             <Pressable
@@ -105,8 +107,6 @@ export default function Today() {
               testID="open-phase"
               style={({ pressed }) => [styles.plantRow, pressed && { opacity: 0.7 }]}
             >
-              {/* uno spazio largo come la freccia tiene il nome al centro */}
-              <View style={styles.plantSide} />
               <Text style={styles.plant} testID="plant-name">
                 {day.plant}
               </Text>
@@ -121,6 +121,9 @@ export default function Today() {
                   {tipText(tip, state.notes)}
                 </Text>
                 <View style={styles.vote}>
+                  <Text style={styles.why} testID="tip-why">
+                    {PHASE_WHY[day.phase]}
+                  </Text>
                   <VoteButton
                     icon="thumbUp"
                     on={vote === 1}
@@ -128,9 +131,6 @@ export default function Today() {
                     testID="vote-up"
                     onPress={() => update((s) => voteTip(s, tip.id, today, 1))}
                   />
-                  <Text style={styles.why} testID="tip-why">
-                    {PHASE_WHY[day.phase]}
-                  </Text>
                   <VoteButton
                     icon="thumbDown"
                     on={vote === -1}
@@ -293,21 +293,20 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 22, paddingTop: 10 },
   word: { fontFamily: fonts.fellSC, fontSize: 20, color: colors.ocra, letterSpacing: 0.8 },
   body: { flex: 1, justifyContent: 'center', paddingVertical: DIAL_GAPS / 2 },
-  plantRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', paddingTop: 8, minHeight: 48 },
-  plantSide: { width: 26, alignItems: 'flex-end', paddingTop: 4 },
-  plant: { fontFamily: fonts.fell, fontSize: 36, lineHeight: 42, color: colors.osso, textAlign: 'center' },
-  meta: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 20, color: colors.muto, textAlign: 'center' },
+  plantRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 8, paddingTop: 8, minHeight: 48, marginHorizontal: MARGIN },
+  plantSide: { paddingTop: 4 },
+  plant: { fontFamily: fonts.fell, fontSize: 36, lineHeight: 42, color: colors.osso },
+  meta: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 20, color: colors.muto, marginHorizontal: MARGIN },
   tip: {
     fontFamily: fonts.fell,
     fontSize: 23,
     lineHeight: 29,
     color: colors.tipText,
-    textAlign: 'center',
     marginTop: 18,
-    marginHorizontal: 28,
+    marginHorizontal: MARGIN,
   },
-  vote: { flexDirection: 'row', alignItems: 'center', marginTop: 6, marginHorizontal: 12 },
-  why: { flex: 1, fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 21, color: colors.muto, textAlign: 'center' },
+  vote: { flexDirection: 'row', alignItems: 'center', marginTop: 4, marginLeft: MARGIN, marginRight: 8 },
+  why: { flex: 1, fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 21, color: colors.muto },
   voteBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   bar: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.divider },
   barBtn: { flex: 1, height: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 4 },

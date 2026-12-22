@@ -44,8 +44,8 @@ export function OutlookStrip({ days }: { days: readonly OutlookDay[] }) {
 
 const styles = StyleSheet.create({
   strip: { flexDirection: 'row', marginTop: 14, marginHorizontal: 22, borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: 12 },
-  day: { flex: 1, alignItems: 'center', gap: 7, paddingHorizontal: 4 },
-  line: { borderLeftWidth: 1, borderLeftColor: colors.divider },
+  day: { flex: 1, alignItems: 'flex-start', gap: 7, paddingRight: 4 },
+  line: { borderLeftWidth: 1, borderLeftColor: colors.divider, paddingLeft: 12 },
   weekday: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 18, color: colors.muto },
   seeds: { flexDirection: 'row', gap: 3 },
   seed: { width: 6, height: 6, borderRadius: 3, borderWidth: 1, borderColor: colors.ocra },

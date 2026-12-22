@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Text as SvgText } from 'react-native-svg';
 import type { DialDay } from '../domain/dial';
 import type { Phase } from '../domain/types';
@@ -12,10 +12,12 @@ interface Props {
   phase: Phase;
   size: number;
   dimmed?: boolean;
+  /** Tocco sulla tavola: apre la scheda della pianta. */
+  onPressPlant?: () => void;
 }
 
 /** Il ciclo come un quadrante: un seme per giorno dall'alto in senso orario, la pianta della fase in mezzo. */
-export function CycleDial({ days, phase, size, dimmed = false }: Props) {
+export function CycleDial({ days, phase, size, dimmed = false, onPressPlant }: Props) {
   const { source, ratio } = PLANT_PLATE[phase];
   const { width, height } = plateSize(size, ratio);
   const marks = dialMarks(days);
@@ -54,6 +56,15 @@ export function CycleDial({ days, phase, size, dimmed = false }: Props) {
           </SvgText>
         ) : null}
       </Svg>
+      {onPressPlant ? (
+        <Pressable
+          onPress={onPressPlant}
+          testID="open-plant"
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          style={{ position: 'absolute', width, height, left: (size - width) / 2, top: (size - height) / 2 }}
+        />
+      ) : null}
     </View>
   );
 }
