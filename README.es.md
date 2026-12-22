@@ -42,21 +42,24 @@ Después de instalarla puedes quitarle el permiso al navegador: Configuración �
 ## Funciones
 
 - **Hoy:** un cuadrante con una semilla por cada día del ciclo alrededor de la planta de la fase, el termómetro en la fila superior y el consejo del día, que puedes calificar, con su motivo según la fase. Después vienen los próximos tres días. Toca el nombre de la planta para leer sobre la fase. En la barra inferior registras periodo, relaciones y ánimo.
-- **Calendario:** periodos registrados, ovulación, relaciones, señales y un emoji del ánimo en cada día, con el resumen del mes debajo. Los días previstos se atenúan según su probabilidad. Mantén presionado un día para registrar o quitar una relación.
+- **Calendario:** periodos registrados, ovulación, relaciones, señales y un emoji del ánimo en cada día, con el resumen del mes debajo. Los días previstos se atenúan según su probabilidad. Mantén presionado un día para registrar o quitar una relación. Toca un día futuro, hasta 180 días, para ver la fase, el termómetro, la probabilidad del periodo y la confiabilidad del pronóstico. El resumen del mes sugiere los mejores días para una salida.
 - **Ella:** tus notas sobre ella (comida, flores, lo que la anima, provisiones, fechas importantes), lo que la app notó, las estadísticas y el historial. Algunos consejos usan las notas cuando existen.
+- **Tus consejos:** los escribes y escoges el nivel del termómetro. Entran en la colección al día siguiente. Si marcas un consejo como hecho, la app muestra el ánimo del día después. Con datos suficientes compara esos días con los demás, como simple conteo.
+- **Ideas de regalo:** anotas lo que ella menciona. Las ideas vuelven a aparecer en Hoy tres semanas antes de una fecha importante.
 - **Señales:** cólicos, dolor de cabeza, cansancio, sueño inquieto e hinchazón, en la hoja del ánimo y en la del día.
 - **Lo que noté:** regularidad del ciclo, duración del periodo, el ánimo que se repite en cada fase y los ciclos más largos o más cortos de lo habitual. Con pocos datos la sección queda vacía.
 - **Estadísticas:** una gráfica con la duración de cada ciclo, los días de periodo y el promedio.
-- **Historial:** todos los ciclos en una lista, o un año completo de un vistazo.
+- **Historial:** todos los ciclos en una lista, con los días de diferencia frente al pronóstico, o un año completo de un vistazo.
 - **Predicción:** un promedio ponderado de los últimos 8 ciclos, con un margen calculado a partir de tus datos. Sin historial supone 28 días, 5 de ellos de periodo. Ubica la ovulación 14 días antes del siguiente periodo y muestra la ventana fértil como información.
+- **Anticonceptivo hormonal:** una opción en Ajustes que quita la ovulación y las fases. El termómetro sigue entonces los ánimos registrados.
 - **Termómetro:** cada fase tiene un valor inicial. Después de 3 ciclos completos la app sigue los ánimos registrados, según la posición en el ciclo y el día de la semana.
 - **Consejos:** una colección fija, organizada por nivel del termómetro y fase, con algunos consejos para el sábado y el domingo. Los que calificas como útiles vuelven con más frecuencia, los demás con menos.
-- **Notificaciones:** locales, máximo 3 por semana, programadas para 45 días y enviadas a la hora que eliges. Avisan de un cambio de nivel, del periodo que llega en 2 días con las provisiones de tus notas, de un retraso con el botón «Ya empezó» y de una fecha importante en 3 días. El texto nunca menciona el día del ciclo ni la fase. En Ajustes están la versión discreta y la notificación diaria, las dos desactivadas al inicio.
+- **Notificaciones:** locales, máximo 3 por semana, programadas para 45 días y enviadas a la hora que eliges. Avisan de un cambio de nivel, del periodo que llega en 2 días con las provisiones de tus notas, de un retraso con el botón «Ya empezó», de una fecha importante en 3 días y de las ideas de regalo 14 días antes de una fecha. El texto nunca menciona el día del ciclo ni la fase. En Ajustes están la versión discreta y la notificación diaria, las dos desactivadas al inicio.
 - **Desbloqueo con huella:** opcional, desactivado al inicio.
 - **Widget:** una versión pequeña del cuadrante con el consejo y el termómetro, en tamaño cuadrado o en una fila de 4×1.
 - **Idiomas:** español, inglés e italiano. La opción automática sigue la zona horaria (países hispanohablantes e Italia), luego el idioma del teléfono y luego el inglés. No usa la ubicación ni pide permisos.
 
-Fuera del proyecto: modo para la pareja, sincronización, registro detallado de síntomas, temperatura basal, anticoncepción, iOS y Play Store.
+Fuera del proyecto: modo para la pareja, sincronización, registro detallado de síntomas, temperatura basal, iOS y Play Store.
 
 ## Aspecto
 

@@ -11,11 +11,11 @@ export interface DialDay {
  * I giorni del quadrante, uno per seme. In ritardo l'anello si allunga fino a oggi,
  * così oggi è sempre sul quadrante.
  */
-export function dialDays(cycleDay: number, cycleLength: number, periodLength: number): DialDay[] {
+export function dialDays(cycleDay: number, cycleLength: number, periodLength: number, hormonal = false): DialDay[] {
   const total = Math.max(cycleLength, cycleDay);
   return Array.from({ length: total }, (_, i) => {
     const day = i + 1;
-    const phase = phaseForDay(day, cycleLength, periodLength);
+    const phase = phaseForDay(day, cycleLength, periodLength, hormonal);
     return {
       day,
       kind: phase === 'mestruale' ? 'period' : phase === 'ovulazione' ? 'ovulation' : 'plain',

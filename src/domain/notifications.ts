@@ -1,11 +1,11 @@
-import { dateNotices } from './anniversary';
+import { dateNotices, GIFT_NOTICE_DAYS } from './anniversary';
 import { addDays, compareDates, diffDays, type ISODate } from './date';
 import { predict } from './cycle';
 import { seeded } from './tips';
 import { dayState } from './today';
 import type { AppState, Band } from './types';
 
-export type NotificationKind = 'date' | 'late' | 'arriving' | 'band' | 'daily';
+export type NotificationKind = 'date' | 'gift' | 'late' | 'arriving' | 'band' | 'daily';
 
 export interface NotificationLines {
   /** Frasi per l'arrivo in una nuova fascia del termometro. */
@@ -20,6 +20,8 @@ export interface NotificationLines {
   late: readonly string[];
   /** Tre giorni prima di una data importante: `{nota}` prende il suo nome. */
   dateSoon: string;
+  /** Due settimane prima, quando ci sono idee regalo: non le nomina, il telefono può vederlo anche lei. */
+  giftSoon: string;
   /** Unisce i nomi di più date che cadono lo stesso giorno: «a e b». */
   joinLabels: (labels: string[]) => string;
   /** Testo unico della versione discreta. */
@@ -46,7 +48,7 @@ const LATE_EVERY = 3;
 /** Oltre questi promemoria di ritardo si tace, finché l'app non viene riaperta. */
 export const MAX_LATE = 4;
 
-const PRIORITY: Record<NotificationKind, number> = { date: 0, late: 1, arriving: 2, band: 3, daily: 4 };
+const PRIORITY: Record<NotificationKind, number> = { date: 0, late: 1, gift: 2, arriving: 3, band: 4, daily: 5 };
 
 function pick(lines: readonly string[], seed: string): string {
   return lines[Math.floor(seeded(seed) * lines.length)];
@@ -102,6 +104,12 @@ export function planNotifications(
   // Date importanti: non dipendono dal ciclo.
   for (const n of dateNotices(state.notes.dates, today, last)) {
     out.push(make('date', n.on, lines.dateSoon.replace('{nota}', () => lines.joinLabels(n.labels))));
+  }
+
+  if (state.notes.gifts.some((g) => !g.given)) {
+    for (const n of dateNotices(state.notes.dates, today, last, GIFT_NOTICE_DAYS)) {
+      out.push(make('gift', n.on, lines.giftSoon.replace('{nota}', () => lines.joinLabels(n.labels))));
+    }
   }
 
   const prediction = predict(state.cycles, today);

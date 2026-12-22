@@ -5,6 +5,7 @@ const state: AppState = {
   cycles: [{ start: '2026-12-05', end: null }, { start: '2026-11-07', end: '2026-11-11' }],
   days: [{ date: '2026-12-17', mood: 'piccante', intimacy: true }],
   votes: [{ tipId: 'a', date: '2026-12-17', vote: 1 }],
+  done: [{ tipId: 'a', date: '2026-12-17' }],
   settings: { ...DEFAULT_SETTINGS, onboarded: true },
   notes: {
     food: 'il sushi',
@@ -12,6 +13,8 @@ const state: AppState = {
     cheer: '',
     supplies: 'tisane',
     dates: [{ label: 'Anniversario', date: '06-21' }],
+    tips: [{ id: 'mio-1', text: 'Portala a ballare.', band: 3, added: '2026-12-10' }],
+    gifts: [{ text: 'un corso di ceramica', added: '2026-12-01', given: false }],
   },
 };
 

@@ -74,6 +74,11 @@ function insight(i: Insight): { title: string; detail: string } {
         title: phaseWhen[i.phase],
         detail: `She was ${mood[i.mood]} ${count(Math.round(i.share * i.count), 'time', 'times')} out of ${i.count}.`,
       };
+    case 'followed':
+      return {
+        title: 'After a tip you followed',
+        detail: `She was in a good mood the next day ${count(i.good, 'time', 'times')} out of ${i.count}, and on other days ${count(i.otherGood, 'time', 'times')} out of ${i.otherCount}.`,
+      };
   }
 }
 
@@ -147,6 +152,16 @@ export const en: Strings = {
       fact: 'Monkshood flowers in the mountains in late summer and is among the most poisonous plants in Europe.',
       days: 'before the period',
     },
+  },
+  /** Al posto di motivo e scheda della fase, quando lei usa un contraccettivo ormonale. */
+  hormonal: {
+    title: 'With hormonal contraception',
+    why: 'The reading follows the moods you logged.',
+    body: [
+      'Hormonal contraceptives usually stop ovulation and keep hormones steadier. The phases of a natural cycle do not apply.',
+      'The thermometer starts from the middle and moves with the moods and signs you log.',
+    ],
+    support: ['Log her mood on quiet days too.'],
   },
   phaseGuide: {
     mestruale: {
@@ -238,6 +253,7 @@ export const en: Strings = {
     lateFirst: 'Period expected yesterday.',
     late: ['The period is still late.'],
     dateSoon: 'In three days: {nota}.',
+    giftSoon: 'In two weeks, {nota}: go over the gift ideas.',
     discreet: 'New update',
     joinLabels: (labels) => (labels.length < 2 ? labels.join('') : `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`),
   },
@@ -278,6 +294,10 @@ export const en: Strings = {
     no: 'No',
     tipUseful: 'Useful tip',
     tipNotUseful: 'Don’t repeat this tip',
+    doneQuestion: 'Did you follow it?',
+    done: 'Done',
+    doneLabel: 'Tip followed',
+    giftsTitle: 'Gift ideas',
     outlookTitle: 'Next days',
     cycle: 'Period',
     intimacy: 'Intimacy',
@@ -299,6 +319,13 @@ export const en: Strings = {
 
   calendar: {
     hint: 'Press and hold a day to log intimacy',
+    forecastHint: 'Tap a future day to see the forecast',
+    outing: 'For a night out',
+    thermometer: 'Thermometer',
+    periodChance: 'Chance of her period',
+    confidence: 'Reliability',
+    confidenceLevel: { high: 'high', medium: 'medium', low: 'low' },
+    tooFar: 'This day is too far away for a forecast.',
     prevMonth: 'Previous month',
     nextMonth: 'Next month',
     legendCycle: 'period',
@@ -331,6 +358,11 @@ export const en: Strings = {
     title: 'Her',
     notes: 'Notes about her',
     notesEmpty: 'Food, flowers, supplies and important dates.',
+    tips: 'Your tips',
+    tipsNote: 'The ones you write and the ones you followed.',
+    gifts: 'Gift ideas',
+    giftsNote: 'Things she has mentioned.',
+    forecastError: 'Forecast error',
     history: 'History',
     dates: 'Important dates',
     today: 'today',
@@ -365,6 +397,9 @@ export const en: Strings = {
     ongoing: (day) => `ongoing, day ${day}`,
     longer: 'Longer than usual',
     shorter: 'Shorter than usual',
+    forecast: 'Compared with the forecast',
+    /** `n`: giorni dopo (+) o prima (−) della data prevista. */
+    forecastError: (n) => (n === 0 ? 'same day' : n > 0 ? `${days(n)} later` : `${days(-n)} earlier`),
     monthSummary: (month, n) => `${month}: ${count(n, 'period day', 'period days')}`,
   },
 
@@ -388,6 +423,33 @@ export const en: Strings = {
     addDate: 'Add the date',
   },
 
+  tipsScreen: {
+    title: 'Your tips',
+    intro: 'They join the collection and appear from the next day, when the thermometer is in the range you choose.',
+    placeholder: 'for example, take her to the viewpoint at sunset',
+    input: 'Your tip',
+    band: 'When to suggest it',
+    add: 'Add',
+    remove: 'Remove',
+    removeTip: (text) => `Remove ${text}`,
+    followed: 'Tips you followed',
+    followedIntro: 'The mood is from the next day.',
+    noMood: 'not logged',
+  },
+
+  giftsScreen: {
+    title: 'Gift ideas',
+    intro: 'They come back in Today three weeks before an important date. A notification reminds you two weeks before, without naming them.',
+    placeholder: 'for example, a pottery class',
+    input: 'Gift idea',
+    add: 'Add',
+    remove: 'Remove',
+    removeGift: (text) => `Remove ${text}`,
+    given: 'Given',
+    givenLabel: (text) => `Given: ${text}`,
+    added: (date) => `noted on ${date}`,
+  },
+
   settings: {
     title: 'Settings',
     notifications: 'Notifications',
@@ -399,6 +461,9 @@ export const en: Strings = {
     discreetNote: 'Shows only “New update”.',
     daily: 'Daily notification',
     dailyNote: 'A sentence a day, on top of the others.',
+    forecast: 'Forecast',
+    hormonal: 'Hormonal contraception',
+    hormonalNote: 'Removes ovulation and phases: the thermometer follows the moods you log.',
     test: 'Send a test notification',
     phone: 'Phone',
     language: 'Language',

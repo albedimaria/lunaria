@@ -138,6 +138,10 @@ export default function SettingsScreen() {
           {s.notificationsEnabled ? <Row label={t.settings.test} testID="test-notification" onPress={testNotification} /> : null}
         </Section>
 
+        <Section title={t.settings.forecast}>
+          <ToggleRow label={t.settings.hormonal} note={t.settings.hormonalNote} testID="set-hormonal" value={s.hormonal} onChange={(v) => set({ hormonal: v })} />
+        </Section>
+
         <Section title={t.settings.phone}>
           <Row
             label={t.settings.language}

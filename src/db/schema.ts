@@ -28,6 +28,12 @@ export const MIGRATIONS: readonly string[] = [
    );`,
   // v3: segnali osservati nel giorno, come array JSON; NULL se non ce ne sono
   `ALTER TABLE days ADD COLUMN signals TEXT;`,
+  // v4: i consigli seguiti; quelli dell'utente e le idee regalo stanno in `notes`
+  `CREATE TABLE IF NOT EXISTS done (
+     tip_id TEXT NOT NULL,
+     date TEXT NOT NULL,
+     PRIMARY KEY (tip_id, date)
+   );`,
 ];
 
 export async function migrate(db: SqlDriver): Promise<void> {

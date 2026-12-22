@@ -48,6 +48,8 @@ export interface Settings {
   daily: boolean;
   biometric: boolean;
   language: LanguageSetting;
+  /** Lei usa un contraccettivo ormonale: niente ovulazione né fasi, il termometro segue solo gli umori. */
+  hormonal: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -58,6 +60,7 @@ export const DEFAULT_SETTINGS: Settings = {
   daily: false,
   biometric: false,
   language: 'auto',
+  hormonal: false,
 };
 
 /** Una data che ritorna ogni anno, come un compleanno. */
@@ -65,6 +68,29 @@ export interface ImportantDate {
   label: string;
   /** Mese e giorno, `MM-DD`. */
   date: string;
+}
+
+/** Un consiglio scritto dall'utente. */
+export interface CustomTip {
+  id: string;
+  text: string;
+  band: Band;
+  /** Entra nella raccolta dal giorno dopo: il consiglio di oggi non cambia mentre lo leggi. */
+  added: ISODate;
+}
+
+/** Un'idea regalo annotata quando lei ne parla. */
+export interface Gift {
+  text: string;
+  added: ISODate;
+  /** Già regalata: resta in elenco, ma non viene più riproposta. */
+  given: boolean;
+}
+
+/** Un consiglio seguito in un certo giorno. */
+export interface TipDone {
+  tipId: string;
+  date: ISODate;
 }
 
 /** Note su di lei: i consigli e il promemoria le usano quando ci sono. */
@@ -77,18 +103,21 @@ export interface Notes {
   /** Scorte da avere in casa per i giorni del ciclo. */
   supplies: string;
   dates: ImportantDate[];
+  tips: CustomTip[];
+  gifts: Gift[];
 }
 
 export const NOTE_FIELDS = ['food', 'flowers', 'cheer', 'supplies'] as const;
 export type NoteField = (typeof NOTE_FIELDS)[number];
 
-export const EMPTY_NOTES: Notes = { food: '', flowers: '', cheer: '', supplies: '', dates: [] };
+export const EMPTY_NOTES: Notes = { food: '', flowers: '', cheer: '', supplies: '', dates: [], tips: [], gifts: [] };
 
 /** Tutto lo stato dell'app: è anche il formato del backup JSON. */
 export interface AppState {
   cycles: Cycle[];
   days: DayLog[];
   votes: TipVote[];
+  done: TipDone[];
   settings: Settings;
   notes: Notes;
 }
@@ -97,6 +126,7 @@ export const EMPTY_STATE: AppState = {
   cycles: [],
   days: [],
   votes: [],
+  done: [],
   settings: DEFAULT_SETTINGS,
   notes: EMPTY_NOTES,
 };

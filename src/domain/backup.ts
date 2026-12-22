@@ -3,8 +3,13 @@ import { isLanguageSetting } from './language';
 import {
   DEFAULT_SETTINGS,
   MOODS,
+  BANDS,
   SIGNALS,
   type AppState,
+  type Band,
+  type CustomTip,
+  type Gift,
+  type TipDone,
   type Cycle,
   type DayLog,
   EMPTY_NOTES,
@@ -20,12 +25,15 @@ import {
 export const BACKUP_FORMAT = 'lunaria-backup';
 /**
  * 2: aggiunge le note su di lei. 3: aggiunge i segnali osservati nei giorni.
+ * 4: aggiunge i consigli dell'utente, le idee regalo e i consigli seguiti.
  * I backup delle versioni precedenti restano importabili.
  */
-export const BACKUP_VERSION = 3;
+export const BACKUP_VERSION = 4;
 /** Lunghezza massima di una nota. */
 export const MAX_NOTE_LENGTH = 160;
 const MAX_DATES = 20;
+/** Lunghezza massima di un consiglio scritto dall'utente: deve stare nel widget. */
+export const MAX_TIP_LENGTH = 90;
 
 export interface BackupFile extends AppState {
   format: typeof BACKUP_FORMAT;
@@ -49,6 +57,12 @@ export class BackupError extends Error {
 function lastBy<T>(items: readonly T[], key: (t: T) => string): T[] {
   const m = new Map<string, T>();
   for (const it of items) m.set(key(it), it);
+  return [...m.values()];
+}
+
+function firstBy<T>(items: readonly T[], key: (t: T) => string): T[] {
+  const m = new Map<string, T>();
+  for (const it of items) if (!m.has(key(it))) m.set(key(it), it);
   return [...m.values()];
 }
 
@@ -77,6 +91,9 @@ export function normalize(state: AppState): AppState {
     votes: lastBy(state.votes, (v) => `${v.tipId}|${v.date}`)
       .map((v) => ({ tipId: v.tipId, date: v.date, vote: v.vote }))
       .sort((a, b) => compareDates(a.date, b.date) || a.tipId.localeCompare(b.tipId)),
+    done: lastBy(state.done, (d) => `${d.tipId}|${d.date}`)
+      .map((d) => ({ tipId: d.tipId, date: d.date }))
+      .sort((a, b) => compareDates(a.date, b.date) || a.tipId.localeCompare(b.tipId)),
     settings: normalizeSettings(state.settings),
     notes: normalizeNotes(state.notes),
   };
@@ -97,13 +114,18 @@ export function isMonthDay(x: unknown): x is string {
 
 export function normalizeNotes(notes: Notes | undefined): Notes {
   const n = notes ?? EMPTY_NOTES;
-  const out: Notes = { ...EMPTY_NOTES, dates: [] };
+  const out: Notes = { ...EMPTY_NOTES };
   for (const f of NOTE_FIELDS) out[f] = (n[f] ?? '').trim().slice(0, MAX_NOTE_LENGTH);
   out.dates = (n.dates ?? [])
     .map((d) => ({ label: d.label.trim().slice(0, MAX_NOTE_LENGTH), date: d.date }))
     .filter((d) => d.label && isMonthDay(d.date))
     .sort((a, b) => a.date.localeCompare(b.date) || a.label.localeCompare(b.label))
     .slice(0, MAX_DATES);
+  // a parità di testo resta la prima voce: le più vecchie hanno già voti e giorni collegati
+  out.tips = firstBy((n.tips ?? []).map((x) => ({ id: x.id, text: x.text.trim().slice(0, MAX_TIP_LENGTH), band: x.band, added: x.added })), (x) => x.id)
+    .filter((x) => x.text);
+  out.gifts = firstBy((n.gifts ?? []).map((g) => ({ text: g.text.trim().slice(0, MAX_NOTE_LENGTH), added: g.added, given: g.given })), (g) => g.text.toLowerCase())
+    .filter((g) => g.text);
   return out;
 }
 
@@ -165,6 +187,12 @@ function parseVote(x: unknown): TipVote {
   return { tipId: o.tipId, date: o.date, vote: o.vote };
 }
 
+function parseDone(x: unknown): TipDone {
+  const o = asObject(x, 'vote');
+  if (typeof o.tipId !== 'string' || !isISODate(o.date)) fail('vote');
+  return { tipId: o.tipId, date: o.date };
+}
+
 function parseSettings(x: unknown): Settings {
   const o = x === undefined ? {} : asObject(x, 'settings');
   const s = { ...DEFAULT_SETTINGS };
@@ -181,7 +209,7 @@ function parseSettings(x: unknown): Settings {
 function parseNotes(x: unknown): Notes {
   if (x === undefined) return EMPTY_NOTES;
   const o = asObject(x, 'notes');
-  const out: Notes = { ...EMPTY_NOTES, dates: [] };
+  const out: Notes = { ...EMPTY_NOTES };
   for (const f of NOTE_FIELDS) {
     const v = o[f];
     if (v === undefined) continue;
@@ -192,6 +220,16 @@ function parseNotes(x: unknown): Notes {
     const od = asObject(d, 'date');
     if (typeof od.label !== 'string' || !isMonthDay(od.date)) fail('date');
     return { label: od.label, date: od.date };
+  });
+  out.tips = asArray(o.tips ?? [], 'note').map((x): CustomTip => {
+    const ot = asObject(x, 'note');
+    if (typeof ot.id !== 'string' || typeof ot.text !== 'string' || !isISODate(ot.added) || !BANDS.includes(ot.band as Band)) fail('note');
+    return { id: ot.id, text: ot.text, band: ot.band as Band, added: ot.added };
+  });
+  out.gifts = asArray(o.gifts ?? [], 'note').map((x): Gift => {
+    const og = asObject(x, 'note');
+    if (typeof og.text !== 'string' || !isISODate(og.added)) fail('note');
+    return { text: og.text, added: og.added, given: og.given === true };
   });
   return out;
 }
@@ -211,6 +249,7 @@ export function parseBackup(json: string): AppState {
     cycles: asArray(o.cycles, 'cycles').map(parseCycle),
     days: asArray(o.days, 'days').map(parseDay),
     votes: asArray(o.votes ?? [], 'votes').map(parseVote),
+    done: asArray(o.done ?? [], 'votes').map(parseDone),
     settings: parseSettings(o.settings),
     notes: parseNotes(o.notes),
   });

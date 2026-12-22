@@ -57,7 +57,7 @@ export default function HistoryScreen() {
           ) : (
             <>
               <YearView year={year} months={months} />
-              <YearLegend />
+              <YearLegend ovulation={!state.settings.hormonal} />
             </>
           )}
         </>
@@ -93,6 +93,7 @@ function Entry({ entry: e, longest, first, sameYear }: { entry: CycleEntry; long
     const n = e.signals[s];
     if (n) facts.push([t.signal[s], t.common.days(n)]);
   }
+  if (e.error !== null) facts.push([t.history.forecast, t.history.forecastError(e.error)]);
   const length = e.length === null ? t.history.ongoing(e.days) : t.common.days(e.length);
   return (
     <View style={[styles.entry, !first && styles.line]} accessible testID={`cycle-${e.start}`}>
@@ -119,7 +120,7 @@ function Entry({ entry: e, longest, first, sameYear }: { entry: CycleEntry; long
   );
 }
 
-function YearLegend() {
+function YearLegend({ ovulation }: { ovulation: boolean }) {
   const t = useStrings();
   return (
     <View style={styles.legend}>
@@ -131,10 +132,12 @@ function YearLegend() {
         <View style={[styles.swatch, { borderWidth: 1.2, borderColor: colors.violaChiaro }]} />
         <Text style={styles.legendText}>{t.calendar.legendPredicted}</Text>
       </View>
-      <View style={styles.legendItem}>
-        <View style={[styles.swatch, { borderWidth: 1.2, borderColor: colors.ocra }]} />
-        <Text style={styles.legendText}>{t.calendar.legendOvulation}</Text>
-      </View>
+      {ovulation ? (
+        <View style={styles.legendItem}>
+          <View style={[styles.swatch, { borderWidth: 1.2, borderColor: colors.ocra }]} />
+          <Text style={styles.legendText}>{t.calendar.legendOvulation}</Text>
+        </View>
+      ) : null}
     </View>
   );
 }

@@ -38,6 +38,12 @@ App Android personale, gratuita e open source (MIT), per un solo utente: Alberto
   - **Automatica:** decide il fuso orario del telefono, senza GPS, permessi o rete. Italia → italiano, paesi ispanofoni → spagnolo. Altrove vale la lingua del telefono, se è tra le tre, altrimenti l'inglese.
   - **Manuale:** la voce Lingua in Impostazioni prevale sull'automatica. Il cambio vale subito, anche per notifiche e widget.
   - **Testi:** un catalogo per lingua in `src/content/` (`it.ts`, `en.ts`, `es.ts`). Dati e backup contengono solo identificativi, uguali in ogni lingua.
+- **Funzioni della 1.6** (2026-12-22):
+  - **Scegli il giorno:** nel Calendario un giorno futuro (fino a 180) mostra fase, termometro, probabilità del ciclo e affidabilità. Il mese suggerisce i giorni per un'uscita.
+  - **Consigli tuoi e idee regalo:** stanno in `notes`. Un consiglio nuovo entra dal giorno dopo. La notifica dei regali arriva 14 giorni prima e non nomina l'idea.
+  - **Contraccettivo ormonale:** niente ovulazione né fasi, base del termometro al centro.
+  - **Previsto e reale:** l'errore di ogni previsione, calcolato con i soli cicli precedenti.
+  - **Consigli seguiti:** tabella `done`. Il confronto con l'umore del giorno dopo è un conteggio, senza affermare una causa.
 - **Sblocco con impronta** (expo-local-authentication): opzione, spenta di default.
 - **3 tab:** Oggi, Calendario, Impostazioni.
   - **Oggi:** termometro, consiglio con 👍/👎, fase, giorno del ciclo, conto alla rovescia al prossimo ciclo, pulsanti rapidi per segnare ciclo, rapporto e umore.
@@ -91,7 +97,7 @@ App Android personale, gratuita e open source (MIT), per un solo utente: Alberto
 - Modalità partner, sync, account, cloud.
 - Chat AI.
 - iOS.
-- Sintomi, temperatura basale, contraccezione.
+- Diario dettagliato dei sintomi, temperatura basale.
 - Più profili.
 - Pubblicazione su Play Store.
 

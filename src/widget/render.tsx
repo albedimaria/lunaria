@@ -18,7 +18,7 @@ export function renderWidgetFor(state: AppState, size: WidgetSize, today: ISODat
       text={tip ? tipText(tip, state.notes) : strings.widget.empty}
       cycle={
         day
-          ? { days: dialDays(day.cycleDay, prediction.cycleLength, day.periodLength), phase: day.phase, value: day.reading.value }
+          ? { days: dialDays(day.cycleDay, prediction.cycleLength, day.periodLength, state.settings.hormonal), phase: day.phase, value: day.reading.value }
           : null
       }
       size={{ width: size.width, height: size.height }}

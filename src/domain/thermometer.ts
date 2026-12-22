@@ -20,8 +20,12 @@ const WEIGHT_PER_SAMPLE = 0.15;
 /** Giorni vicini considerati "lo stesso giorno del ciclo". */
 const SAMPLE_WINDOW = 1;
 
+/** Base con un contraccettivo ormonale: al centro, perché le fasi non dicono niente. */
+export const HORMONAL_BASE = 2;
+
 /** Valore di base per fase, in [0, 4]. */
-export function baseValue(day: number, cycleLength: number, periodLength: number): number {
+export function baseValue(day: number, cycleLength: number, periodLength: number, hormonal = false): number {
+  if (hormonal) return HORMONAL_BASE;
   const phase = phaseForDay(day, cycleLength, periodLength);
   switch (phase) {
     case 'mestruale':
@@ -229,6 +233,7 @@ export interface PersonalInput {
   date: ISODate;
   cycleLength: number;
   periodLength: number;
+  hormonal?: boolean;
 }
 
 /**
@@ -265,8 +270,8 @@ export function personalReading(input: PersonalInput): Reading {
 }
 
 function personalReadingFromMoods(input: PersonalInput): Reading {
-  const { cycles, days, day, currentStart, date, cycleLength, periodLength } = input;
-  const base = baseValue(day, cycleLength, periodLength);
+  const { cycles, days, day, currentStart, date, cycleLength, periodLength, hormonal } = input;
+  const base = baseValue(day, cycleLength, periodLength, hormonal);
   if (completedCycles(cycles, currentStart) < PERSONAL_AFTER) {
     return reading(base, pastMoodSamples(cycles, days, day, currentStart));
   }
