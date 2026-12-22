@@ -53,9 +53,9 @@ export function dayMonth(iso: string): string {
   return `${d} ${MONTHS[m - 1]}`;
 }
 
-/** «mer» */
-export function weekdayShort(iso: string): string {
-  return WEEKDAYS[parts(iso).wd].slice(0, 3);
+/** «Mercoledì» */
+export function weekdayName(iso: string): string {
+  return capitalize(WEEKDAYS[parts(iso).wd]);
 }
 
 /** «17 dicembre 2025» */
