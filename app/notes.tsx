@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.divider,
   },
   dateDay: { fontFamily: fonts.ui, fontSize: 16, color: colors.ocra, minWidth: 88, flexShrink: 1 },
-  dateLabel: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso, flexGrow: 1, flexShrink: 0, maxWidth: '50%' },
+  dateLabel: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso, flexGrow: 1, flexShrink: 0, maxWidth: '40%' },
   remove: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.muto },
   error: { fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 21, color: colors.ocra, marginTop: 8 },
   addRow: { flexDirection: 'row', gap: 10, marginTop: 12 },

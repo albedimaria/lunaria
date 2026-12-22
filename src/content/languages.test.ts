@@ -85,6 +85,14 @@ describe('cataloghi delle tre lingue', () => {
   });
 });
 
+test('ogni fase ha la sua pianta', () => {
+  expect(LANGUAGES.map((l) => STRINGS[l].plants)).toEqual([
+    { mestruale: 'Papavero', follicolare: 'Lunaria', ovulazione: 'Belladonna', luteale: 'Mandragora', premestruale: 'Aconito' },
+    { mestruale: 'Poppy', follicolare: 'Lunaria', ovulazione: 'Belladonna', luteale: 'Mandrake', premestruale: 'Monkshood' },
+    { mestruale: 'Amapola', follicolare: 'Lunaria', ovulazione: 'Belladona', luteale: 'Mandrágora', premestruale: 'Acónito' },
+  ]);
+});
+
 describe('plurali e date', () => {
   test('uno e molti', () => {
     expect(LANGUAGES.map((l) => STRINGS[l].common.days(1))).toEqual(['1 giorno', '1 day', '1 día']);
