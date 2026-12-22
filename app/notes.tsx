@@ -92,7 +92,7 @@ export default function NotesScreen() {
         <View key={`${d.date}-${d.label}`} style={styles.dateRow}>
           <Text style={styles.dateDay}>{t.dayMonth(`2024-${d.date}`)}</Text>
           <Text style={styles.dateLabel}>{d.label}</Text>
-          <Pressable onPress={() => removeDate(i)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t.notes.removeDate(d.label)}>
+          <Pressable onPress={() => removeDate(i)} style={styles.removeBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t.notes.removeDate(d.label)}>
             <Text style={styles.remove}>{t.notes.remove}</Text>
           </Pressable>
         </View>
@@ -115,7 +115,7 @@ export default function NotesScreen() {
           placeholderTextColor={colors.dayOut}
           keyboardType="numbers-and-punctuation"
           maxLength={5}
-          style={[styles.input, { width: 96, textAlign: 'center' }]}
+          style={[styles.input, { width: 86, textAlign: 'center' }]}
           accessibilityLabel={t.notes.day}
           testID="date-day"
         />
@@ -155,7 +155,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.divider,
   },
   dateDay: { fontFamily: fonts.ui, fontSize: 16, color: colors.ocra, minWidth: 88, flexShrink: 1 },
-  dateLabel: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso, flexGrow: 1, flexShrink: 0, maxWidth: '40%' },
+  dateLabel: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso, flexShrink: 0, maxWidth: '40%' },
+  removeBtn: { marginLeft: 'auto' },
   remove: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.muto },
   error: { fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 21, color: colors.ocra, marginTop: 8 },
   addRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
