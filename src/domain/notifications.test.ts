@@ -1,8 +1,9 @@
-import { NOTIFICATION_LINES } from '../content/notifications';
+import { it as italian } from '../content/it';
 import { addDays, compareDates } from './date';
 import { applyWeeklyCap, HORIZON_DAYS, MAX_LATE, planNotifications, type PlannedNotification } from './notifications';
-import { PLANTS } from './phase';
 import { DEFAULT_SETTINGS, EMPTY_NOTES, PHASES, type AppState, type Settings } from './types';
+
+const NOTIFICATION_LINES = italian.notifications;
 
 function state(starts: string[], settings: Partial<Settings> = {}): AppState {
   return {
@@ -131,7 +132,7 @@ describe('piano delle notifiche', () => {
   });
 
   test('testo senza giorno né fase', () => {
-    const banned = [...PHASES, ...Object.values(PLANTS), 'giorno', 'fase', 'ovul', 'mestru']
+    const banned = [...PHASES, ...Object.values(italian.plants), 'giorno', 'fase', 'ovul', 'mestru']
       .map((w) => w.toLowerCase());
     for (const body of allBodies()) {
       expect(body).not.toMatch(/\d/);

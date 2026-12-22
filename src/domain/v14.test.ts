@@ -1,13 +1,11 @@
 import { toggleSignal, setMood } from './actions';
-import { parseBackup, serialize } from './backup';
+import { BackupError, parseBackup, serialize } from './backup';
 import { addDays } from './date';
 import { cycleHistory, yearGrid } from './history';
 import { cycleAnomalies, cycleStats, insights } from './insights';
 import { outlook } from './outlook';
 import { applySignals, personalReading } from './thermometer';
-import { insightText } from '../content/insights';
-import { PHASE_GUIDE } from '../content/phaseGuide';
-import { SIGNAL_LABEL } from '../content/signals';
+import { it as italian } from '../content/it';
 import { EMPTY_STATE, PHASES, SIGNALS, type AppState, type Cycle } from './types';
 
 /** Cicli regolari di `len` giorni a partire da `first`. */
@@ -48,7 +46,7 @@ describe('segnali osservati', () => {
     const v2 = '{"format":"lunaria-backup","version":2,"cycles":[],"days":[{"date":"2026-11-02","mood":"serena","intimacy":false}]}';
     expect(parseBackup(v2).days).toEqual([{ date: '2026-11-02', mood: 'serena', intimacy: false }]);
     const bad = '{"format":"lunaria-backup","version":3,"cycles":[],"days":[{"date":"2026-11-02","mood":null,"intimacy":false,"signals":["febbre"]}]}';
-    expect(() => parseBackup(bad)).toThrow('segnali non validi');
+    expect(() => parseBackup(bad)).toThrow(new BackupError('signals'));
   });
 
   test('il termometro scende verso 🧸 con i segnali, mai sotto zero', () => {
@@ -91,7 +89,7 @@ describe('ciclo anomalo', () => {
     const today = addDays(s.cycles[4].start, 3);
     const a = insights(s, today).find((i) => i.kind === 'anomaly');
     expect(a).toEqual({ kind: 'anomaly', start: s.cycles[3].start, length: 40, average: 28, direction: 'long' });
-    const text = insightText(a!);
+    const text = italian.insight(a!);
     expect(text.title).toBe('Ciclo più lungo del solito');
     expect(text.detail).toMatch(/è durato 40 giorni; di solito ne dura 28\.$/);
     const later = stateWith(cycles('2026-01-01', [28, 29, 28, 40, 28]));
@@ -99,7 +97,7 @@ describe('ciclo anomalo', () => {
   });
 
   test('l’articolo davanti alla data', () => {
-    const t = insightText({ kind: 'anomaly', start: '2026-03-08', length: 40, average: 28, direction: 'long' });
+    const t = italian.insight({ kind: 'anomaly', start: '2026-03-08', length: 40, average: 28, direction: 'long' });
     expect(t.detail.startsWith('Il ciclo iniziato l’8 marzo')).toBe(true);
   });
 });
@@ -112,7 +110,7 @@ describe('segnali ricorrenti per fase', () => {
     const today = addDays(c[3].start, 10);
     const found = insights(s, today).find((i) => i.kind === 'phaseSignal');
     expect(found).toEqual({ kind: 'phaseSignal', phase: 'mestruale', signal: 'dolori', count: 4, cycles: 2 });
-    expect(insightText(found!).detail).toBe('Hai segnato dolori in 4 giorni, in 2 cicli diversi.');
+    expect(italian.insight(found!).detail).toBe('Hai segnato dolori in 4 giorni, in 2 cicli diversi.');
     const oneCycle = stateWith(c, { days: days.slice(0, 2) });
     expect(insights(oneCycle, today).some((i) => i.kind === 'phaseSignal')).toBe(false);
   });
@@ -125,7 +123,7 @@ describe('prossimi giorni', () => {
     const o = outlook(s, today);
     expect(o.map((d) => d.date)).toEqual([addDays(today, 1), addDays(today, 2), addDays(today, 3)]);
     expect(o[0].cycleDay).toBe(28);
-    expect(o[1]).toMatchObject({ cycleDay: 1, phase: 'mestruale', cycleStarts: true, phaseStarts: true, plant: 'Papavero' });
+    expect(o[1]).toMatchObject({ cycleDay: 1, phase: 'mestruale', cycleStarts: true, phaseStarts: true });
     expect(o[2].cycleStarts).toBe(false);
     expect(o[1].periodChance).toBeGreaterThan(0.3);
     for (const d of o) expect(d.seed).toBeGreaterThanOrEqual(0);
@@ -166,9 +164,9 @@ describe('storico', () => {
 describe('contenuti', () => {
   test('una guida per ogni fase e un’etichetta per ogni segnale', () => {
     for (const p of PHASES) {
-      expect(PHASE_GUIDE[p].body.length).toBeGreaterThan(0);
-      expect(PHASE_GUIDE[p].support.length).toBeGreaterThan(0);
+      expect(italian.phaseGuide[p].body.length).toBeGreaterThan(0);
+      expect(italian.phaseGuide[p].support.length).toBeGreaterThan(0);
     }
-    for (const s of SIGNALS) expect(SIGNAL_LABEL[s]).toBeTruthy();
+    for (const s of SIGNALS) expect(italian.signal[s]).toBeTruthy();
   });
 });

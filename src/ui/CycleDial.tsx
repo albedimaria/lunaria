@@ -5,6 +5,7 @@ import type { DialDay } from '../domain/dial';
 import type { Phase } from '../domain/types';
 import { DIAL_BOX, dialMarks, plateSize } from './dialMarks';
 import { PLANT_PLATE } from './plants';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
 
 /** Il ciclo come un quadrante: un seme per giorno dall'alto in senso orario, la pianta della fase in mezzo. */
 export function CycleDial({ days, phase, size, dimmed = false, onPressPlant }: Props) {
+  const t = useStrings();
   const { source, ratio } = PLANT_PLATE[phase];
   const { width, height } = plateSize(size, ratio);
   const marks = dialMarks(days);
@@ -29,7 +31,7 @@ export function CycleDial({ days, phase, size, dimmed = false, onPressPlant }: P
       style={{ width: size, height: size, alignSelf: 'center', opacity: dimmed ? 0.5 : 1 }}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={today ? `Giorno ${today.day} del ciclo` : undefined}
+      accessibilityLabel={today ? t.today.dial(today.day) : undefined}
       testID="cycle-dial"
     >
       <Image

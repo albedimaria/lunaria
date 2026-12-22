@@ -1,4 +1,5 @@
 # Aiuto per gli screenshot (non fa parte del pass bar): foglio del giorno e notifica di prova.
+# I testi cercati sono in italiano: il telefono va sul fuso Europe/Rome.
 appId: com.albedimaria.lunaria
 ---
 - launchApp

@@ -2,19 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { updateNotes } from '../src/domain/actions';
 import { isMonthDay, MAX_NOTE_LENGTH } from '../src/domain/backup';
-import type { NoteField, Notes } from '../src/domain/types';
+import { NOTE_FIELDS, type Notes } from '../src/domain/types';
 import { useApp } from '../src/state/AppProvider';
-import { monthName } from '../src/ui/labels';
 import { Pill } from '../src/ui/Pill';
 import { SubScreen } from '../src/ui/SubScreen';
+import { useStrings } from '../src/state/strings';
 import { colors, fonts } from '../src/ui/theme';
-
-const FIELDS: { field: NoteField; label: string; placeholder: string }[] = [
-  { field: 'food', label: 'Cibo preferito', placeholder: 'per esempio, il sushi' },
-  { field: 'flowers', label: 'Fiori', placeholder: 'per esempio, le peonie' },
-  { field: 'cheer', label: 'Cose che la tirano su', placeholder: 'per esempio, una passeggiata al mare' },
-  { field: 'supplies', label: 'Scorte per i giorni del ciclo', placeholder: 'per esempio, tisane e cioccolato fondente' },
-];
 
 /** «14/3» o «14/03» → «03-14»; null se non è una data. */
 function parseDayMonth(text: string): string | null {
@@ -24,10 +17,9 @@ function parseDayMonth(text: string): string | null {
   return isMonthDay(md) ? md : null;
 }
 
-const dayMonthLabel = (md: string) => `${Number(md.slice(3))} ${monthName(Number(md.slice(0, 2))).toLowerCase()}`;
-
 /** Note su di lei: si salvano quando lasci il campo e quando torni indietro. */
 export default function NotesScreen() {
+  const t = useStrings();
   const { state, update } = useApp();
   const [draft, setDraft] = useState<Notes>(state.notes);
   const [label, setLabel] = useState('');
@@ -45,7 +37,7 @@ export default function NotesScreen() {
     () => () => {
       const d = latest.current;
       const s = stateRef.current;
-      if (FIELDS.some(({ field }) => s.notes[field] !== d[field])) update((st) => updateNotes(st, d));
+      if (NOTE_FIELDS.some((field) => s.notes[field] !== d[field])) update((st) => updateNotes(st, d));
     },
     [update],
   );
@@ -76,32 +68,32 @@ export default function NotesScreen() {
   };
 
   return (
-    <SubScreen title="Note su di lei" testID="notes">
-      <Text style={styles.intro}>I consigli e il promemoria prima del ciclo usano queste note. Restano su questo telefono.</Text>
-      {FIELDS.map(({ field, label: l, placeholder }) => (
+    <SubScreen title={t.notes.title} testID="notes">
+      <Text style={styles.intro}>{t.notes.intro}</Text>
+      {NOTE_FIELDS.map((field) => (
         <View key={field} style={styles.field}>
-          <Text style={styles.label}>{l}</Text>
+          <Text style={styles.label}>{t.notes.fields[field].label}</Text>
           <TextInput
             testID={`note-${field}`}
             value={draft[field]}
             onChangeText={(t) => setDraft({ ...draft, [field]: t })}
             onEndEditing={() => save({ [field]: draft[field] })}
-            placeholder={placeholder}
+            placeholder={t.notes.fields[field].placeholder}
             placeholderTextColor={colors.dayOut}
             maxLength={MAX_NOTE_LENGTH}
             style={styles.input}
-            accessibilityLabel={l}
+            accessibilityLabel={t.notes.fields[field].label}
           />
         </View>
       ))}
 
-      <Text style={styles.section}>Date importanti</Text>
+      <Text style={styles.section}>{t.notes.dates}</Text>
       {draft.dates.map((d, i) => (
         <View key={`${d.date}-${d.label}`} style={styles.dateRow}>
-          <Text style={styles.dateDay}>{dayMonthLabel(d.date)}</Text>
+          <Text style={styles.dateDay}>{t.dayMonth(`2024-${d.date}`)}</Text>
           <Text style={styles.dateLabel}>{d.label}</Text>
-          <Pressable onPress={() => removeDate(i)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Togli ${d.label}`}>
-            <Text style={styles.remove}>Togli</Text>
+          <Pressable onPress={() => removeDate(i)} style={styles.removeBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t.notes.removeDate(d.label)}>
+            <Text style={styles.remove}>{t.notes.remove}</Text>
           </Pressable>
         </View>
       ))}
@@ -109,31 +101,31 @@ export default function NotesScreen() {
         <TextInput
           value={label}
           onChangeText={setLabel}
-          placeholder="il suo compleanno"
+          placeholder={t.notes.dateLabelPlaceholder}
           placeholderTextColor={colors.dayOut}
           maxLength={MAX_NOTE_LENGTH}
           style={[styles.input, { flex: 1 }]}
-          accessibilityLabel="Che cosa si festeggia"
+          accessibilityLabel={t.notes.dateLabel}
           testID="date-label"
         />
         <TextInput
           value={day}
           onChangeText={setDay}
-          placeholder="gg/mm"
+          placeholder={t.notes.dayPlaceholder}
           placeholderTextColor={colors.dayOut}
           keyboardType="numbers-and-punctuation"
           maxLength={5}
-          style={[styles.input, { width: 78, textAlign: 'center' }]}
-          accessibilityLabel="Giorno e mese"
+          style={[styles.input, { width: 86, textAlign: 'center' }]}
+          accessibilityLabel={t.notes.day}
           testID="date-day"
         />
       </View>
       {dateError ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">
-          Scrivi che cosa si festeggia e il giorno nella forma gg{'\u2060/\u2060'}mm.
+          {t.notes.dateError}
         </Text>
       ) : null}
-      <Pill label="Aggiungi la data" onPress={addDate} style={{ marginTop: 12 }} testID="date-add" />
+      <Pill label={t.notes.addDate} onPress={addDate} style={{ marginTop: 12 }} testID="date-add" />
     </SubScreen>
   );
 }
@@ -162,8 +154,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.divider,
   },
-  dateDay: { fontFamily: fonts.ui, fontSize: 16, color: colors.ocra, minWidth: 88 },
-  dateLabel: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso, flex: 1 },
+  dateDay: { fontFamily: fonts.ui, fontSize: 16, color: colors.ocra, minWidth: 88, flexShrink: 1 },
+  dateLabel: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso, flexShrink: 0, maxWidth: '40%' },
+  removeBtn: { marginLeft: 'auto' },
   remove: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.muto },
   error: { fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 21, color: colors.ocra, marginTop: 8 },
   addRow: { flexDirection: 'row', gap: 10, marginTop: 12 },

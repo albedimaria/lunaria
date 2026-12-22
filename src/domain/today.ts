@@ -1,6 +1,6 @@
 import { compareDates, diffDays, type ISODate } from './date';
 import { cycleContaining, predict, projectedStarts, type Prediction } from './cycle';
-import { cycleDay, phaseForDay, PLANTS } from './phase';
+import { cycleDay, phaseForDay } from './phase';
 import { personalReading, type Reading } from './thermometer';
 import type { AppState, Phase } from './types';
 
@@ -11,7 +11,6 @@ export interface DayState {
   phase: Phase;
   /** Giorni di mestruazione del ciclo di quel giorno: registrati o stimati. */
   periodLength: number;
-  plant: string;
   reading: Reading;
   /** Il giorno è oltre `today` e cade in un ciclo previsto. */
   projected: boolean;
@@ -65,7 +64,6 @@ export function dayState(
     cycleDay: day,
     phase,
     periodLength,
-    plant: PLANTS[phase],
     reading: r,
     projected,
   };

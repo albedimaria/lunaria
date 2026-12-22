@@ -2,21 +2,20 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { INSIGHTS_EMPTY, insightText } from '../../src/content/insights';
 import { upcomingDates } from '../../src/domain/anniversary';
 import { cycleStats, insights, sampleSpread } from '../../src/domain/insights';
 import { NOTE_FIELDS } from '../../src/domain/types';
 import { useApp } from '../../src/state/AppProvider';
 import { ChartLegend, CycleChart } from '../../src/ui/CycleChart';
-import { dayMonth } from '../../src/ui/labels';
 import { MARGIN, Row, Section, ValueRow } from '../../src/ui/Rows';
+import { useStrings } from '../../src/state/strings';
 import { colors, fonts } from '../../src/ui/theme';
 
-const days = (n: number) => `${n} ${n === 1 ? 'giorno' : 'giorni'}`;
 const average = (xs: readonly number[]) => Math.round(xs.reduce((s, x) => s + x, 0) / xs.length);
 
 /** Tutto quello che l'app sa di lei: note, date, ricorrenze, cicli. */
 export default function HerScreen() {
+  const t = useStrings();
   const { state, today } = useApp();
   const noticed = useMemo(() => insights(state, today), [state, today]);
   const stats = useMemo(() => cycleStats(state), [state]);
@@ -28,58 +27,58 @@ export default function HerScreen() {
   return (
     <SafeAreaView style={styles.wrap} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scroll} testID="her">
-        <Text style={styles.title}>Lei</Text>
+        <Text style={styles.title}>{t.her.title}</Text>
 
         <View style={styles.first}>
           <Row
-            label="Note su di lei"
-            note={written.length ? written.join(', ') : 'Cibo, fiori, scorte e date importanti.'}
+            label={t.her.notes}
+            note={written.length ? written.join(', ') : t.her.notesEmpty}
             chevron
             onPress={() => router.push('/notes')}
             testID="open-notes"
           />
           <View style={styles.rule} />
-          <Row label="Storico" chevron onPress={() => router.push('/history')} testID="open-history" />
+          <Row label={t.her.history} chevron onPress={() => router.push('/history')} testID="open-history" />
         </View>
 
         {dates.length ? (
-          <Section title="Date importanti">
+          <Section title={t.her.dates}>
             {dates.map((d) => (
               <ValueRow
                 key={`${d.date}-${d.label}`}
                 label={d.label}
-                value={d.inDays === 0 ? 'oggi' : d.inDays === 1 ? 'domani' : `${dayMonth(d.date)}, tra ${d.inDays} giorni`}
+                value={d.inDays === 0 ? t.her.today : d.inDays === 1 ? t.her.tomorrow : t.her.inDays(t.dayMonth(d.date), d.inDays)}
               />
             ))}
           </Section>
         ) : null}
 
-        <Section title="Cosa ho notato" intro={noticed.length ? undefined : INSIGHTS_EMPTY}>
+        <Section title={t.her.noticed} intro={noticed.length ? undefined : t.her.noticedEmpty}>
           {noticed.map((i, k) => {
-            const t = insightText(i);
+            const { title, detail } = t.insight(i);
             return (
               <View key={k} style={styles.insight} accessible>
-                <Text style={styles.insightTitle}>{t.title}</Text>
-                <Text style={styles.insightDetail}>{t.detail}</Text>
+                <Text style={styles.insightTitle}>{title}</Text>
+                <Text style={styles.insightDetail}>{detail}</Text>
               </View>
             );
           })}
         </Section>
 
         {stats.length === 0 ? (
-          <Section title="Statistiche" intro="Le statistiche compaiono quando inizia il secondo ciclo.">
+          <Section title={t.her.stats} intro={t.her.statsEmpty}>
             {null}
           </Section>
         ) : (
-          <Section title="Statistiche">
+          <Section title={t.her.stats}>
             <View style={styles.chart}>
               <CycleChart stats={stats} average={average(lengths)} />
               <ChartLegend />
             </View>
-            <ValueRow label="Durata media" value={days(average(lengths))} />
-            {lengths.length >= 2 ? <ValueRow label="Variazione tipica" value={`± ${days(Math.round(sampleSpread(lengths)))}`} /> : null}
-            <ValueRow label="Più breve e più lungo" value={`${Math.min(...lengths)} e ${Math.max(...lengths)} giorni`} />
-            {periods.length ? <ValueRow label="Mestruazione" value={`in media ${days(average(periods))}`} /> : null}
+            <ValueRow label={t.her.average} value={t.common.days(average(lengths))} />
+            {lengths.length >= 2 ? <ValueRow label={t.her.spread} value={`± ${t.common.days(Math.round(sampleSpread(lengths)))}`} /> : null}
+            <ValueRow label={t.her.range} value={t.her.rangeValue(Math.min(...lengths), Math.max(...lengths))} />
+            {periods.length ? <ValueRow label={t.her.period} value={t.her.onAverage(average(periods))} /> : null}
           </Section>
         )}
       </ScrollView>

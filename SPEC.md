@@ -27,13 +27,17 @@ App Android personale, gratuita e open source (MIT), per un solo utente: Alberto
     | Ultimi 5-7 giorni prima del ciclo | coccole |
 
   - **Correzione:** si sposta verso la media degli umori segnati nello stesso giorno del ciclo nei cicli passati.
-- **Consiglio del giorno:** una raccolta fissa di circa 80 consigli in italiano, divisi per fascia del termometro e per fase, in `src/content/tips.ts`. Funziona offline, senza AI. I consigli con 👍 tornano più spesso, quelli con 👎 meno.
+- **Consiglio del giorno:** una raccolta fissa di circa 80 consigli, divisi per fascia del termometro e per fase, in `src/content/tips.ts` (testi inglesi e spagnoli in `tips.en.ts` e `tips.es.ts`). Funziona offline, senza AI. I consigli con 👍 tornano più spesso, quelli con 👎 meno.
 - **Notifiche locali** (expo-notifications), mai più di 2-3 a settimana:
   - cambio di fascia del termometro;
   - ciclo in arrivo, 2 giorni prima;
   - ciclo in ritardo, dal giorno dopo la previsione, con l'azione «È arrivato» direttamente dalla notifica.
 
   Il testo contiene solo umore e consiglio, mai il giorno o la fase. Testo in chiaro di default. La versione discreta («Nuovo aggiornamento») e la notifica giornaliera sono opzioni nelle impostazioni, spente di default.
+- **Lingue:** italiano, inglese e spagnolo (Colombia, «tú»). L'italiano è il testo di riferimento, le altre due sono adattamenti.
+  - **Automatica:** decide il fuso orario del telefono, senza GPS, permessi o rete. Italia → italiano, paesi ispanofoni → spagnolo. Altrove vale la lingua del telefono, se è tra le tre, altrimenti l'inglese.
+  - **Manuale:** la voce Lingua in Impostazioni prevale sull'automatica. Il cambio vale subito, anche per notifiche e widget.
+  - **Testi:** un catalogo per lingua in `src/content/` (`it.ts`, `en.ts`, `es.ts`). Dati e backup contengono solo identificativi, uguali in ogni lingua.
 - **Sblocco con impronta** (expo-local-authentication): opzione, spenta di default.
 - **3 tab:** Oggi, Calendario, Impostazioni.
   - **Oggi:** termometro, consiglio con 👍/👎, fase, giorno del ciclo, conto alla rovescia al prossimo ciclo, pulsanti rapidi per segnare ciclo, rapporto e umore.

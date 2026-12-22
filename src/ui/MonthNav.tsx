@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { monthName } from './labels';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 interface Props {
@@ -16,15 +16,16 @@ export function shiftMonth(year: number, month: number, delta: number): [number,
 }
 
 export function MonthNav({ year, month, onChange, size = 30, canNext = true }: Props) {
+  const t = useStrings();
   return (
     <View style={styles.head}>
       <Text style={[styles.title, { fontSize: size }]} testID="month-title">
-        {monthName(month)}
+        {t.monthName(month)}
         {year !== new Date().getFullYear() ? ` ${year}` : ''}
       </Text>
       <View style={styles.nav}>
         <Pressable
-          accessibilityLabel="Mese precedente"
+          accessibilityLabel={t.calendar.prevMonth}
           testID="month-prev"
           hitSlop={12}
           onPress={() => onChange(...shiftMonth(year, month, -1))}
@@ -33,7 +34,7 @@ export function MonthNav({ year, month, onChange, size = 30, canNext = true }: P
           <Text style={styles.arrow}>‹</Text>
         </Pressable>
         <Pressable
-          accessibilityLabel="Mese successivo"
+          accessibilityLabel={t.calendar.nextMonth}
           testID="month-next"
           hitSlop={12}
           disabled={!canNext}

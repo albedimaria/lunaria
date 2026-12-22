@@ -20,6 +20,8 @@ export interface NotificationLines {
   late: readonly string[];
   /** Tre giorni prima di una data importante: `{nota}` prende il suo nome. */
   dateSoon: string;
+  /** Unisce i nomi di più date che cadono lo stesso giorno: «a e b». */
+  joinLabels: (labels: string[]) => string;
   /** Testo unico della versione discreta. */
   discreet: string;
 }
@@ -99,7 +101,7 @@ export function planNotifications(
 
   // Date importanti: non dipendono dal ciclo.
   for (const n of dateNotices(state.notes.dates, today, last)) {
-    out.push(make('date', n.on, lines.dateSoon.replace('{nota}', () => n.labels)));
+    out.push(make('date', n.on, lines.dateSoon.replace('{nota}', () => lines.joinLabels(n.labels))));
   }
 
   const prediction = predict(state.cycles, today);

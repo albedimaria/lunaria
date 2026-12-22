@@ -1,6 +1,9 @@
 import { candidates } from '../domain/tips';
 import { BANDS, PHASES } from '../domain/types';
-import { PHASE_WHY, TIPS } from './tips';
+import { it as italian } from './it';
+import { TIPS } from './tips';
+
+const PHASE_WHY = italian.phaseWhy;
 
 describe('raccolta dei consigli', () => {
   test('almeno 80 consigli, almeno 15 per fascia', () => {

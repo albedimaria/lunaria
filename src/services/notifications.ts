@@ -1,11 +1,11 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { NOTIFICATION_LINES } from '../content/notifications';
+import { currentLanguage, STRINGS, stringsFor } from '../content';
 import { setMood, startCycle } from '../domain/actions';
-import { MOOD_ACTIONS, MOOD_ACTION_LABELS } from '../content/notifications';
 import { isISODate, localISODate, type ISODate } from '../domain/date';
 import { planNotifications } from '../domain/notifications';
-import type { AppState, Mood } from '../domain/types';
+import type { Language } from '../domain/language';
+import type { AppState, Mood, Settings } from '../domain/types';
 
 export const CHANNEL_ID = 'lunaria';
 export const PERIOD_CATEGORY = 'period';
@@ -13,14 +13,18 @@ export const ACTION_STARTED = 'period-started';
 export const ACTION_NOT_YET = 'period-not-yet';
 export const MOOD_CATEGORY = 'mood';
 const MOOD_ACTION_PREFIX = 'mood-';
+/** I tre umori che si possono salvare dalla notifica (Android ne mostra al massimo tre). */
+const MOOD_ACTIONS: readonly Mood[] = ['stanca', 'serena', 'affettuosa'];
 
-let configured = false;
+/** Lingua con cui sono stati registrati i pulsanti; null prima della prima volta. */
+let configured: Language | null = null;
 const PLAN_ID = /^(date|late|arriving|band|daily)-/;
 
-/** Canale, azioni e comportamento in primo piano. Idempotente. */
-export async function configureNotifications(): Promise<void> {
-  if (configured) return;
-  configured = true;
+/** Canale, azioni e comportamento in primo piano. Si ripete solo se cambia la lingua dei pulsanti. */
+export async function configureNotifications(settings: Pick<Settings, 'language'>): Promise<void> {
+  const language = currentLanguage(settings.language);
+  if (configured === language) return;
+  const labels = STRINGS[language].notificationActions;
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: true,
@@ -38,18 +42,20 @@ export async function configureNotifications(): Promise<void> {
     });
   }
   await Notifications.setNotificationCategoryAsync(PERIOD_CATEGORY, [
-    { identifier: ACTION_STARTED, buttonTitle: 'È iniziato', options: { opensAppToForeground: true } },
-    { identifier: ACTION_NOT_YET, buttonTitle: 'Non ancora', options: { opensAppToForeground: false } },
+    { identifier: ACTION_STARTED, buttonTitle: labels.started, options: { opensAppToForeground: true } },
+    { identifier: ACTION_NOT_YET, buttonTitle: labels.notYet, options: { opensAppToForeground: false } },
   ]);
   await Notifications.setNotificationCategoryAsync(
     MOOD_CATEGORY,
     MOOD_ACTIONS.map((mood) => ({
       identifier: `${MOOD_ACTION_PREFIX}${mood}`,
-      buttonTitle: MOOD_ACTION_LABELS[mood],
+      buttonTitle: labels.mood[mood],
       // si salva senza aprire l'app: ci pensa il task in background.ts
       options: { opensAppToForeground: false },
     })),
   );
+  // solo a registrazione riuscita: dopo un errore si riprova alla prossima modifica
+  configured = language;
 }
 
 export async function ensurePermission(): Promise<boolean> {
@@ -85,7 +91,7 @@ export function isOverdue(id: string, hour: number, now: number): boolean {
 
 /** Cancella e riprogramma tutto secondo il piano del dominio. */
 export async function scheduleAll(state: AppState, today: ISODate): Promise<number> {
-  await configureNotifications();
+  await configureNotifications(state.settings);
   // cancella solo le notifiche del piano, non quella di prova
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   const { notificationsEnabled, notificationHour } = state.settings;
@@ -98,7 +104,7 @@ export async function scheduleAll(state: AppState, today: ISODate): Promise<numb
   const perm = await Notifications.getPermissionsAsync();
   if (!perm.granted) return 0;
   let count = 0;
-  for (const n of planNotifications(state, today, NOTIFICATION_LINES)) {
+  for (const n of planNotifications(state, today, stringsFor(state.settings).notifications)) {
     const when = atHour(n.date, n.hour);
     if (when.getTime() <= now) continue;
     await Notifications.scheduleNotificationAsync({
@@ -112,11 +118,12 @@ export async function scheduleAll(state: AppState, today: ISODate): Promise<numb
 }
 
 /** Pulsante di debug: la notifica del ritardo, con le azioni, tra pochi secondi. */
-export async function sendTestNotification(discreet: boolean): Promise<void> {
-  await configureNotifications();
-  if (!(await ensurePermission())) throw new Error('Permesso per le notifiche negato');
+export async function sendTestNotification(settings: Settings): Promise<void> {
+  await configureNotifications(settings);
+  const { notifications, settings: labels } = stringsFor(settings);
+  if (!(await ensurePermission())) throw new Error(labels.permissionDenied);
   await Notifications.scheduleNotificationAsync({
-    content: content(discreet ? NOTIFICATION_LINES.discreet : NOTIFICATION_LINES.lateFirst, true),
+    content: content(settings.discreet ? notifications.discreet : notifications.lateFirst, true),
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3, channelId: CHANNEL_ID },
   });
 }

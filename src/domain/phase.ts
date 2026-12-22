@@ -7,14 +7,6 @@ export const OVULATION_MARGIN = 2;
 /** Ultimi giorni del ciclo considerati premestruali. */
 export const PREMENSTRUAL_DAYS = 6;
 
-export const PLANTS: Record<Phase, string> = {
-  mestruale: 'Papavero',
-  follicolare: 'Lunaria',
-  ovulazione: 'Belladonna',
-  luteale: 'Mandragora',
-  premestruale: 'Aconito',
-};
-
 /** Giorno del ciclo, contando da 1 il giorno d'inizio. */
 export function cycleDay(start: ISODate, date: ISODate): number {
   return diffDays(start, date) + 1;

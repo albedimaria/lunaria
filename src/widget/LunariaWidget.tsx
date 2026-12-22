@@ -8,7 +8,8 @@ import { colors } from '../ui/theme';
 import { widgetLayout, type WidgetSize } from './layout';
 
 export interface WidgetProps {
-  tip: string | null;
+  /** Il consiglio del giorno, o l'invito a segnare il primo ciclo. */
+  text: string;
   /** Null finché non c'è un ciclo segnato. */
   cycle: { days: readonly DialDay[]; phase: Phase; /** Termometro, da 0 a 4. */ value: number } | null;
   size: WidgetSize;
@@ -52,7 +53,7 @@ function Thermometer({ value }: { value: number }) {
 }
 
 /** Quadrante, consiglio e termometro. Il formato dipende dallo spazio (vedi layout.ts). */
-export function LunariaWidget({ tip, cycle, size }: WidgetProps) {
+export function LunariaWidget({ text, cycle, size }: WidgetProps) {
   const { format, dial, weight, tipSize, tipLines, padding } = widgetLayout(size);
   const tall = format === 'tall';
   return (
@@ -81,7 +82,7 @@ export function LunariaWidget({ tip, cycle, size }: WidgetProps) {
         }
       >
         <TextWidget
-          text={tip ?? 'Segna l’inizio del ciclo per il consiglio del giorno.'}
+          text={text}
           maxLines={tipLines}
           truncate="END"
           style={{ fontFamily: 'IMFellEnglish', fontSize: tipSize, color: colors.osso, textAlign: tall ? 'center' : 'left' }}

@@ -98,6 +98,7 @@ const styles = StyleSheet.create({
   rowText: { flex: 1 },
   rowLabel: { fontFamily: fonts.ui, fontSize: 17, lineHeight: 24, color: colors.osso },
   note: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: colors.muto, marginTop: 2 },
-  key: { flex: 1, fontFamily: fonts.ui, fontSize: 16, lineHeight: 22, color: colors.muto },
-  value: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 22, color: colors.osso, textAlign: 'right', flexShrink: 1 },
+  // l'etichetta tiene il suo posto: se manca spazio va a capo il valore, non le parole a metà
+  key: { flexShrink: 0, maxWidth: '60%', fontFamily: fonts.ui, fontSize: 16, lineHeight: 22, color: colors.muto },
+  value: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 22, color: colors.osso, textAlign: 'right', flex: 1 },
 });

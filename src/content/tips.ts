@@ -1,7 +1,7 @@
 import type { Band, NoteField, Phase, Tip } from '../domain/types';
 
 /**
- * Raccolta dei consigli del giorno, per fascia del termometro:
+ * Raccolta dei consigli del giorno in italiano (le altre lingue sono in tips.en.ts e tips.es.ts), per fascia del termometro:
  * 0 coccole, 1 tenerezza, 2 equilibrio, 3 calore, 4 piccante.
  * `phases` limita un consiglio alle fasi in cui ha senso.
  * `note` è la variante che usa una nota su di lei, se c'è: `{nota}` prende il suo testo.
@@ -158,11 +158,14 @@ export const TIPS: readonly Tip[] = (Object.keys(raw) as unknown as Band[]).flat
   ];
 });
 
-/** Riga sotto il consiglio: il motivo, legato alla fase del ciclo. */
-export const PHASE_WHY: Record<Phase, string> = {
-  mestruale: 'Nei giorni del ciclo lei ha meno energia e spesso qualche dolore.',
-  follicolare: 'Dopo il ciclo la sua energia torna a salire.',
-  ovulazione: 'Intorno all’ovulazione lei ha più energia e più desiderio.',
-  luteale: 'Nella seconda metà del ciclo la sua energia cala a poco a poco.',
-  premestruale: 'Nei giorni prima del ciclo lei è più stanca e più sensibile.',
-};
+/** Testo di un consiglio, da solo o con la variante che usa la nota. */
+export type TipTexts = Record<string, string | [text: string, withNote: string]>;
+
+/** Gli stessi consigli con i testi di un'altra lingua: id, fasce e fasi restano quelli, e con loro i voti. */
+export function localizeTips(texts: TipTexts): readonly Tip[] {
+  return TIPS.map((tip) => {
+    const entry = texts[tip.id];
+    const [text, note] = typeof entry === 'string' ? [entry, undefined] : (entry ?? ['', undefined]);
+    return { ...tip, text, ...(tip.withNote ? { withNote: { ...tip.withNote, text: note ?? '' } } : {}) };
+  });
+}

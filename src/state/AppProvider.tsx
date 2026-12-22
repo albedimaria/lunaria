@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Alert, AppState as RNAppState } from 'react-native';
+import { currentLanguage, STRINGS } from '../content';
 import { localISODate, type ISODate } from '../domain/date';
 import { EMPTY_STATE, type AppState } from '../domain/types';
 import { openDb } from '../db/expo';
 import { loadState, saveState } from '../db/repository';
 import { afterChange } from '../services/sync';
 import { setLiveUpdate } from './live';
+import { StringsContext } from './strings';
 
 interface Ctx {
   ready: boolean;
@@ -23,8 +25,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(EMPTY_STATE);
   const [ready, setReady] = useState(false);
   const [today, setToday] = useState(localISODate());
+  /** Cambia quando il telefono passa a un altro fuso o a un'altra lingua: fa ricalcolare quella automatica. */
+  const [, setAutoLanguage] = useState(() => currentLanguage('auto'));
   const ref = useRef(state);
   ref.current = state;
+  const strings = STRINGS[currentLanguage(state.settings.language)];
 
   useEffect(() => {
     let alive = true;
@@ -53,15 +58,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [today]);
 
-  // Al ritorno in primo piano il giorno può essere cambiato.
+  // Al ritorno in primo piano possono essere cambiati il giorno e il fuso, e con il fuso la lingua.
+  const seen = useRef({ today, language: currentLanguage('auto') });
+  seen.current.today = today;
   useEffect(() => {
     const sub = RNAppState.addEventListener('change', (s) => {
       if (s !== 'active') return;
       const now = localISODate();
-      setToday((prev) => {
-        if (prev !== now) afterChange(ref.current, now);
-        return now;
-      });
+      const language = currentLanguage('auto');
+      if (seen.current.today === now && seen.current.language === language) return;
+      seen.current = { today: now, language };
+      setToday(now);
+      setAutoLanguage(language);
+      afterChange(ref.current, now);
     });
     return () => sub.remove();
   }, []);
@@ -78,7 +87,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ref.current = prev;
         setState(prev);
       }
-      Alert.alert('Salvataggio non riuscito', String(e instanceof Error ? e.message : e));
+      Alert.alert(STRINGS[currentLanguage(prev.settings.language)].common.saveFailed, String(e instanceof Error ? e.message : e));
       return;
     }
     afterChange(next, localISODate());
@@ -94,7 +103,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [ready, update]);
 
   const value = useMemo(() => ({ ready, state, today, update, replace: commit }), [ready, state, today, update, commit]);
-  return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
+  return (
+    <AppCtx.Provider value={value}>
+      <StringsContext.Provider value={strings}>{children}</StringsContext.Provider>
+    </AppCtx.Provider>
+  );
 }
 
 export function useApp(): Ctx {

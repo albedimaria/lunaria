@@ -8,7 +8,6 @@ export interface OutlookDay {
   date: ISODate;
   cycleDay: number;
   phase: Phase;
-  plant: string;
   band: Band;
   /** Seme pieno del termometro, 0..SEED_COUNT-1. */
   seed: number;
@@ -35,7 +34,6 @@ export function outlook(state: AppState, today: ISODate, count = 3): OutlookDay[
       date,
       cycleDay: s.cycleDay,
       phase: s.phase,
-      plant: s.plant,
       band: s.reading.band,
       seed: seedLevel(s.reading.value),
       periodChance: s.phase === 'mestruale' && !s.projected ? 1 : periodChance(prediction, today, date),

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Sheet } from './Sheet';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 export interface DialogContent {
@@ -12,6 +13,7 @@ export interface DialogContent {
 
 /** Avvisi e conferme nello stile dell'app, al posto della finestra grigia di Android. */
 export function Dialog({ content: current, onClose }: { content: DialogContent | null; onClose: () => void }) {
+  const t = useStrings();
   // in chiusura il foglio sfuma: il testo resta quello appena letto
   const last = useRef(current);
   if (current) last.current = current;
@@ -30,7 +32,7 @@ export function Dialog({ content: current, onClose }: { content: DialogContent |
           testID="dialog-close"
           style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         >
-          <Text style={styles.close}>{action ? 'Annulla' : 'Chiudi'}</Text>
+          <Text style={styles.close}>{action ? t.common.cancel : t.common.close}</Text>
         </Pressable>
         {action ? (
           <Pressable

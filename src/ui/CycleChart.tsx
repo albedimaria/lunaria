@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { G, Line, Rect, Text as SvgText } from 'react-native-svg';
 import type { CycleStat } from '../domain/insights';
+import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
-const MONTHS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
 const HEIGHT = 190;
 const TOP = 22;
 const BOTTOM = 24;
@@ -14,6 +14,7 @@ const BOTTOM = 24;
  * La linea tratteggiata è la durata media.
  */
 export function CycleChart({ stats, average }: { stats: readonly CycleStat[]; average: number }) {
+  const t = useStrings();
   const [width, setWidth] = useState(0);
   const max = Math.max(35, ...stats.map((s) => s.length));
   const plot = HEIGHT - TOP - BOTTOM;
@@ -25,7 +26,7 @@ export function CycleChart({ stats, average }: { stats: readonly CycleStat[]; av
     <View
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       accessible
-      accessibilityLabel={`Durata degli ultimi ${stats.length} cicli: ${stats.map((s) => s.length).join(', ')} giorni`}
+      accessibilityLabel={t.her.chart(stats.map((s) => s.length))}
     >
       {width > 0 ? (
         <Svg width={width} height={HEIGHT}>
@@ -34,7 +35,7 @@ export function CycleChart({ stats, average }: { stats: readonly CycleStat[]; av
             const cx = slot * i + slot / 2;
             const x = cx - bar / 2;
             // giorno e mese d'inizio: due cicli nello stesso mese restano distinguibili
-            const month = `${Number(s.start.slice(8, 10))} ${MONTHS[Number(s.start.slice(5, 7)) - 1]}`;
+            const month = t.dayMonthShort(s.start);
             return (
               <G key={s.start}>
                 <Rect x={x} y={y(s.length)} width={bar} height={plot * (s.length / max)} rx={3} fill="none" stroke={colors.viola} strokeWidth={1.2} />
@@ -63,19 +64,20 @@ export function CycleChart({ stats, average }: { stats: readonly CycleStat[]; av
 }
 
 export function ChartLegend() {
+  const t = useStrings();
   return (
     <View style={styles.legend}>
       <View style={styles.item}>
         <View style={[styles.swatch, { borderWidth: 1.2, borderColor: colors.viola }]} />
-        <Text style={styles.text}>durata del ciclo</Text>
+        <Text style={styles.text}>{t.her.legendLength}</Text>
       </View>
       <View style={styles.item}>
         <View style={[styles.swatch, { backgroundColor: colors.viola }]} />
-        <Text style={styles.text}>mestruazione</Text>
+        <Text style={styles.text}>{t.her.legendPeriod}</Text>
       </View>
       <View style={styles.item}>
         <View style={styles.dash} />
-        <Text style={styles.text}>media</Text>
+        <Text style={styles.text}>{t.her.legendAverage}</Text>
       </View>
     </View>
   );

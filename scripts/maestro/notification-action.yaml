@@ -1,4 +1,5 @@
 # «È iniziato» dalla notifica di prova registra il ciclo (stato vuoto → Papavero).
+# I testi cercati sono in italiano: il telefono va sul fuso Europe/Rome.
 appId: com.albedimaria.lunaria
 ---
 - launchApp:
