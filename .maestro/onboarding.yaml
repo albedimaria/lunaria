@@ -1,5 +1,6 @@
 # Primo avvio senza ricordare la data:
 # «Non ricordo» → «Il ciclo è iniziato oggi» → termometro su 🧸 → umore → calendario.
+# I testi cercati sono in italiano: il telefono va sul fuso Europe/Rome.
 appId: com.albedimaria.lunaria
 ---
 - launchApp:

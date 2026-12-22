@@ -269,7 +269,7 @@ function BarButton({
       ]}
     >
       <Icon name={icon} size={18} />
-      <Text style={[styles.barText, on && { color: colors.ocra }]} numberOfLines={1}>
+      <Text style={[styles.barText, on && { color: colors.ocra }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
         {label}
       </Text>
     </Pressable>

@@ -209,7 +209,7 @@ function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, updat
           </View>
           <View style={styles.row}>
             <Text style={styles.rowLabel}>{t.calendar.cycle}</Text>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={styles.toggles}>
               {inPeriod && owner ? (
                 <Toggle
                   label={owner.end === date ? t.calendar.endedHere : t.calendar.endsHere}
@@ -271,6 +271,8 @@ const styles = StyleSheet.create({
   rowLabel: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.muto, marginRight: 12 },
   rowValue: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.osso },
   tog: { borderWidth: 1, borderColor: colors.filo, borderRadius: 16, paddingVertical: 5, paddingHorizontal: 12 },
+  /** Su uno schermo stretto i due pulsanti vanno a capo. */
+  toggles: { flexShrink: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8 },
   togOn: { borderColor: colors.ocra },
   togText: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.osso },
   togTextOn: { color: colors.ocra },

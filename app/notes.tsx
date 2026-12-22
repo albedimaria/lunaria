@@ -115,7 +115,7 @@ export default function NotesScreen() {
           placeholderTextColor={colors.dayOut}
           keyboardType="numbers-and-punctuation"
           maxLength={5}
-          style={[styles.input, { width: 78, textAlign: 'center' }]}
+          style={[styles.input, { width: 96, textAlign: 'center' }]}
           accessibilityLabel={t.notes.day}
           testID="date-day"
         />
@@ -154,8 +154,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.divider,
   },
-  dateDay: { fontFamily: fonts.ui, fontSize: 16, color: colors.ocra, minWidth: 88 },
-  dateLabel: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso, flex: 1 },
+  dateDay: { fontFamily: fonts.ui, fontSize: 16, color: colors.ocra, minWidth: 88, flexShrink: 1 },
+  dateLabel: { fontFamily: fonts.ui, fontSize: 16, color: colors.osso, flexGrow: 1, flexShrink: 0, maxWidth: '50%' },
   remove: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.muto },
   error: { fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 21, color: colors.ocra, marginTop: 8 },
   addRow: { flexDirection: 'row', gap: 10, marginTop: 12 },

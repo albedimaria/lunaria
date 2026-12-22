@@ -29,7 +29,7 @@ export function OutlookRows({ days }: { days: readonly OutlookDay[] }) {
           <View style={styles.mark}>
             {d.cycleStarts ? <Icon name="drop" size={14} color={colors.violaChiaro} /> : null}
             {d.phaseStarts || d.cycleStarts ? (
-              <Text style={styles.plant} numberOfLines={1}>
+              <Text style={styles.plant} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                 {t.plants[d.phase]}
               </Text>
             ) : null}

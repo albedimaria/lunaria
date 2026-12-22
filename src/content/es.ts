@@ -385,8 +385,8 @@ export const es: Strings = {
     fields: {
       food: { label: 'Comida preferida', placeholder: 'por ejemplo, el sushi' },
       flowers: { label: 'Flores', placeholder: 'por ejemplo, los girasoles' },
-      cheer: { label: 'Cosas que le levantan el ánimo', placeholder: 'por ejemplo, un paseo por el parque' },
-      supplies: { label: 'Provisiones para los días del periodo', placeholder: 'por ejemplo, aromáticas y chocolate amargo' },
+      cheer: { label: 'Cosas que le levantan el ánimo', placeholder: 'por ejemplo, ir al parque' },
+      supplies: { label: 'Provisiones para los días del periodo', placeholder: 'por ejemplo, aromáticas' },
     },
     dates: 'Fechas importantes',
     remove: 'Quitar',

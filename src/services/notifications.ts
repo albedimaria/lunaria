@@ -24,7 +24,6 @@ const PLAN_ID = /^(date|late|arriving|band|daily)-/;
 export async function configureNotifications(settings: Pick<Settings, 'language'>): Promise<void> {
   const language = currentLanguage(settings.language);
   if (configured === language) return;
-  configured = language;
   const labels = STRINGS[language].notificationActions;
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -55,6 +54,8 @@ export async function configureNotifications(settings: Pick<Settings, 'language'
       options: { opensAppToForeground: false },
     })),
   );
+  // solo a registrazione riuscita: dopo un errore si riprova alla prossima modifica
+  configured = language;
 }
 
 export async function ensurePermission(): Promise<boolean> {

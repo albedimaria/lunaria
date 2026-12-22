@@ -375,7 +375,7 @@ export const en: Strings = {
       food: { label: 'Favourite food', placeholder: 'for example, sushi' },
       flowers: { label: 'Flowers', placeholder: 'for example, peonies' },
       cheer: { label: 'Things that cheer her up', placeholder: 'for example, a walk by the sea' },
-      supplies: { label: 'Supplies for her period', placeholder: 'for example, herbal tea and dark chocolate' },
+      supplies: { label: 'Supplies for her period', placeholder: 'for example, dark chocolate' },
     },
     dates: 'Important dates',
     remove: 'Remove',

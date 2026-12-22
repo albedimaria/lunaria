@@ -1,10 +1,27 @@
 # Lunaria
 
+**English** · [Español](README.es.md) · [Italiano](README.it.md)
+
 Lunaria is an Android app for one person: the partner of someone with a menstrual cycle. You log her periods, the days you had sex and the mood you notice. Each day the app places her on a scale from 🧸 (cuddles) to 🔥 (something spicier) and gives you one concrete tip.
 
 The app works offline, with no account, server, analytics or AI. Your partner installs nothing.
 
-The interface is in Italian. Download the latest APK from [Releases](https://github.com/albedimaria/lunaria/releases) and install it over any earlier version: your data stays.
+The app speaks Italian, English and Spanish. It picks the language from the phone's time zone, and you can change it in Settings.
+
+## Install
+
+Lunaria runs on Android phones only. It is not on the Play Store, so you install it from a file. Do this from the phone.
+
+1. **Download the app:** [lunaria-1.3.0.apk](https://github.com/albedimaria/lunaria/releases/download/v1.3.0/lunaria-1.3.0.apk) (114 MB). It is the file attached to [release 1.3.0](https://github.com/albedimaria/lunaria/releases/tag/v1.3.0), the latest one with an app file. Later releases reach the phone as updates.
+2. **Open the file** from the browser's download notification, or from the Files app.
+3. **Allow the browser to install it.** The first time, Android says that your phone isn't allowed to install unknown apps from this source. Tap **Settings**, turn on **Allow from this source**, go back and tap **Install**. The names can differ a little between phone brands.
+4. **If Google Play Protect asks to scan the app,** accept: tap **Scan app** and wait for the result. Play Protect does this with apps it has not seen before. Keep Play Protect on, and if it reports the app as harmful, don't install it: [open an issue](https://github.com/albedimaria/lunaria/issues) with what the message says.
+5. **Open Lunaria while you are online.** The first time, version 1.3.0 is in Italian. Leave it open for a minute so it can download the update, close it from the recent apps and open it again: now it is in your language.
+6. **Answer the one question:** the day her last period started. If you don't remember, tap "I don't remember" and log the next one when it comes.
+
+After installing, you can take the permission back from the browser: Settings → Apps → Special app access → Install unknown apps.
+
+**Updates** arrive on their own. The app downloads them when you open it and applies them the next time you open it. If you already have an earlier version, install the file over it: your data stays.
 
 <p>
   <img src="docs/screenshots/today.png" width="200" alt="Today: the honesty engraving inside a dial of cycle days, the tip of the day and the next three days">
@@ -20,23 +37,24 @@ The interface is in Italian. Download the latest APK from [Releases](https://git
 
 <img src="docs/screenshots/widgets.jpg" width="600" alt="The home-screen widget in two sizes, with the dial, the tip and the thermometer">
 
-*Emulator screenshots with demo data.*
+*Emulator screenshots with demo data, from the Italian version.*
 
 ## Features
 
-- **Today:** a dial with one seed per day of the cycle around the plant of the phase, the thermometer in the top row, and the tip of the day with 👍/👎 and one line on why it fits the phase. A strip shows the thermometer for the next three days. Tap the plant name for a sheet that explains the phase. A bar at the bottom logs a period, sex or a mood.
+- **Today:** a dial with one seed per day of the cycle around the plant of the phase, the thermometer in the top row, and the tip of the day with one line on why it fits the phase. Scroll down to rate the tip and see the next three days. Tap the plant name for a sheet that explains the phase. A bar at the bottom logs a period, sex or a mood.
 - **Calendar:** logged periods, ovulation, sex, signals and a mood emoji on each day, with a summary of the month below the grid. Predicted days fade with their probability. Long-press a day to mark or unmark sex.
-- **Lei (Her):** a tab with your notes about her (food, flowers, what cheers her up, supplies, important dates), what the app has noticed, the statistics and the history. Some tips use the notes when they exist.
+- **Her:** a tab with your notes about her (food, flowers, what cheers her up, supplies, important dates), what the app has noticed, the statistics and the history. Some tips use the notes when they exist.
 - **Signals:** cramps, headache, tiredness, restless sleep and bloating, as chips in the mood sheet and in the day sheet.
 - **What I noticed:** cycle regularity, period length, the mood that recurs in each phase, and a cycle that runs longer or shorter than usual. With too little data the screen stays empty.
 - **Statistics:** a chart of every cycle's length with its period days and the average.
 - **History:** every cycle as a list, or a whole year at a glance.
 - **Prediction:** a weighted average of the last 8 cycles, with a margin the app estimates from your own data. With no history it assumes 28 days with 5 of bleeding. It places ovulation 14 days before the next period and shows the fertile window for information.
 - **Thermometer:** each phase sets a base value. After 3 complete cycles the app follows your mood history by position in the cycle and by day of the week.
-- **Tips:** a fixed collection grouped by thermometer band and phase, with extra ones for Saturday and Sunday. Tips you rate 👍 come back more often, tips you rate 👎 less.
+- **Tips:** a fixed collection grouped by thermometer band and phase, with extra ones for Saturday and Sunday. Tips you found useful come back more often, the others less.
 - **Notifications:** local, at most 3 a week, planned 45 days ahead and delivered at the time you choose. They cover a change of band, a period due in 2 days with the supplies from your notes, a late period with an "It started" action, and an important date 3 days ahead. Thermometer notifications carry three mood buttons that save the mood without opening the app. The text names the mood and the tip, never the cycle day or the phase. Settings has a discreet mode, which also hides the mood buttons, and a daily reminder. Both are off by default.
 - **Fingerprint lock:** optional, off by default.
 - **Widget:** a small version of the dial with the tip and the thermometer, in a square size or a one-row 4×1 size.
+- **Languages:** Italian, English and Spanish. The automatic choice follows the time zone (Spanish-speaking countries and Italy), then the language of the phone, then English. It uses no location and no permission.
 - **First run:** one question about when the last period started. If you don't remember, you tap "It started today" when it comes.
 
 Out of scope: partner mode, sync, detailed symptom tracking, basal temperature, contraception, iOS and the Play Store.

@@ -1,0 +1,88 @@
+# Lunaria
+
+[English](README.md) · [Español](README.es.md) · **Italiano**
+
+Lunaria è un'app Android per una persona sola: il partner di chi ha il ciclo mestruale. Registri il ciclo di lei, i giorni in cui avete avuto rapporti e l'umore che noti. Ogni giorno l'app la colloca su una scala da 🧸 (coccole) a 🔥 (qualcosa di più piccante) e ti dà un consiglio concreto.
+
+L'app funziona offline, senza account, server, analytics o AI. La tua partner non installa niente.
+
+È disponibile in italiano, inglese e spagnolo. Sceglie la lingua dal fuso orario del telefono e puoi cambiarla nelle Impostazioni.
+
+## Installazione
+
+Lunaria funziona solo sui telefoni Android. Non è sul Play Store, quindi si installa da un file. Esegui questi passaggi dal telefono.
+
+1. **Scarica l'app:** [lunaria-1.3.0.apk](https://github.com/albedimaria/lunaria/releases/download/v1.3.0/lunaria-1.3.0.apk) (114 MB). È il file allegato alla [release 1.3.0](https://github.com/albedimaria/lunaria/releases/tag/v1.3.0), l'ultima che contiene l'app. Le release successive arrivano sul telefono come aggiornamenti.
+2. **Apri il file** dalla notifica di download del browser o dall'app File.
+3. **Consenti l'installazione dal browser.** La prima volta Android avvisa che il telefono non è autorizzato a installare app sconosciute da questa origine. Tocca **Impostazioni**, attiva **Consenti da questa origine**, torna indietro e tocca **Installa**. I nomi possono cambiare un po' secondo la marca del telefono.
+4. **Se Google Play Protect propone di analizzare l'app,** accetta e attendi il risultato. Play Protect lo chiede per le app che non ha ancora visto. Lascialo attivo e, se segnala l'app come dannosa, non installarla: [apri una segnalazione](https://github.com/albedimaria/lunaria/issues) con il testo del messaggio.
+5. **Apri Lunaria con il telefono connesso a internet.** Lasciala aperta un minuto, così scarica l'aggiornamento, poi chiudila dalle app recenti e riaprila.
+6. **Rispondi all'unica domanda:** il giorno in cui è iniziato l'ultimo ciclo. Se non lo ricordi, tocca «Non ricordo» e segna il prossimo quando arriva.
+
+Dopo l'installazione puoi togliere il permesso al browser: Impostazioni → App → Accesso speciale per le app → Installa app sconosciute.
+
+**Gli aggiornamenti** arrivano da soli. L'app li scarica quando la apri e li applica all'apertura successiva. Se hai già una versione precedente, installa il file sopra quella: i dati restano.
+
+<p>
+  <img src="docs/screenshots/today.png" width="200" alt="Oggi: l'incisione della lunaria nel quadrante dei giorni del ciclo, il consiglio e i prossimi tre giorni">
+  <img src="docs/screenshots/phase.png" width="200" alt="Il foglio che spiega la fase in corso">
+  <img src="docs/screenshots/signals.png" width="200" alt="Il foglio dell'umore con i segnali osservati">
+  <img src="docs/screenshots/history.png" width="200" alt="Storico: un anno di cicli e ovulazioni">
+</p>
+<p>
+  <img src="docs/screenshots/calendar.png" width="200" alt="Calendario con i giorni segnati, previsti e di ovulazione, e il riepilogo del mese">
+  <img src="docs/screenshots/insights.png" width="200" alt="Cosa ho notato: regolarità del ciclo e umori ricorrenti">
+  <img src="docs/screenshots/stats.png" width="200" alt="Statistiche: la durata di ogni ciclo e della mestruazione">
+</p>
+
+<img src="docs/screenshots/widgets.jpg" width="600" alt="Il widget per la schermata Home in due formati, con quadrante, consiglio e termometro">
+
+*Screenshot dall'emulatore, con dati dimostrativi.*
+
+## Funzioni
+
+- **Oggi:** un quadrante con un seme per ogni giorno del ciclo intorno alla pianta della fase, il termometro nella riga in alto e il consiglio del giorno, che puoi votare, con il motivo legato alla fase. Seguono i prossimi tre giorni. Tocca il nome della pianta per la spiegazione della fase. Dalla barra in basso segni ciclo, rapporto e umore.
+- **Calendario:** cicli segnati, ovulazione, rapporti, segnali e un'emoji dell'umore per ogni giorno, con il riepilogo del mese sotto la griglia. I giorni previsti sfumano secondo la probabilità. Tieni premuto un giorno per segnare o togliere un rapporto.
+- **Lei:** le tue note su di lei (cibo, fiori, cosa la tira su, scorte, date importanti), ciò che l'app ha notato, le statistiche e lo storico. Alcuni consigli usano le note, quando ci sono.
+- **Segnali:** dolori, mal di testa, stanchezza, sonno agitato e gonfiore, nel foglio dell'umore e in quello del giorno.
+- **Cosa ho notato:** regolarità del ciclo, durata della mestruazione, umore ricorrente in ogni fase e cicli più lunghi o più corti del solito. Con pochi dati la sezione resta vuota.
+- **Statistiche:** un grafico con la durata di ogni ciclo, i giorni di mestruazione e la media.
+- **Storico:** tutti i cicli in elenco, oppure un anno intero a colpo d'occhio.
+- **Previsione:** una media pesata degli ultimi 8 cicli, con un margine stimato dai tuoi dati. Senza storico assume 28 giorni, 5 dei quali di mestruazione. Colloca l'ovulazione 14 giorni prima del ciclo successivo e mostra la finestra fertile a titolo informativo.
+- **Termometro:** ogni fase ha un valore di partenza. Dopo 3 cicli completi l'app segue gli umori segnati, per posizione nel ciclo e giorno della settimana.
+- **Consigli:** una raccolta fissa, divisa per fascia del termometro e fase, con alcuni consigli per il sabato e la domenica. Quelli votati come utili tornano più spesso, gli altri meno.
+- **Notifiche:** locali, al massimo 3 a settimana, pianificate per 45 giorni e consegnate all'ora che scegli. Riguardano il cambio di fascia, il ciclo in arrivo tra 2 giorni con le scorte delle tue note, il ritardo con il pulsante «È iniziato» e una data importante tra 3 giorni. Il testo non cita mai il giorno del ciclo o la fase. Nelle Impostazioni trovi la versione discreta e la notifica giornaliera, entrambe spente all'inizio.
+- **Sblocco con impronta:** facoltativo, spento all'inizio.
+- **Widget:** una versione ridotta del quadrante con consiglio e termometro, in formato quadrato o su una riga 4×1.
+- **Lingue:** italiano, inglese e spagnolo. La scelta automatica segue il fuso orario (Italia e Paesi di lingua spagnola), poi la lingua del telefono, poi l'inglese. Non usa la posizione e non chiede permessi.
+
+Fuori dal progetto: modalità per la partner, sincronizzazione, diario dettagliato dei sintomi, temperatura basale, contraccezione, iOS e Play Store.
+
+## Aspetto
+
+La direzione è un notturno botanico in nero inchiostro, ocra e viola lunaria. Al centro di Oggi c'è l'incisione della pianta della fase: papavero, lunaria, belladonna, mandragora e aconito. Titoli e consigli usano IM Fell English, i testi piccoli e i numeri Libre Caslon Text.
+
+Le incisioni sono tavole di pubblico dominio da Wikimedia Commons, ricolorate in ocra. [CREDITS.md](CREDITS.md) elenca ogni tavola e ogni font con fonte e licenza.
+
+## Per chi sviluppa
+
+Expo SDK 58, TypeScript, expo-router, expo-sqlite, expo-notifications e react-native-android-widget. La logica di dominio sta in `src/domain/`, in TypeScript puro con test Jest. I testi delle tre lingue stanno in `src/content/`.
+
+Servono Node 22, un account Expo e `eas-cli`.
+
+```sh
+npm install
+npx tsc --noEmit
+npx jest
+eas build -p android --profile preview
+```
+
+Le sezioni [Build](README.md#build) e [Updates](README.md#updates) del README inglese spiegano build, aggiornamenti e chiave di firma.
+
+## Privacy
+
+I dati restano sul telefono, in un database SQLite locale. L'unica richiesta di rete è il controllo degli aggiornamenti di expo-updates. Ogni settimana l'app salva una copia sul telefono e conserva le ultime 4; dalle Impostazioni ripristini la più recente. Per passare a un telefono nuovo, esporta un file JSON dalle Impostazioni e importalo lì.
+
+## Licenza
+
+MIT. Vedi [LICENSE](LICENSE).
