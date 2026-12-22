@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Lunaria, Oggi fuori asse e scheda della pianta (v5)</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Fell;src:url(../../assets/fonts/IMFellEnglish.ttf)}
+@font-face{font-family:FellSC;src:url(../../assets/fonts/IMFellEnglishSC.ttf)}
+:root{--ink:#0C0814;--notte:#1A1129;--viola:#8552C4;--ocra:#D8A93B;--osso:#EDEBF2;--tip:#E2DDEB;--muto:#8F80AE;--filo:#3A2C52;--div:#2A1F3D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#2a2236;padding:36px;color:var(--osso);width:max-content}
+.wall{display:flex;gap:34px;align-items:flex-start}
+figure{display:flex;flex-direction:column;gap:14px}
+figcaption{font:16px/1.3 "Libre Caslon Text",serif;color:#cfc6e2;padding-left:10px}
+.phone{width:380px;height:812px;border-radius:40px;overflow:hidden;position:relative;background:var(--ink);box-shadow:0 0 0 9px #000;font:15.5px/1.4 "Libre Caslon Text",serif}
+.abs{position:absolute}
+.word{font-family:FellSC;font-size:20px;color:var(--ocra);letter-spacing:.04em;left:26px;top:52px}
+.lv{right:24px;top:56px;display:flex;align-items:center;gap:6px;font-size:15px}
+.seed{width:10px;height:10px;border-radius:50%;border:1.3px solid var(--ocra);display:block}
+.seed.f{background:var(--ocra)}
+.tabs{position:absolute;bottom:0;left:0;right:0;height:78px;display:flex;border-top:1px solid #1d1528;background:var(--ink);z-index:5}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:5px;font-size:12.5px;color:#8A7DA6}
+.tabs .on{color:var(--ocra)}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+.name{font-family:Fell;line-height:1}
+.latin{font-style:italic;color:var(--ocra);font-size:14.5px;display:flex;align-items:center;gap:6px}
+.meta,.why{color:var(--muto);font-size:14.5px;line-height:1.4}
+.tip{font-family:Fell;color:var(--tip)}
+.thumbs{display:flex;color:var(--muto)}
+.thumbs span{width:46px;height:48px;display:grid;place-items:center}
+.ic{color:var(--ocra)}
+.bar{left:0;right:0;bottom:78px;height:62px;display:flex;border-top:1px solid var(--div)}
+.bar div{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px}
+.bar div+div{border-left:1px solid var(--div)}
+.next{left:26px;right:26px;display:grid;grid-template-columns:auto auto 1fr;column-gap:16px;row-gap:5px;align-items:center;font-size:14.5px}
+.next b{font-weight:400;color:var(--muto)}
+.next em{font-style:normal;color:var(--ocra)}
+.scale{display:flex;gap:4px}.scale i{width:7px;height:7px;border-radius:50%;border:1px solid var(--ocra)}.scale .f{background:var(--ocra)}
+
+
+figure{width:380px}figcaption{min-height:42px}
+.bar{height:60px;background:var(--ink);z-index:4}
+.ring{left:30px;top:84px;width:320px;height:320px}
+.pl{left:0;right:0;margin:auto;top:144px;height:200px}
+.sc{font-family:FellSC;color:var(--ocra);letter-spacing:.05em;display:inline-flex;align-items:center;gap:6px;font-size:19px}
+.cap{left:0;right:0;top:410px;text-align:center}
+.cap .meta{font-size:13.5px;margin-top:1px}
+.txt{left:22px;right:22px;top:480px;border-top:1px solid var(--filo);padding-top:18px}
+.tip{font-size:30px;line-height:1.18}
+.why{margin-top:8px}
+.c{text-align:center}
+.sec{font-family:FellSC;font-size:17px;letter-spacing:.05em;color:var(--ocra)}
+.peek{left:22px;right:22px;top:644px;border-top:1px solid var(--filo);padding-top:14px}
+.q{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.yn{display:flex;border:1px solid var(--filo);border-radius:24px;overflow:hidden}
+.yn span{width:58px;height:46px;display:grid;place-items:center;font-size:16px;color:var(--muto)}
+.yn span+span{border-left:1px solid var(--filo)}
+.yn .on{background:var(--notte);color:var(--ocra)}
+#s .txt{top:92px;border-top:0;padding-top:0}
+#s .blk{left:22px;right:22px;border-top:1px solid var(--filo);padding-top:16px}
+#s .rows{display:grid;grid-template-columns:auto auto 1fr;column-gap:18px;row-gap:12px;align-items:center;font-size:16px;margin-top:14px}
+#s .rows b{font-weight:400;color:var(--osso)}
+#s .rows em{font-style:normal;color:var(--ocra);text-align:right}
+#s .scale i{width:8px;height:8px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="drop" viewBox="0 0 20 20"><path d="M10 2 C 13 7, 16 10, 16 13 A6 6 0 0 1 4 13 C 4 10, 7 7, 10 2 Z"/></symbol>
+<symbol id="seeds" viewBox="0 0 20 20"><circle cx="7" cy="10" r="4.5"/><circle cx="13.5" cy="10" r="4.5"/></symbol>
+<symbol id="moon" viewBox="0 0 20 20"><path d="M13 3 A8 8 0 1 0 17 14 A6.5 6.5 0 1 1 13 3 Z"/></symbol>
+<symbol id="heart" viewBox="0 0 20 20"><path d="M10 16.5 C 6 13.5, 3 11, 3 7.8 A3.6 3.6 0 0 1 10 6.4 A3.6 3.6 0 0 1 17 7.8 C 17 11, 14 13.5, 10 16.5 Z"/></symbol>
+<symbol id="cal" viewBox="0 0 20 20"><path d="M3.5 5.5 H16.5 V16.5 H3.5 Z M3.5 8.5 H16.5 M7 3.5 V6.5 M13 3.5 V6.5"/></symbol>
+<symbol id="gear" viewBox="0 0 20 20"><path d="M16.02 8.53 L18.23 8.92 L18.23 11.08 L16.02 11.47 L15.30 13.22 L16.58 15.06 L15.06 16.58 L13.22 15.30 L11.47 16.02 L11.08 18.23 L8.92 18.23 L8.53 16.02 L6.78 15.30 L4.94 16.58 L3.42 15.06 L4.70 13.22 L3.98 11.47 L1.77 11.08 L1.77 8.92 L3.98 8.53 L4.70 6.78 L3.42 4.94 L4.94 3.42 L6.78 4.70 L8.53 3.98 L8.92 1.77 L11.08 1.77 L11.47 3.98 L13.22 4.70 L15.06 3.42 L16.58 4.94 L15.30 6.78 Z"/><circle cx="10" cy="10" r="2.6"/></symbol>
+<symbol id="leaf" viewBox="0 0 20 20"><path d="M10 18 V8 M10 13 C5 13 3.5 10 3.5 6.5 C7.5 6.5 10 8.5 10 13 Z M10 10 C10 5.5 12.5 3 16.5 2.5 C16.5 7 14.5 10 10 10 Z"/></symbol>
+<symbol id="up" viewBox="0 0 20 20"><path d="M3.5 9 H6.5 V16.5 H3.5 Z M6.5 9 L9.6 3.6 C10.4 2.6 12.1 3.1 11.9 4.6 L11.4 7.8 H15.4 A1.8 1.8 0 0 1 17.2 9.9 L16.2 14.9 A2 2 0 0 1 14.2 16.5 H6.5"/></symbol>
+<symbol id="dn" viewBox="0 0 20 20"><g transform="rotate(180 10 10)"><path d="M3.5 9 H6.5 V16.5 H3.5 Z M6.5 9 L9.6 3.6 C10.4 2.6 12.1 3.1 11.9 4.6 L11.4 7.8 H15.4 A1.8 1.8 0 0 1 17.2 9.9 L16.2 14.9 A2 2 0 0 1 14.2 16.5 H6.5"/></g></symbol>
+<symbol id="chev" viewBox="0 0 20 20"><path d="M7.5 4.5 L13 10 L7.5 15.5"/></symbol>
+</defs></svg>
+
+<div class="wall">
+<figure><figcaption>A · Prima schermata, consiglio a sinistra (la mia scelta)</figcaption>
+<section class="phone"><div class="abs word">Lunaria</div>
+  <div class="abs lv">🧸<i class="seed f"></i><i class="seed f"></i><i class="seed f"></i><i class="seed f"></i><i class="seed"></i><i class="seed"></i><i class="seed"></i>🔥</div><svg class="abs ring" viewBox="0 0 380 380" data-ring></svg><img class="abs pl" src="../v4/lunaria.webp">
+  <div class="abs cap"><div class="sc">Lunaria <svg width="13" height="13" style="color:var(--muto)"><use href="#chev"/></svg></div><div class="meta">Il prossimo ciclo tra circa 19 giorni</div></div><div class="abs txt"><div class="tip">Cucinate insieme una ricetta nuova.</div><div class="why">Dopo il ciclo la sua energia torna a salire.</div></div><div class="abs peek"><div class="sec">Il consiglio di oggi</div></div><div class="abs bar"><div><svg class="ic" width="19" height="19"><use href="#drop"/></svg>Ciclo</div><div><svg class="ic" width="19" height="19"><use href="#seeds"/></svg>Rapporto</div><div><svg class="ic" width="19" height="19"><use href="#heart"/></svg>Umore</div></div>
+  <div class="tabs" data-t></div></section></figure>
+<figure><figcaption>B · Prima schermata, consiglio centrato</figcaption>
+<section class="phone"><div class="abs word">Lunaria</div>
+  <div class="abs lv">🧸<i class="seed f"></i><i class="seed f"></i><i class="seed f"></i><i class="seed f"></i><i class="seed"></i><i class="seed"></i><i class="seed"></i>🔥</div><svg class="abs ring" viewBox="0 0 380 380" data-ring></svg><img class="abs pl" src="../v4/lunaria.webp">
+  <div class="abs cap"><div class="sc">Lunaria <svg width="13" height="13" style="color:var(--muto)"><use href="#chev"/></svg></div><div class="meta">Il prossimo ciclo tra circa 19 giorni</div></div><div class="abs txt c"><div class="tip">Cucinate insieme una ricetta nuova.</div><div class="why">Dopo il ciclo la sua energia torna a salire.</div></div><div class="abs peek"><div class="sec">Il consiglio di oggi</div></div><div class="abs bar"><div><svg class="ic" width="19" height="19"><use href="#drop"/></svg>Ciclo</div><div><svg class="ic" width="19" height="19"><use href="#seeds"/></svg>Rapporto</div><div><svg class="ic" width="19" height="19"><use href="#heart"/></svg>Umore</div></div>
+  <div class="tabs" data-t></div></section></figure>
+<figure><figcaption>C · Scorrendo: il voto e i prossimi giorni</figcaption>
+<section class="phone" id="s"><div class="abs word">Lunaria</div>
+  <div class="abs lv">🧸<i class="seed f"></i><i class="seed f"></i><i class="seed f"></i><i class="seed f"></i><i class="seed"></i><i class="seed"></i><i class="seed"></i>🔥</div>
+  <div class="abs txt"><div class="tip">Cucinate insieme una ricetta nuova.</div><div class="why">Dopo il ciclo la sua energia torna a salire.</div></div>
+  <div class="abs blk" style="top:226px"><div class="sec">Il consiglio di oggi</div>
+    <div class="q" style="margin-top:10px"><span>Ti è stato utile?</span><div class="yn"><span class="on">Sì</span><span>No</span></div></div></div>
+  <div class="abs blk" style="top:346px"><div class="sec">Prossimi giorni</div>
+    <div class="rows"><b>Domenica</b><span class="scale" data-n="5"></span><span></span><b>Lunedì</b><span class="scale" data-n="6"></span><span></span><b>Martedì</b><span class="scale" data-n="7"></span><em>Belladonna</em></div></div>
+<div class="abs bar"><div><svg class="ic" width="19" height="19"><use href="#drop"/></svg>Ciclo</div><div><svg class="ic" width="19" height="19"><use href="#seeds"/></svg>Rapporto</div><div><svg class="ic" width="19" height="19"><use href="#heart"/></svg>Umore</div></div>
+  <div class="tabs" data-t></div></section></figure>
+</div>
+<script>
+const T=[['moon','Oggi'],['cal','Calendario'],['leaf','Lei'],['gear','Impostazioni']];
+document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=T.map(([i,l],k)=>`<div class="${k?'':'on'}"><svg width="23" height="23"><use href="#${i}"/></svg>${l}</div>`).join(''));
+let s='';const N=29,today=10;
+for(let d=1;d<=N;d++){const a=-Math.PI/2+(d-1)/N*2*Math.PI,R=168,x=190+R*Math.cos(a),y=190+R*Math.sin(a);const per=d<=5,ov=d>=13&&d<=17;
+ if(d===today){s+=`<circle cx="${x}" cy="${y}" r="19" fill="#D8A93B" stroke="none"/><text x="${x}" y="${y+6}" fill="#0C0814" stroke="none" font-size="18" text-anchor="middle" font-family="Libre Caslon Text">10</text>`;continue}
+ s+=`<circle cx="${x}" cy="${y}" r="${per?9.5:ov?8:5.5}" ${per?'fill="#8552C4" stroke="none"':ov?'fill="none" stroke="#D8A93B" stroke-width="1.7"':d<today?'fill="#8F80AE" stroke="none"':'fill="none" stroke="#6f6190" stroke-width="1.4"'}/>`}
+document.querySelectorAll('.scale').forEach(e=>e.innerHTML=[1,2,3,4,5,6,7].map(i=>`<i class="${i<=+e.dataset.n?'f':''}"></i>`).join(''));
+document.querySelectorAll('[data-ring]').forEach(e=>e.innerHTML=s);
+</script></body></html>
