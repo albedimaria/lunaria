@@ -22,6 +22,17 @@ import { Sheet } from '../../src/ui/Sheet';
 import { Thermometer } from '../../src/ui/Thermometer';
 import { colors, fonts } from '../../src/ui/theme';
 
+/** Testi delle sezioni sotto la prima schermata. */
+const COPY = {
+  tipTitle: 'Il consiglio di oggi',
+  tipQuestion: 'Ti è stato utile?',
+  yes: 'Sì',
+  no: 'No',
+  yesLabel: 'Consiglio utile',
+  noLabel: 'Consiglio da non ripetere',
+  outlookTitle: 'Prossimi giorni',
+} as const;
+
 const MAX_PERIOD_DAYS = 12;
 const MIN_GAP_DAYS = 10;
 
@@ -131,22 +142,22 @@ export default function Today() {
         {tip ? (
           <View style={styles.block}>
             <Text style={styles.blockTitle} accessibilityRole="header">
-              Il consiglio di oggi
+              {COPY.tipTitle}
             </Text>
             <View style={styles.ask}>
-              <Text style={styles.question}>Ti è stato utile?</Text>
+              <Text style={styles.question}>{COPY.tipQuestion}</Text>
               <View style={styles.choice}>
                 <ChoiceButton
-                  text="Sì"
+                  text={COPY.yes}
                   on={vote === 1}
-                  label="Consiglio utile"
+                  label={COPY.yesLabel}
                   testID="vote-up"
                   onPress={() => update((s) => voteTip(s, tip.id, today, 1))}
                 />
                 <ChoiceButton
-                  text="No"
+                  text={COPY.no}
                   on={vote === -1}
-                  label="Consiglio da non ripetere"
+                  label={COPY.noLabel}
                   testID="vote-down"
                   onPress={() => update((s) => voteTip(s, tip.id, today, -1))}
                 />
@@ -157,7 +168,7 @@ export default function Today() {
         {next.length ? (
           <View style={styles.block}>
             <Text style={styles.blockTitle} accessibilityRole="header">
-              Prossimi giorni
+              {COPY.outlookTitle}
             </Text>
             <OutlookRows days={next} />
           </View>
