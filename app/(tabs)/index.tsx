@@ -14,7 +14,7 @@ import { capitalize, MOOD_LABEL } from '../../src/ui/labels';
 import { CycleDial } from '../../src/ui/CycleDial';
 import { withDayEntry } from '../../src/ui/dayEdit';
 import { MoodSheet } from '../../src/ui/MoodSheet';
-import { OutlookStrip } from '../../src/ui/OutlookStrip';
+import { OutlookRows } from '../../src/ui/OutlookRows';
 import { PhaseSheet } from '../../src/ui/PhaseSheet';
 import { Pill } from '../../src/ui/Pill';
 import { MARGIN } from '../../src/ui/Rows';
@@ -71,9 +71,12 @@ export default function Today() {
   }
 
   const vote = tip ? todayVote(state, tip.id, today) : null;
-  // Il quadrante prende lo spazio lasciato dai testi, così la pagina sta in una schermata
-  // anche su un telefono basso o con i caratteri grandi. Prima della misura vale una stima.
-  const room = viewport && copy ? viewport - copy - DIAL_GAPS : height * 0.38;
+  /** Sotto la prima schermata c'è altro: il titolo della sezione successiva deve spuntare. */
+  const more = !!tip || next.length > 0;
+  const first = viewport ? viewport - (more ? PEEK : 0) : 0;
+  // Il quadrante prende lo spazio lasciato dai testi, così figura e consiglio stanno nella prima
+  // schermata anche su un telefono basso o con i caratteri grandi. Prima della misura vale una stima.
+  const room = first && copy ? first - copy - DIAL_GAPS : height * 0.38;
   const dial = Math.round(Math.max(170, Math.min(350, width - 36, room)));
   const current = state.cycles.find((c) => c.start === day.cycleStart);
   const startedToday = day.cycleStart === today;
@@ -90,7 +93,7 @@ export default function Today() {
         showsVerticalScrollIndicator={false}
         onLayout={(e) => setViewport(e.nativeEvent.layout.height)}
       >
-        <View style={styles.body}>
+        <View style={[styles.first, first ? { minHeight: first } : null]}>
           <CycleDial
             days={dialDays(day.cycleDay, summary.prediction.cycleLength, day.periodLength)}
             phase={day.phase}
@@ -105,45 +108,60 @@ export default function Today() {
               accessibilityLabel={day.plant}
               accessibilityHint="Spiega questa fase"
               testID="open-phase"
-              style={({ pressed }) => [styles.plantRow, pressed && { opacity: 0.7 }]}
+              style={({ pressed }) => [styles.caption, pressed && { opacity: 0.7 }]}
             >
               <Text style={styles.plant} testID="plant-name">
                 {day.plant}
               </Text>
-              <View style={styles.plantSide}>
-                <Icon name="chevron" size={17} color={colors.muto} />
-              </View>
+              <Icon name="chevron" size={14} color={colors.muto} />
             </Pressable>
             <Text style={styles.meta}>{nextCycleLine(summary)}</Text>
             {tip ? (
-              <>
-                <Text style={styles.tip} testID="tip">
+              <View style={styles.lead}>
+                <Text style={styles.tip} testID="tip" accessibilityRole="header">
                   {tipText(tip, state.notes)}
                 </Text>
-                <View style={styles.vote}>
-                  <Text style={styles.why} testID="tip-why">
-                    {PHASE_WHY[day.phase]}
-                  </Text>
-                  <VoteButton
-                    icon="thumbUp"
-                    on={vote === 1}
-                    label="Consiglio utile"
-                    testID="vote-up"
-                    onPress={() => update((s) => voteTip(s, tip.id, today, 1))}
-                  />
-                  <VoteButton
-                    icon="thumbDown"
-                    on={vote === -1}
-                    label="Consiglio da non ripetere"
-                    testID="vote-down"
-                    onPress={() => update((s) => voteTip(s, tip.id, today, -1))}
-                  />
-                </View>
-              </>
+                <Text style={styles.why} testID="tip-why">
+                  {PHASE_WHY[day.phase]}
+                </Text>
+              </View>
             ) : null}
-            <OutlookStrip days={next} />
           </View>
         </View>
+        {tip ? (
+          <View style={styles.block}>
+            <Text style={styles.blockTitle} accessibilityRole="header">
+              Il consiglio di oggi
+            </Text>
+            <View style={styles.ask}>
+              <Text style={styles.question}>Ti è stato utile?</Text>
+              <View style={styles.choice}>
+                <ChoiceButton
+                  text="Sì"
+                  on={vote === 1}
+                  label="Consiglio utile"
+                  testID="vote-up"
+                  onPress={() => update((s) => voteTip(s, tip.id, today, 1))}
+                />
+                <ChoiceButton
+                  text="No"
+                  on={vote === -1}
+                  label="Consiglio da non ripetere"
+                  testID="vote-down"
+                  onPress={() => update((s) => voteTip(s, tip.id, today, -1))}
+                />
+              </View>
+            </View>
+          </View>
+        ) : null}
+        {next.length ? (
+          <View style={styles.block}>
+            <Text style={styles.blockTitle} accessibilityRole="header">
+              Prossimi giorni
+            </Text>
+            <OutlookRows days={next} />
+          </View>
+        ) : null}
       </ScrollView>
       <View style={styles.bar}>
         <BarButton icon="drop" label="Ciclo" testID="quick-cycle" onPress={() => setCycleOpen(true)} />
@@ -255,15 +273,15 @@ function BarButton({
   );
 }
 
-/** Voto del consiglio: icona a filo, ocra quando scelto. */
-function VoteButton({
-  icon,
+/** Una delle due risposte al consiglio. Toccata di nuovo, toglie il voto. */
+function ChoiceButton({
+  text,
   on,
   label,
   testID,
   onPress,
 }: {
-  icon: 'thumbUp' | 'thumbDown';
+  text: string;
   on: boolean;
   label: string;
   testID: string;
@@ -275,39 +293,40 @@ function VoteButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: on }}
-      hitSlop={4}
+      hitSlop={{ top: 3, bottom: 3 }}
       testID={testID}
-      style={({ pressed }) => [styles.voteBtn, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [styles.choiceBtn, on && styles.choiceOn, pressed && { opacity: 0.7 }]}
     >
-      <Icon name={icon} size={21} color={on ? colors.ocra : colors.muto} />
+      <Text style={[styles.choiceText, on && { color: colors.ocra }]}>{text}</Text>
     </Pressable>
   );
 }
 
 /** Aria sopra il quadrante e sotto i testi. */
-const DIAL_GAPS = 12;
+const DIAL_GAPS = 20;
+/** Quanto spunta la sezione successiva sopra la barra: filetto, aria e titolo. */
+const PEEK = 46;
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.ink },
   scroll: { flexGrow: 1 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 22, paddingTop: 10 },
   word: { fontFamily: fonts.fellSC, fontSize: 20, color: colors.ocra, letterSpacing: 0.8 },
-  body: { flex: 1, justifyContent: 'center', paddingVertical: DIAL_GAPS / 2 },
-  plantRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 8, paddingTop: 8, minHeight: 48, marginHorizontal: MARGIN },
-  plantSide: { paddingTop: 4 },
-  plant: { fontFamily: fonts.fell, fontSize: 36, lineHeight: 42, color: colors.osso },
-  meta: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 20, color: colors.muto, marginHorizontal: MARGIN },
-  tip: {
-    fontFamily: fonts.fell,
-    fontSize: 23,
-    lineHeight: 29,
-    color: colors.tipText,
-    marginTop: 18,
-    marginHorizontal: MARGIN,
-  },
-  vote: { flexDirection: 'row', alignItems: 'center', marginTop: 4, marginLeft: MARGIN, marginRight: 8 },
-  why: { flex: 1, fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 21, color: colors.muto },
-  voteBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  first: { justifyContent: 'center', paddingVertical: DIAL_GAPS / 2 },
+  caption: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 6, minHeight: 48, paddingHorizontal: 16, paddingTop: 6 },
+  plant: { fontFamily: fonts.fellSC, fontSize: 20, lineHeight: 26, color: colors.ocra, letterSpacing: 0.8 },
+  meta: { fontFamily: fonts.ui, fontSize: 14, lineHeight: 20, color: colors.muto, textAlign: 'center', marginHorizontal: MARGIN, marginTop: -6 },
+  lead: { marginTop: 18, marginHorizontal: MARGIN, paddingTop: 18, borderTopWidth: 1, borderTopColor: colors.filo },
+  tip: { fontFamily: fonts.fell, fontSize: 28, lineHeight: 34, color: colors.tipText },
+  why: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 21, color: colors.muto, marginTop: 8 },
+  block: { marginHorizontal: MARGIN, paddingTop: 14, paddingBottom: 26, borderTopWidth: 1, borderTopColor: colors.filo },
+  blockTitle: { fontFamily: fonts.fellSC, fontSize: 18, lineHeight: 24, color: colors.ocra, letterSpacing: 0.6, marginBottom: 8 },
+  ask: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 },
+  question: { fontFamily: fonts.ui, fontSize: 16.5, lineHeight: 23, color: colors.osso },
+  choice: { flexDirection: 'row', borderWidth: 1, borderColor: colors.filo, borderRadius: 24, padding: 3 },
+  choiceBtn: { minWidth: 60, minHeight: 42, paddingHorizontal: 14, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  choiceOn: { backgroundColor: colors.notte },
+  choiceText: { fontFamily: fonts.ui, fontSize: 16, color: colors.muto },
   bar: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.divider },
   barBtn: { flex: 1, height: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 4 },
   barLine: { borderLeftWidth: 1, borderLeftColor: colors.divider },
