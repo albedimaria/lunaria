@@ -1,8 +1,10 @@
 import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { endPeriod, hasIntimacy, removeCycle, startCycle, todayVote, toggleIntimacy, voteTip } from '../../src/domain/actions';
+import { giftReminder } from '../../src/domain/anniversary';
+import { endPeriod, hasIntimacy, isDone, removeCycle, startCycle, todayVote, toggleDone, toggleIntimacy, voteTip } from '../../src/domain/actions';
 import { dialDays } from '../../src/domain/dial';
 import { outlook } from '../../src/domain/outlook';
 import { summarize } from '../../src/domain/summary';
@@ -34,6 +36,8 @@ export default function Today() {
   const [cycleOpen, setCycleOpen] = useState(false);
   const [phaseOpen, setPhaseOpen] = useState(false);
   const next = useMemo(() => outlook(state, today), [state, today]);
+  const gifts = useMemo(() => giftReminder(state.notes, today), [state.notes, today]);
+  const { hormonal } = state.settings;
   /** Altezza visibile della pagina e altezza dei testi sotto il quadrante. */
   const [viewport, setViewport] = useState(0);
   const [copy, setCopy] = useState(0);
@@ -71,6 +75,7 @@ export default function Today() {
     );
   }
 
+  const done = tip ? isDone(state, tip.id, today) : false;
   const vote = tip ? todayVote(state, tip.id, today) : null;
   /** Sotto la prima schermata c'è altro: il titolo della sezione successiva deve spuntare. */
   const more = !!tip || next.length > 0;
@@ -96,7 +101,7 @@ export default function Today() {
       >
         <View style={[styles.first, first ? { minHeight: first } : null]}>
           <CycleDial
-            days={dialDays(day.cycleDay, summary.prediction.cycleLength, day.periodLength)}
+            days={dialDays(day.cycleDay, summary.prediction.cycleLength, day.periodLength, hormonal)}
             phase={day.phase}
             size={dial}
             dimmed={moodOpen}
@@ -125,7 +130,7 @@ export default function Today() {
                   {tipText(tip, state.notes)}
                 </Text>
                 <Text style={styles.why} testID="tip-why">
-                  {t.phaseWhy[day.phase]}
+                  {hormonal && day.phase !== 'mestruale' ? t.hormonal.why : t.phaseWhy[day.phase]}
                 </Text>
               </View>
             ) : null}
@@ -136,6 +141,18 @@ export default function Today() {
             <Text style={styles.blockTitle} accessibilityRole="header">
               {t.today.tipTitle}
             </Text>
+            <View style={[styles.ask, styles.askGap]}>
+              <Text style={styles.question}>{t.today.doneQuestion}</Text>
+              <View style={styles.choice}>
+                <ChoiceButton
+                  text={t.today.done}
+                  on={done}
+                  label={t.today.doneLabel}
+                  testID="tip-done"
+                  onPress={() => update((s) => toggleDone(s, tip.id, today))}
+                />
+              </View>
+            </View>
             <View style={styles.ask}>
               <Text style={styles.question}>{t.today.tipQuestion}</Text>
               <View style={styles.choice}>
@@ -156,6 +173,19 @@ export default function Today() {
               </View>
             </View>
           </View>
+        ) : null}
+        {gifts ? (
+          <Pressable onPress={() => router.push('/gifts')} accessibilityRole="button" testID="gift-reminder" style={styles.block}>
+            <Text style={styles.blockTitle}>{t.today.giftsTitle}</Text>
+            <Text style={styles.giftDate}>
+              {gifts.date.label}, {gifts.date.inDays === 0 ? t.her.today : gifts.date.inDays === 1 ? t.her.tomorrow : t.her.inDays(t.dayMonth(gifts.date.date), gifts.date.inDays)}
+            </Text>
+            {gifts.gifts.slice(0, 3).map((g) => (
+              <Text key={g.text} style={styles.question}>
+                {g.text}
+              </Text>
+            ))}
+          </Pressable>
         ) : null}
         {next.length ? (
           <View style={styles.block}>
@@ -198,7 +228,7 @@ export default function Today() {
         }}
       />
 
-      <PhaseSheet phase={day.phase} visible={phaseOpen} onClose={() => setPhaseOpen(false)} />
+      <PhaseSheet phase={day.phase} hormonal={hormonal} visible={phaseOpen} onClose={() => setPhaseOpen(false)} />
 
       <Sheet visible={cycleOpen} onClose={() => setCycleOpen(false)} testID="cycle-sheet">
         <Text style={styles.sheetTitle}>{t.today.cycle}</Text>
@@ -325,6 +355,8 @@ const styles = StyleSheet.create({
   block: { marginHorizontal: MARGIN, paddingTop: 14, paddingBottom: 26, borderTopWidth: 1, borderTopColor: colors.filo },
   blockTitle: { fontFamily: fonts.fellSC, fontSize: 18, lineHeight: 24, color: colors.ocra, letterSpacing: 0.6, marginBottom: 8 },
   ask: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 },
+  askGap: { marginBottom: 12 },
+  giftDate: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 21, color: colors.muto, marginBottom: 6 },
   question: { fontFamily: fonts.ui, fontSize: 16.5, lineHeight: 23, color: colors.osso },
   choice: { flexDirection: 'row', borderWidth: 1, borderColor: colors.filo, borderRadius: 24, padding: 3 },
   choiceBtn: { minWidth: 60, minHeight: 42, paddingHorizontal: 14, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },

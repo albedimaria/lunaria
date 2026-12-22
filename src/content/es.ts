@@ -67,6 +67,11 @@ function insight(i: Insight): { title: string; detail: string } {
         title: phaseWhen[i.phase],
         detail: `Estuvo ${mood[i.mood]} ${count(Math.round(i.share * i.count), 'vez', 'veces')} de ${i.count}.`,
       };
+    case 'followed':
+      return {
+        title: 'Después de seguir un consejo',
+        detail: `Al día siguiente estuvo de buen ánimo ${count(i.good, 'vez', 'veces')} de ${i.count}; los demás días, ${count(i.otherGood, 'vez', 'veces')} de ${i.otherCount}.`,
+      };
   }
 }
 
@@ -141,6 +146,16 @@ export const es: Strings = {
       fact: 'El acónito florece en la montaña a finales del verano y es una de las plantas más venenosas de Europa.',
       days: 'antes del periodo',
     },
+  },
+  /** Al posto di motivo e scheda della fase, quando lei usa un contraccettivo ormonale. */
+  hormonal: {
+    title: 'Con un anticonceptivo hormonal',
+    why: 'La lectura sigue los ánimos que registraste.',
+    body: [
+      'Los anticonceptivos hormonales suelen impedir la ovulación y mantienen las hormonas más estables. Las fases del ciclo natural no aplican.',
+      'El termómetro parte del centro y se mueve con los ánimos y las señales que registras.',
+    ],
+    support: ['Registra su ánimo también en los días tranquilos.'],
   },
   phaseGuide: {
     mestruale: {
@@ -235,6 +250,7 @@ export const es: Strings = {
     lateFirst: 'El periodo se esperaba ayer.',
     late: ['El periodo sigue retrasado.'],
     dateSoon: 'En tres días: {nota}.',
+    giftSoon: 'En dos semanas, {nota}: revisa las ideas de regalo.',
     discreet: 'Nueva actualización',
     joinLabels: (labels) => {
       if (labels.length < 2) return labels.join('');
@@ -288,6 +304,10 @@ export const es: Strings = {
     no: 'No',
     tipUseful: 'Consejo útil',
     tipNotUseful: 'No repetir este consejo',
+    doneQuestion: '¿Lo seguiste?',
+    done: 'Hecho',
+    doneLabel: 'Consejo seguido',
+    giftsTitle: 'Ideas de regalo',
     outlookTitle: 'Próximos días',
     cycle: 'Periodo',
     intimacy: 'Intimidad',
@@ -309,6 +329,13 @@ export const es: Strings = {
 
   calendar: {
     hint: 'Mantén presionado un día para registrar intimidad',
+    forecastHint: 'Toca un día futuro para ver el pronóstico',
+    outing: 'Para una salida',
+    thermometer: 'Termómetro',
+    periodChance: 'Probabilidad del periodo',
+    confidence: 'Confiabilidad',
+    confidenceLevel: { high: 'alta', medium: 'media', low: 'baja' },
+    tooFar: 'El día está demasiado lejos para un pronóstico.',
     prevMonth: 'Mes anterior',
     nextMonth: 'Mes siguiente',
     legendCycle: 'periodo',
@@ -341,6 +368,11 @@ export const es: Strings = {
     title: 'Ella',
     notes: 'Notas sobre ella',
     notesEmpty: 'Comida, flores, provisiones y fechas importantes.',
+    tips: 'Tus consejos',
+    tipsNote: 'Los que escribes tú y los que seguiste.',
+    gifts: 'Ideas de regalo',
+    giftsNote: 'Las cosas que ella mencionó.',
+    forecastError: 'Error del pronóstico',
     history: 'Historial',
     dates: 'Fechas importantes',
     today: 'hoy',
@@ -376,6 +408,9 @@ export const es: Strings = {
     ongoing: (day) => `en curso, día ${day}`,
     longer: 'Más largo de lo normal',
     shorter: 'Más corto de lo normal',
+    forecast: 'Frente al pronóstico',
+    /** `n`: giorni dopo (+) o prima (−) della data prevista. */
+    forecastError: (n) => (n === 0 ? 'mismo día' : n > 0 ? `${days(n)} después` : `${days(-n)} antes`),
     monthSummary: (month, n) => `${month}: ${count(n, 'día de periodo', 'días de periodo')}`,
   },
 
@@ -399,6 +434,33 @@ export const es: Strings = {
     addDate: 'Agregar la fecha',
   },
 
+  tipsScreen: {
+    title: 'Tus consejos',
+    intro: 'Se suman a la colección y aparecen desde el día siguiente, cuando el termómetro está en el rango que escoges.',
+    placeholder: 'por ejemplo, llévala al mirador al atardecer',
+    input: 'Tu consejo',
+    band: 'Cuándo proponerlo',
+    add: 'Agregar',
+    remove: 'Quitar',
+    removeTip: (text) => `Quitar ${text}`,
+    followed: 'Consejos seguidos',
+    followedIntro: 'El ánimo es el del día siguiente.',
+    noMood: 'sin registrar',
+  },
+
+  giftsScreen: {
+    title: 'Ideas de regalo',
+    intro: 'Vuelven a aparecer en Hoy tres semanas antes de una fecha importante. Una notificación te las recuerda dos semanas antes, sin nombrarlas.',
+    placeholder: 'por ejemplo, un curso de cerámica',
+    input: 'Idea de regalo',
+    add: 'Agregar',
+    remove: 'Quitar',
+    removeGift: (text) => `Quitar ${text}`,
+    given: 'Regalado',
+    givenLabel: (text) => `Regalado: ${text}`,
+    added: (date) => `anotada el ${date}`,
+  },
+
   settings: {
     title: 'Ajustes',
     notifications: 'Notificaciones',
@@ -410,6 +472,9 @@ export const es: Strings = {
     discreetNote: 'Muestra solo «Nueva actualización».',
     daily: 'Notificación diaria',
     dailyNote: 'Una frase al día, además de las otras.',
+    forecast: 'Pronóstico',
+    hormonal: 'Anticonceptivo hormonal',
+    hormonalNote: 'Quita la ovulación y las fases: el termómetro sigue los ánimos registrados.',
     test: 'Enviar notificación de prueba',
     phone: 'Teléfono',
     language: 'Idioma',

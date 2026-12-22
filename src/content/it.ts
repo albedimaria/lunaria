@@ -74,6 +74,11 @@ function insight(i: Insight): { title: string; detail: string } {
         title: phaseWhen[i.phase],
         detail: `È stata ${mood[i.mood]} ${Math.round(i.share * i.count)} volte su ${i.count}.`,
       };
+    case 'followed':
+      return {
+        title: 'Dopo un consiglio seguito',
+        detail: `Il giorno dopo era di buon umore ${count(i.good, 'volta', 'volte')} su ${i.count}, negli altri giorni ${count(i.otherGood, 'volta', 'volte')} su ${i.otherCount}.`,
+      };
   }
 }
 
@@ -153,6 +158,16 @@ export const it = {
     },
   } as Record<Phase, { latin: string; fact: string; days: string }>,
   /** «Capire la fase»: cosa succede nel corpo (`body`) e come starle vicino (`support`). */
+  /** Al posto di motivo e scheda della fase, quando lei usa un contraccettivo ormonale. */
+  hormonal: {
+    title: 'Con un contraccettivo ormonale',
+    why: 'La lettura segue gli umori che hai segnato.',
+    body: [
+      'I contraccettivi ormonali di solito bloccano l’ovulazione e tengono gli ormoni più stabili. Le fasi del ciclo naturale non valgono.',
+      'Il termometro parte dal centro e si sposta con gli umori e i segnali che registri.',
+    ],
+    support: ['Segna l’umore anche nei giorni tranquilli.'],
+  },
   phaseGuide: {
     mestruale: {
       title: 'Nei giorni del ciclo',
@@ -259,6 +274,7 @@ export const it = {
     lateFirst: 'Ciclo previsto ieri.',
     late: ['Il ciclo tarda ancora.'],
     dateSoon: 'Tra tre giorni: {nota}.',
+    giftSoon: 'Tra due settimane {nota}: rivedi le idee regalo.',
     discreet: 'Nuovo aggiornamento',
     joinLabels: (labels: string[]) => labels.join(' e '),
   } as NotificationLines,
@@ -314,6 +330,10 @@ export const it = {
     no: 'No',
     tipUseful: 'Consiglio utile',
     tipNotUseful: 'Consiglio da non ripetere',
+    doneQuestion: 'L’hai seguito?',
+    done: 'Fatto',
+    doneLabel: 'Consiglio seguito',
+    giftsTitle: 'Idee regalo',
     outlookTitle: 'Prossimi giorni',
     cycle: 'Ciclo',
     intimacy: 'Rapporto',
@@ -339,6 +359,13 @@ export const it = {
 
   calendar: {
     hint: 'Tieni premuto un giorno per segnare un rapporto',
+    forecastHint: 'Tocca un giorno futuro per vedere la previsione',
+    outing: 'Per un’uscita',
+    thermometer: 'Termometro',
+    periodChance: 'Probabilità del ciclo',
+    confidence: 'Affidabilità',
+    confidenceLevel: { high: 'alta', medium: 'media', low: 'bassa' },
+    tooFar: 'Il giorno è troppo lontano per una previsione.',
     prevMonth: 'Mese precedente',
     nextMonth: 'Mese successivo',
     legendCycle: 'ciclo',
@@ -371,6 +398,11 @@ export const it = {
     title: 'Lei',
     notes: 'Note su di lei',
     notesEmpty: 'Cibo, fiori, scorte e date importanti.',
+    tips: 'Consigli tuoi',
+    tipsNote: 'Quelli che scrivi tu e quelli che hai seguito.',
+    gifts: 'Idee regalo',
+    giftsNote: 'Le cose che lei ha nominato.',
+    forecastError: 'Errore della previsione',
     history: 'Storico',
     dates: 'Date importanti',
     today: 'oggi',
@@ -405,6 +437,9 @@ export const it = {
     ongoing: (day: number) => `in corso, giorno ${day}`,
     longer: 'Più lungo del solito',
     shorter: 'Più corto del solito',
+    forecast: 'Rispetto alla previsione',
+    /** `n`: giorni dopo (+) o prima (−) della data prevista. */
+    forecastError: (n: number) => (n === 0 ? 'stesso giorno' : n > 0 ? `${days(n)} dopo` : `${days(-n)} prima`),
     monthSummary: (month: string, n: number) => `${month}: ${count(n, 'giorno di ciclo', 'giorni di ciclo')}`,
   },
 
@@ -429,6 +464,33 @@ export const it = {
     addDate: 'Aggiungi la data',
   },
 
+  tipsScreen: {
+    title: 'Consigli tuoi',
+    intro: 'Si aggiungono alla raccolta ed escono dal giorno dopo, quando il termometro è nella fascia che scegli.',
+    placeholder: 'per esempio, portala a vedere il tramonto',
+    input: 'Il tuo consiglio',
+    band: 'Quando proporlo',
+    add: 'Aggiungi',
+    remove: 'Togli',
+    removeTip: (text: string) => `Togli ${text}`,
+    followed: 'Consigli seguiti',
+    followedIntro: 'L’umore è quello del giorno dopo.',
+    noMood: 'non segnato',
+  },
+
+  giftsScreen: {
+    title: 'Idee regalo',
+    intro: 'Ricompaiono in Oggi tre settimane prima di una data importante. Una notifica te le ricorda due settimane prima, senza nominarle.',
+    placeholder: 'per esempio, un corso di ceramica',
+    input: 'Idea regalo',
+    add: 'Aggiungi',
+    remove: 'Togli',
+    removeGift: (text: string) => `Togli ${text}`,
+    given: 'Regalato',
+    givenLabel: (text: string) => `Regalato: ${text}`,
+    added: (date: string) => `annotata ${withArticle(date)}`,
+  },
+
   settings: {
     title: 'Impostazioni',
     notifications: 'Notifiche',
@@ -440,6 +502,9 @@ export const it = {
     discreetNote: 'Mostra solo «Nuovo aggiornamento».',
     daily: 'Notifica giornaliera',
     dailyNote: 'Una frase ogni giorno, oltre alle altre.',
+    forecast: 'Previsione',
+    hormonal: 'Contraccettivo ormonale',
+    hormonalNote: 'Toglie ovulazione e fasi: il termometro segue gli umori segnati.',
     test: 'Invia notifica di prova',
     phone: 'Telefono',
     language: 'Lingua',

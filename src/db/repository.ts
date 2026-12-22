@@ -29,6 +29,7 @@ export async function loadState(db: SqlDriver): Promise<AppState> {
   const cycles = await db.all<CycleRow>('SELECT start, end FROM cycles ORDER BY start');
   const days = await db.all<DayRow>('SELECT date, mood, intimacy, signals FROM days ORDER BY date');
   const votes = await db.all<VoteRow>('SELECT tip_id, date, vote FROM votes ORDER BY date, tip_id');
+  const done = await db.all<{ tip_id: string; date: string }>('SELECT tip_id, date FROM done ORDER BY date, tip_id');
   const settingRows = await db.all<SettingRow>('SELECT key, value FROM settings');
   const noteRows = await db.all<SettingRow>('SELECT key, value FROM notes');
   const notes: Notes = { ...EMPTY_NOTES };
@@ -45,6 +46,7 @@ export async function loadState(db: SqlDriver): Promise<AppState> {
     cycles: cycles.map((c) => ({ start: c.start, end: c.end })),
     days: days.map(dayFromRow),
     votes: votes.map((v) => ({ tipId: v.tip_id, date: v.date, vote: v.vote === 1 ? 1 : -1 })),
+    done: done.map((d) => ({ tipId: d.tip_id, date: d.date })),
     settings,
     notes,
   });
@@ -66,7 +68,7 @@ export function saveState(db: SqlDriver, state: AppState): Promise<void> {
 async function writeState(db: SqlDriver, state: AppState): Promise<void> {
   const s = normalize(state);
   await db.transaction(async () => {
-    await db.exec('DELETE FROM cycles; DELETE FROM days; DELETE FROM votes; DELETE FROM settings; DELETE FROM notes;');
+    await db.exec('DELETE FROM cycles; DELETE FROM days; DELETE FROM votes; DELETE FROM done; DELETE FROM settings; DELETE FROM notes;');
     for (const c of s.cycles) await db.run('INSERT INTO cycles (start, end) VALUES (?, ?)', [c.start, c.end]);
     for (const d of s.days) {
       const signals = d.signals?.length ? JSON.stringify(d.signals) : null;
@@ -75,6 +77,7 @@ async function writeState(db: SqlDriver, state: AppState): Promise<void> {
     for (const v of s.votes) {
       await db.run('INSERT INTO votes (tip_id, date, vote) VALUES (?, ?, ?)', [v.tipId, v.date, v.vote]);
     }
+    for (const d of s.done) await db.run('INSERT INTO done (tip_id, date) VALUES (?, ?)', [d.tipId, d.date]);
     for (const [key, value] of Object.entries(s.settings)) {
       await db.run('INSERT INTO settings (key, value) VALUES (?, ?)', [key, JSON.stringify(value)]);
     }

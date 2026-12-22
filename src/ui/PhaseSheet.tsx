@@ -13,9 +13,10 @@ const ROW_PLATE = 34;
  * Scheda della pianta: che pianta è, quali giorni segna fra le cinque del ciclo,
  * che cosa succede in questi giorni e che cosa aiuta. Si apre dalla tavola o dal nome in Oggi.
  */
-export function PhaseSheet({ phase, visible, onClose }: { phase: Phase; visible: boolean; onClose: () => void }) {
+export function PhaseSheet({ phase, hormonal, visible, onClose }: { phase: Phase; hormonal: boolean; visible: boolean; onClose: () => void }) {
   const t = useStrings();
-  const guide = t.phaseGuide[phase];
+  // con un contraccettivo ormonale le cinque fasi non valgono: resta solo la mestruazione
+  const guide = hormonal && phase !== 'mestruale' ? t.hormonal : t.phaseGuide[phase];
   const note = t.plantNote[phase];
   return (
     <Sheet visible={visible} onClose={onClose} testID="phase-sheet" scroll>
@@ -36,8 +37,8 @@ export function PhaseSheet({ phase, visible, onClose }: { phase: Phase; visible:
       </View>
       <Text style={styles.fact}>{note.fact}</Text>
 
-      <Text style={styles.section}>{t.today.plantsTitle}</Text>
-      {PHASES.map((p) => {
+      {hormonal ? null : <Text style={styles.section}>{t.today.plantsTitle}</Text>}
+      {(hormonal ? [] : PHASES).map((p) => {
         const on = p === phase;
         return (
           <View key={p} style={styles.row} accessible accessibilityLabel={`${t.plants[p]}, ${t.plantNote[p].days}`} accessibilityState={{ selected: on }}>

@@ -1,5 +1,6 @@
 import { cycleLengths, sortCycles } from './cycle';
 import { compareDates, diffDays, type ISODate } from './date';
+import { followedEffect } from './followed';
 import { dayState } from './today';
 import { MOODS, PHASES, SIGNALS, type AppState, type Mood, type Phase, type Signal } from './types';
 
@@ -28,7 +29,9 @@ export type Insight =
   | { kind: 'irregular'; min: number; max: number; cycles: number }
   | { kind: 'period'; average: number; cycles: number }
   | { kind: 'anomaly'; start: ISODate; length: number; average: number; direction: 'long' | 'short' }
-  | { kind: 'phaseSignal'; phase: Phase; signal: Signal; count: number; cycles: number };
+  | { kind: 'phaseSignal'; phase: Phase; signal: Signal; count: number; cycles: number }
+  /** Buon umore il giorno dopo un consiglio seguito, e negli altri giorni. */
+  | { kind: 'followed'; good: number; count: number; otherGood: number; otherCount: number };
 
 export interface CycleStat {
   start: ISODate;
@@ -112,6 +115,9 @@ export function insights(state: AppState, today: ISODate): Insight[] {
     });
   }
 
+  // senza ovulazione l'unica «fase» riconoscibile è la mestruazione
+  const phases: readonly Phase[] = state.settings.hormonal ? ['mestruale'] : PHASES;
+
   const byPhase = new Map<Phase, { moods: Map<Mood, number>; cycles: Set<ISODate>; count: number }>();
   for (const d of state.days) {
     if (!d.mood || compareDates(d.date, today) > 0) continue;
@@ -123,7 +129,7 @@ export function insights(state: AppState, today: ISODate): Insight[] {
     g.cycles.add(s.cycleStart);
     g.count++;
   }
-  for (const phase of PHASES) {
+  for (const phase of phases) {
     const g = byPhase.get(phase);
     if (!g || g.count < MIN_PHASE_MOODS || g.cycles.size < MIN_PHASE_CYCLES) continue;
     let best: Mood | null = null;
@@ -153,7 +159,7 @@ export function insights(state: AppState, today: ISODate): Insight[] {
       e.cycles.add(s.cycleStart);
     }
   }
-  for (const phase of PHASES) {
+  for (const phase of phases) {
     const g = signalsByPhase.get(phase);
     if (!g) continue;
     let best: Signal | null = null;
@@ -169,5 +175,8 @@ export function insights(state: AppState, today: ISODate): Insight[] {
       out.push({ kind: 'phaseSignal', phase, signal: best, count: bestN, cycles: g.get(best)!.cycles.size });
     }
   }
+
+  const followed = followedEffect(state, today);
+  if (followed) out.push({ kind: 'followed', ...followed });
   return out;
 }

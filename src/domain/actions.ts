@@ -1,6 +1,7 @@
 import { compareDates, type ISODate } from './date';
 import { normalize } from './backup';
-import type { AppState, DayLog, Mood, Notes, Settings, Signal } from './types';
+import { CUSTOM_PREFIX, hash } from './tips';
+import type { AppState, Band, DayLog, Mood, Notes, Settings, Signal } from './types';
 
 /** Riduttori puri: ogni modifica allo stato passa da qui. */
 
@@ -73,4 +74,48 @@ export function updateSettings(state: AppState, patch: Partial<Settings>): AppSt
 
 export function updateNotes(state: AppState, patch: Partial<Notes>): AppState {
   return normalize({ ...state, notes: { ...state.notes, ...patch } });
+}
+
+/** Segna un consiglio come seguito quel giorno; ripetuto, lo toglie. */
+export function toggleDone(state: AppState, tipId: string, date: ISODate): AppState {
+  const rest = state.done.filter((d) => !(d.tipId === tipId && d.date === date));
+  const done = rest.length < state.done.length ? rest : [...rest, { tipId, date }];
+  return normalize({ ...state, done });
+}
+
+export function isDone(state: AppState, tipId: string, date: ISODate): boolean {
+  return state.done.some((d) => d.tipId === tipId && d.date === date);
+}
+
+/** Aggiunge un consiglio dell'utente. Lo stesso testo non entra due volte. */
+export function addTip(state: AppState, text: string, band: Band, date: ISODate): AppState {
+  const clean = text.trim();
+  if (!clean || state.notes.tips.some((t) => t.text.toLowerCase() === clean.toLowerCase())) return state;
+  const id = `${CUSTOM_PREFIX}${hash(clean.toLowerCase()).toString(36)}`;
+  return updateNotes(state, { tips: [...state.notes.tips, { id, text: clean, band, added: date }] });
+}
+
+/** Toglie un consiglio dell'utente insieme ai suoi voti e ai giorni in cui è stato seguito. */
+export function removeTip(state: AppState, id: string): AppState {
+  return normalize({
+    ...state,
+    votes: state.votes.filter((v) => v.tipId !== id),
+    done: state.done.filter((d) => d.tipId !== id),
+    notes: { ...state.notes, tips: state.notes.tips.filter((t) => t.id !== id) },
+  });
+}
+
+/** Aggiunge un'idea regalo in cima all'elenco. */
+export function addGift(state: AppState, text: string, date: ISODate): AppState {
+  const clean = text.trim();
+  if (!clean || state.notes.gifts.some((g) => g.text.toLowerCase() === clean.toLowerCase())) return state;
+  return updateNotes(state, { gifts: [{ text: clean, added: date, given: false }, ...state.notes.gifts] });
+}
+
+export function toggleGiven(state: AppState, text: string): AppState {
+  return updateNotes(state, { gifts: state.notes.gifts.map((g) => (g.text === text ? { ...g, given: !g.given } : g)) });
+}
+
+export function removeGift(state: AppState, text: string): AppState {
+  return updateNotes(state, { gifts: state.notes.gifts.filter((g) => g.text !== text) });
 }

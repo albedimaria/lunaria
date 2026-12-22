@@ -42,22 +42,25 @@ After installing, you can take the permission back from the browser: Settings â†
 ## Features
 
 - **Today:** a dial with one seed per day of the cycle around the plant of the phase, the thermometer in the top row, and the tip of the day with one line on why it fits the phase. Scroll down to rate the tip and see the next three days. Tap the plant name for a sheet that explains the phase. A bar at the bottom logs a period, sex or a mood.
-- **Calendar:** logged periods, ovulation, sex, signals and a mood emoji on each day, with a summary of the month below the grid. Predicted days fade with their probability. Long-press a day to mark or unmark sex.
+- **Calendar:** logged periods, ovulation, sex, signals and a mood emoji on each day, with a summary of the month below the grid. Predicted days fade with their probability. Long-press a day to mark or unmark sex. Tap a future day, up to 180 days ahead, for its phase, thermometer, chance of a period and how reliable the forecast is. The month summary suggests the best days for a night out.
 - **Her:** a tab with your notes about her (food, flowers, what cheers her up, supplies, important dates), what the app has noticed, the statistics and the history. Some tips use the notes when they exist.
+- **Your tips:** write your own and choose their thermometer band. They join the collection the next day. Mark a tip as done and the app shows her mood on the following day. With enough data it compares those days with the others, as a count.
+- **Gift ideas:** note what she mentions. The ideas come back in Today three weeks before an important date.
 - **Signals:** cramps, headache, tiredness, restless sleep and bloating, as chips in the mood sheet and in the day sheet.
 - **What I noticed:** cycle regularity, period length, the mood that recurs in each phase, and a cycle that runs longer or shorter than usual. With too little data the screen stays empty.
 - **Statistics:** a chart of every cycle's length with its period days and the average.
-- **History:** every cycle as a list, or a whole year at a glance.
+- **History:** every cycle as a list, with how many days the forecast missed by, or a whole year at a glance.
 - **Prediction:** a weighted average of the last 8 cycles, with a margin the app estimates from your own data. With no history it assumes 28 days with 5 of bleeding. It places ovulation 14 days before the next period and shows the fertile window for information.
+- **Hormonal contraception:** a switch in Settings that removes ovulation and phases. The thermometer then follows the moods you log.
 - **Thermometer:** each phase sets a base value. After 3 complete cycles the app follows your mood history by position in the cycle and by day of the week.
 - **Tips:** a fixed collection grouped by thermometer band and phase, with extra ones for Saturday and Sunday. Tips you found useful come back more often, the others less.
-- **Notifications:** local, at most 3 a week, planned 45 days ahead and delivered at the time you choose. They cover a change of band, a period due in 2 days with the supplies from your notes, a late period with an "It started" action, and an important date 3 days ahead. Thermometer notifications carry three mood buttons that save the mood without opening the app. The text names the mood and the tip, never the cycle day or the phase. Settings has a discreet mode, which also hides the mood buttons, and a daily reminder. Both are off by default.
+- **Notifications:** local, at most 3 a week, planned 45 days ahead and delivered at the time you choose. They cover a change of band, a period due in 2 days with the supplies from your notes, a late period with an "It started" action, an important date 3 days ahead, and gift ideas 14 days before a date. Thermometer notifications carry three mood buttons that save the mood without opening the app. The text names the mood and the tip, never the cycle day or the phase. Settings has a discreet mode, which also hides the mood buttons, and a daily reminder. Both are off by default.
 - **Fingerprint lock:** optional, off by default.
 - **Widget:** a small version of the dial with the tip and the thermometer, in a square size or a one-row 4Ã—1 size.
 - **Languages:** Italian, English and Spanish. The automatic choice follows the time zone (Spanish-speaking countries and Italy), then the language of the phone, then English. It uses no location and no permission.
 - **First run:** one question about when the last period started. If you don't remember, you tap "It started today" when it comes.
 
-Out of scope: partner mode, sync, detailed symptom tracking, basal temperature, contraception, iOS and the Play Store.
+Out of scope: partner mode, sync, detailed symptom tracking, basal temperature, iOS and the Play Store.
 
 ## Look
 

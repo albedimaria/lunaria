@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { endPeriod, removeCycle, startCycle, toggleIntimacy, toggleSignal } from '../domain/actions';
 import { monthGrid } from '../domain/calendar';
 import { monthSummary } from '../domain/month';
+import { bestDays, forecast } from '../domain/planner';
 import { compareDates, monthOf, type ISODate } from '../domain/date';
 import { dayState } from '../domain/today';
 import type { AppState } from '../domain/types';
@@ -13,6 +14,7 @@ import { MOOD_EMOJI } from './labels';
 import { MonthNav } from './MonthNav';
 import { MoodSheet } from './MoodSheet';
 import { Section, ValueRow } from './Rows';
+import { Seeds } from './Seeds';
 import { SignalChips } from './SignalChips';
 import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
@@ -56,7 +58,8 @@ export function CalendarView({ state, today, update }: Props) {
           onLongPress={toggleIntimacyOn}
         />
         <Text style={styles.press}>{t.calendar.hint}</Text>
-        <Legend />
+        {state.cycles.length ? <Text style={styles.press}>{t.calendar.forecastHint}</Text> : null}
+        <Legend ovulation={!state.settings.hormonal} />
         <MonthPanel state={state} year={year} month={month} today={today} />
       </ScrollView>
       {selected ? (
@@ -90,10 +93,14 @@ export function CalendarView({ state, today, update }: Props) {
 function MonthPanel({ state, year, month, today }: { state: AppState; year: number; month: number; today: ISODate }) {
   const t = useStrings();
   const m = useMemo(() => monthSummary(state, year, month, today), [state, year, month, today]);
+  const outing = useMemo(() => bestDays(state, year, month, today), [state, year, month, today]);
   const rows = [
     ...m.starts.map((d) => ({ label: t.calendar.cycleStart, value: t.dayMonth(d) })),
     ...(m.nextStart ? [{ label: t.calendar.nextCycle, value: t.calendar.about(t.dayMonth(m.nextStart)) }] : []),
     ...(m.ovulation ? [{ label: t.calendar.ovulation, value: t.dateRange(m.ovulation.from, m.ovulation.to) }] : []),
+    ...(outing.length
+      ? [{ label: t.calendar.outing, value: outing.map((r) => (r.from === r.to ? t.dayMonth(r.from) : t.dateRange(r.from, r.to))).join('\n') }]
+      : []),
     ...(m.intimacy ? [{ label: t.calendar.intimacies, value: String(m.intimacy) }] : []),
     ...(m.mood ? [{ label: t.calendar.topMood, value: t.mood[m.mood] }] : []),
   ];
@@ -109,7 +116,7 @@ function MonthPanel({ state, year, month, today }: { state: AppState; year: numb
   );
 }
 
-function Legend() {
+function Legend({ ovulation }: { ovulation: boolean }) {
   const t = useStrings();
   return (
     <View style={styles.legend}>
@@ -121,10 +128,12 @@ function Legend() {
         <View style={[styles.swatch, { borderWidth: 1.2, borderStyle: 'dashed', borderColor: colors.viola }]} />
         <Text style={styles.legendText}>{t.calendar.legendPredicted}</Text>
       </View>
-      <View style={styles.legendItem}>
-        <View style={[styles.swatch, { borderWidth: 1.2, borderColor: colors.ocra }]} />
-        <Text style={styles.legendText}>{t.calendar.legendOvulation}</Text>
-      </View>
+      {ovulation ? (
+        <View style={styles.legendItem}>
+          <View style={[styles.swatch, { borderWidth: 1.2, borderColor: colors.ocra }]} />
+          <Text style={styles.legendText}>{t.calendar.legendOvulation}</Text>
+        </View>
+      ) : null}
       <View style={styles.legendItem}>
         <View style={styles.legendDot} />
         <Text style={styles.legendText}>{t.calendar.legendIntimacy}</Text>
@@ -162,6 +171,7 @@ function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, updat
   const t = useStrings();
   const future = compareDates(date, today) > 0;
   const info = dayState(state, date, today);
+  const plan = future ? forecast(state, date, today) : null;
   const log = state.days.find((d) => d.date === date);
   const cycle = state.cycles.find((c) => c.start === date);
   // la fine si segna nei primi 12 giorni del ciclo, anche oltre la durata stimata
@@ -174,12 +184,29 @@ function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, updat
         <View style={styles.grab} />
       </Pressable>
       <Text style={styles.sheetTitle}>{t.sheetDate(date)}</Text>
-      <View style={[styles.row, styles.rowFirst]}>
+      {future && info && !plan ? <Text style={styles.far}>{t.calendar.tooFar}</Text> : null}
+      <View style={[styles.row, styles.rowFirst, future && info && !plan ? { display: 'none' } : null]}>
         <Text style={styles.rowLabel}>{t.calendar.phase}</Text>
         <Text style={{ color: colors.ocra, fontFamily: fonts.ui, fontSize: 15.5 }}>
           {!info ? '—' : future ? t.calendar.predictedPlant(t.plants[info.phase]) : t.plants[info.phase]}
         </Text>
       </View>
+      {plan ? (
+        <>
+          <View style={styles.row} accessible accessibilityLabel={t.today.thermometer(t.band[plan.band])} testID="plan-thermometer">
+            <Text style={styles.rowLabel}>{t.calendar.thermometer}</Text>
+            <Seeds level={plan.seed} />
+          </View>
+          <View style={styles.row} accessible>
+            <Text style={styles.rowLabel}>{t.calendar.periodChance}</Text>
+            <Text style={styles.rowValue}>{Math.round(plan.periodChance * 100)}%</Text>
+          </View>
+          <View style={styles.row} accessible testID="plan-confidence">
+            <Text style={styles.rowLabel}>{t.calendar.confidence}</Text>
+            <Text style={styles.rowValue}>{t.calendar.confidenceLevel[plan.confidence]}</Text>
+          </View>
+        </>
+      ) : null}
       {future ? null : (
         <>
           <View style={styles.row}>
@@ -267,6 +294,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.divider,
     minHeight: 48,
   },
+  far: { fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 22, color: colors.muto, marginTop: 8 },
   rowFirst: { borderTopWidth: 0, marginTop: 6 },
   rowLabel: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.muto, marginRight: 12 },
   rowValue: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.osso },

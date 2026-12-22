@@ -37,7 +37,9 @@ export default function NotesScreen() {
     () => () => {
       const d = latest.current;
       const s = stateRef.current;
-      if (NOTE_FIELDS.some((field) => s.notes[field] !== d[field])) update((st) => updateNotes(st, d));
+      // solo i campi di testo: date, consigli e idee si salvano per conto loro
+      const patch = Object.fromEntries(NOTE_FIELDS.map((field) => [field, d[field]]));
+      if (NOTE_FIELDS.some((field) => s.notes[field] !== d[field])) update((st) => updateNotes(st, patch));
     },
     [update],
   );

@@ -65,6 +65,7 @@ const sample: AppState = {
     { tipId: 'cocc-03', date: '2026-12-06', vote: 1 },
     { tipId: 'picc-01', date: '2026-12-17', vote: -1 },
   ],
+  done: [{ tipId: 'cocc-03', date: '2026-12-06' }],
   settings: { ...DEFAULT_SETTINGS, onboarded: true, notificationHour: 21, discreet: true },
   notes: {
     food: 'il sushi',
@@ -72,6 +73,8 @@ const sample: AppState = {
     cheer: 'una passeggiata al mare',
     supplies: 'tisane, cioccolato fondente',
     dates: [{ label: 'Il suo compleanno', date: '03-14' }],
+    tips: [{ id: 'mio-1', text: 'Portala a ballare.', band: 3, added: '2026-12-10' }],
+    gifts: [{ text: 'un corso di ceramica', added: '2026-12-01', given: true }],
   },
 };
 

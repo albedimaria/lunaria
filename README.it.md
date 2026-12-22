@@ -42,21 +42,24 @@ Dopo l'installazione puoi togliere il permesso al browser: Impostazioni → App 
 ## Funzioni
 
 - **Oggi:** un quadrante con un seme per ogni giorno del ciclo intorno alla pianta della fase, il termometro nella riga in alto e il consiglio del giorno, che puoi votare, con il motivo legato alla fase. Seguono i prossimi tre giorni. Tocca il nome della pianta per la spiegazione della fase. Dalla barra in basso segni ciclo, rapporto e umore.
-- **Calendario:** cicli segnati, ovulazione, rapporti, segnali e un'emoji dell'umore per ogni giorno, con il riepilogo del mese sotto la griglia. I giorni previsti sfumano secondo la probabilità. Tieni premuto un giorno per segnare o togliere un rapporto.
+- **Calendario:** cicli segnati, ovulazione, rapporti, segnali e un'emoji dell'umore per ogni giorno, con il riepilogo del mese sotto la griglia. I giorni previsti sfumano secondo la probabilità. Tieni premuto un giorno per segnare o togliere un rapporto. Tocca un giorno futuro, fino a 180 giorni, per vedere fase, termometro, probabilità del ciclo e affidabilità della previsione. Il riepilogo del mese suggerisce i giorni migliori per un'uscita.
 - **Lei:** le tue note su di lei (cibo, fiori, cosa la tira su, scorte, date importanti), ciò che l'app ha notato, le statistiche e lo storico. Alcuni consigli usano le note, quando ci sono.
+- **Consigli tuoi:** li scrivi e scegli la fascia del termometro. Entrano nella raccolta dal giorno dopo. Se segni un consiglio come fatto, l'app mostra l'umore del giorno seguente. Con dati sufficienti confronta quei giorni con gli altri, come semplice conteggio.
+- **Idee regalo:** annoti ciò che lei nomina. Le idee ricompaiono in Oggi tre settimane prima di una data importante.
 - **Segnali:** dolori, mal di testa, stanchezza, sonno agitato e gonfiore, nel foglio dell'umore e in quello del giorno.
 - **Cosa ho notato:** regolarità del ciclo, durata della mestruazione, umore ricorrente in ogni fase e cicli più lunghi o più corti del solito. Con pochi dati la sezione resta vuota.
 - **Statistiche:** un grafico con la durata di ogni ciclo, i giorni di mestruazione e la media.
-- **Storico:** tutti i cicli in elenco, oppure un anno intero a colpo d'occhio.
+- **Storico:** tutti i cicli in elenco, con lo scarto in giorni dalla previsione, oppure un anno intero a colpo d'occhio.
 - **Previsione:** una media pesata degli ultimi 8 cicli, con un margine stimato dai tuoi dati. Senza storico assume 28 giorni, 5 dei quali di mestruazione. Colloca l'ovulazione 14 giorni prima del ciclo successivo e mostra la finestra fertile a titolo informativo.
+- **Contraccettivo ormonale:** un'opzione nelle Impostazioni che toglie ovulazione e fasi. Il termometro segue allora gli umori segnati.
 - **Termometro:** ogni fase ha un valore di partenza. Dopo 3 cicli completi l'app segue gli umori segnati, per posizione nel ciclo e giorno della settimana.
 - **Consigli:** una raccolta fissa, divisa per fascia del termometro e fase, con alcuni consigli per il sabato e la domenica. Quelli votati come utili tornano più spesso, gli altri meno.
-- **Notifiche:** locali, al massimo 3 a settimana, pianificate per 45 giorni e consegnate all'ora che scegli. Riguardano il cambio di fascia, il ciclo in arrivo tra 2 giorni con le scorte delle tue note, il ritardo con il pulsante «È iniziato» e una data importante tra 3 giorni. Il testo non cita mai il giorno del ciclo o la fase. Nelle Impostazioni trovi la versione discreta e la notifica giornaliera, entrambe spente all'inizio.
+- **Notifiche:** locali, al massimo 3 a settimana, pianificate per 45 giorni e consegnate all'ora che scegli. Riguardano il cambio di fascia, il ciclo in arrivo tra 2 giorni con le scorte delle tue note, il ritardo con il pulsante «È iniziato», una data importante tra 3 giorni e le idee regalo 14 giorni prima di una data. Il testo non cita mai il giorno del ciclo o la fase. Nelle Impostazioni trovi la versione discreta e la notifica giornaliera, entrambe spente all'inizio.
 - **Sblocco con impronta:** facoltativo, spento all'inizio.
 - **Widget:** una versione ridotta del quadrante con consiglio e termometro, in formato quadrato o su una riga 4×1.
 - **Lingue:** italiano, inglese e spagnolo. La scelta automatica segue il fuso orario (Italia e Paesi di lingua spagnola), poi la lingua del telefono, poi l'inglese. Non usa la posizione e non chiede permessi.
 
-Fuori dal progetto: modalità per la partner, sincronizzazione, diario dettagliato dei sintomi, temperatura basale, contraccezione, iOS e Play Store.
+Fuori dal progetto: modalità per la partner, sincronizzazione, diario dettagliato dei sintomi, temperatura basale, iOS e Play Store.
 
 ## Aspetto
 

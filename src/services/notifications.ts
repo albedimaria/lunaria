@@ -18,7 +18,7 @@ const MOOD_ACTIONS: readonly Mood[] = ['stanca', 'serena', 'affettuosa'];
 
 /** Lingua con cui sono stati registrati i pulsanti; null prima della prima volta. */
 let configured: Language | null = null;
-const PLAN_ID = /^(date|late|arriving|band|daily)-/;
+const PLAN_ID = /^(date|gift|late|arriving|band|daily)-/;
 
 /** Canale, azioni e comportamento in primo piano. Si ripete solo se cambia la lingua dei pulsanti. */
 export async function configureNotifications(settings: Pick<Settings, 'language'>): Promise<void> {

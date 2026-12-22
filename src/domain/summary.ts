@@ -1,6 +1,6 @@
 import { daysUntilNext, predict, type Prediction } from './cycle';
 import type { ISODate } from './date';
-import { pickTip } from './tips';
+import { pickTip, withCustomTips } from './tips';
 import { dayState, type DayState } from './today';
 import type { AppState, Tip } from './types';
 
@@ -18,9 +18,9 @@ export function summarize(state: AppState, today: ISODate, tips: readonly Tip[])
   const day = dayState(state, today, today, prediction);
   const tip = day
     ? pickTip({
-        tips,
+        tips: withCustomTips(tips, state.notes, today),
         band: day.reading.band,
-        phase: day.phase,
+        phase: state.settings.hormonal && day.phase !== 'mestruale' ? null : day.phase,
         date: today,
         // i voti di oggi non cambiano il consiglio già mostrato
         votes: state.votes.filter((v) => v.date < today),

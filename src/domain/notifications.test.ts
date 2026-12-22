@@ -10,6 +10,7 @@ function state(starts: string[], settings: Partial<Settings> = {}): AppState {
     cycles: starts.map((start) => ({ start, end: null })),
     days: [],
     votes: [],
+    done: [],
     settings: { ...DEFAULT_SETTINGS, onboarded: true, ...settings },
     notes: EMPTY_NOTES,
   };

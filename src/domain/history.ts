@@ -1,5 +1,6 @@
 import { compareDates, diffDays, type ISODate } from './date';
 import { sortCycles } from './cycle';
+import { predictionErrors } from './accuracy';
 import { cycleAnomalies, cycleStats } from './insights';
 import { monthGrid } from './calendar';
 import { MOODS, type AppState, type Mood, type Signal } from './types';
@@ -20,6 +21,8 @@ export interface CycleEntry {
   signals: Partial<Record<Signal, number>>;
   /** Durata molto diversa dai cicli precedenti. */
   anomaly: 'long' | 'short' | null;
+  /** Di quanti giorni l'inizio è arrivato dopo (+) o prima (−) del previsto; null se non c'era una previsione. */
+  error: number | null;
 }
 
 /** Tutti i cicli iniziati entro oggi, dal più recente. */
@@ -28,6 +31,7 @@ export function cycleHistory(state: AppState, today: ISODate): CycleEntry[] {
   const stats = cycleStats(state, 1000);
   const flags = cycleAnomalies(stats);
   const anomalyByStart = new Map(stats.map((s, i) => [s.start, flags[i]]));
+  const errors = new Map(predictionErrors(sorted).map((e) => [e.start, e.error]));
   const out: CycleEntry[] = [];
   for (let i = 0; i < sorted.length; i++) {
     const c = sorted[i];
@@ -64,6 +68,7 @@ export function cycleHistory(state: AppState, today: ISODate): CycleEntry[] {
       topMood,
       signals,
       anomaly: anomalyByStart.get(c.start) ?? null,
+      error: errors.get(c.start) ?? null,
     });
   }
   return out.reverse();

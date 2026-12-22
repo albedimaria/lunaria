@@ -138,7 +138,7 @@ describe('notifiche nelle altre lingue', () => {
 
   test.each(['en', 'es'] as const)('%s: una frase, senza giorno del ciclo, fase o pianta', (l) => {
     const { notifications: n, plants } = STRINGS[l];
-    const all = [...Object.values(n.band).flat(), ...n.arriving, n.arrivingWithSupplies, n.lateFirst, ...n.late, n.dateSoon, n.discreet];
+    const all = [...Object.values(n.band).flat(), ...n.arriving, n.arrivingWithSupplies, n.lateFirst, ...n.late, n.dateSoon, n.giftSoon, n.discreet];
     for (const body of all) {
       expect(body).not.toMatch(FORBIDDEN[l]);
       for (const p of Object.values(plants)) expect(body.toLowerCase()).not.toContain(p.toLowerCase());

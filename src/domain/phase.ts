@@ -16,10 +16,12 @@ export function cycleDay(start: ISODate, date: ISODate): number {
  * Fase per un giorno del ciclo.
  * Ordine di precedenza: mestruazione, ovulazione, premestruale, follicolare, luteale.
  * Oltre la durata prevista (ritardo) resta premestruale.
+ * Con un contraccettivo ormonale non c'è ovulazione: fuori dalla mestruazione vale sempre 'follicolare'.
  */
-export function phaseForDay(day: number, cycleLength: number, periodLength: number): Phase {
+export function phaseForDay(day: number, cycleLength: number, periodLength: number, hormonal = false): Phase {
   if (day < 1) throw new RangeError(`giorno del ciclo non valido: ${day}`);
   if (day <= periodLength) return 'mestruale';
+  if (hormonal) return 'follicolare';
   if (day > cycleLength) return 'premestruale';
   const ov = ovulationDay(cycleLength);
   if (Math.abs(day - ov) <= OVULATION_MARGIN) return 'ovulazione';

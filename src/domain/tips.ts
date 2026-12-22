@@ -32,23 +32,33 @@ export function seeded(seed: string): number {
 
 /** Quanto pesa un consiglio del weekend il sabato e la domenica, rispetto agli altri. */
 export const WEEKEND_BOOST = 3;
+/** Quanto pesa un consiglio scritto dall'utente: la raccolta ne ha una ventina per fascia, il suo deve uscire. */
+export const CUSTOM_BOOST = 3;
+export const CUSTOM_PREFIX = 'mio-';
+
+/** La raccolta insieme ai consigli dell'utente aggiunti prima di oggi. */
+export function withCustomTips(tips: readonly Tip[], notes: Notes, today: ISODate): Tip[] {
+  const mine = notes.tips.filter((t) => t.added < today).map(({ id, text, band }): Tip => ({ id, text, band }));
+  return [...tips, ...mine];
+}
 
 export function isWeekend(date: ISODate): boolean {
   return weekdayMon0(date) >= 5;
 }
 
 /** Consigli adatti a fascia e fase; quelli del weekend solo il sabato e la domenica. */
-export function candidates(tips: readonly Tip[], band: Band, phase: Phase, date?: ISODate): Tip[] {
+/** `phase` null: le fasi non valgono, restano i consigli adatti a qualunque giorno. */
+export function candidates(tips: readonly Tip[], band: Band, phase: Phase | null, date?: ISODate): Tip[] {
   const weekend = date ? isWeekend(date) : false;
   const inBand = tips.filter((t) => t.band === band && (!t.weekend || weekend));
-  const withPhase = inBand.filter((t) => !t.phases || t.phases.includes(phase));
+  const withPhase = inBand.filter((t) => !t.phases || (phase !== null && t.phases.includes(phase)));
   return withPhase.length ? withPhase : inBand;
 }
 
 export interface PickInput {
   tips: readonly Tip[];
   band: Band;
-  phase: Phase;
+  phase: Phase | null;
   date: ISODate;
   votes: readonly TipVote[];
   /** Consigli mostrati di recente, da evitare se possibile. */
@@ -62,14 +72,19 @@ export function pickTip({ tips, band, phase, date, votes, recent = [] }: PickInp
   if (fresh.length) pool = fresh;
   if (!pool.length) return null;
   const net = netVotes(votes);
-  const weights = pool.map((t) => voteWeight(net.get(t.id) ?? 0) * (t.weekend ? WEEKEND_BOOST : 1));
-  const total = weights.reduce((s, w) => s + w, 0);
-  let r = seeded(`${date}:${band}`) * total;
-  for (let i = 0; i < pool.length; i++) {
-    r -= weights[i];
-    if (r < 0) return pool[i];
+  const weight = (t: Tip) => voteWeight(net.get(t.id) ?? 0) * (t.weekend ? WEEKEND_BOOST : 1) * (t.id.startsWith(CUSTOM_PREFIX) ? CUSTOM_BOOST : 1);
+  // Ogni consiglio ha un punteggio suo, che non dipende dagli altri: vince il più basso, con
+  // probabilità proporzionale al peso. Così togliere un consiglio non cambia quello di oggi.
+  let best: Tip | null = null;
+  let lowest = Infinity;
+  for (const t of pool) {
+    const score = -Math.log(1 - seeded(`${date}:${band}:${t.id}`)) / weight(t);
+    if (score < lowest) {
+      best = t;
+      lowest = score;
+    }
   }
-  return pool[pool.length - 1];
+  return best;
 }
 
 /** Testo da mostrare: la variante con la nota se lei ha quella nota, altrimenti il testo generico. */

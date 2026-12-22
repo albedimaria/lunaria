@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { upcomingDates } from '../../src/domain/anniversary';
+import { averageError } from '../../src/domain/accuracy';
 import { cycleStats, insights, sampleSpread } from '../../src/domain/insights';
 import { NOTE_FIELDS } from '../../src/domain/types';
 import { useApp } from '../../src/state/AppProvider';
@@ -18,6 +19,7 @@ export default function HerScreen() {
   const t = useStrings();
   const { state, today } = useApp();
   const noticed = useMemo(() => insights(state, today), [state, today]);
+  const error = useMemo(() => averageError(state.cycles), [state.cycles]);
   const stats = useMemo(() => cycleStats(state), [state]);
   const dates = useMemo(() => upcomingDates(state.notes.dates, today).slice(0, 3), [state.notes.dates, today]);
   const written = NOTE_FIELDS.map((f) => state.notes[f]).filter(Boolean);
@@ -37,6 +39,10 @@ export default function HerScreen() {
             onPress={() => router.push('/notes')}
             testID="open-notes"
           />
+          <View style={styles.rule} />
+          <Row label={t.her.tips} note={t.her.tipsNote} chevron onPress={() => router.push('/tips')} testID="open-tips" />
+          <View style={styles.rule} />
+          <Row label={t.her.gifts} note={t.her.giftsNote} chevron onPress={() => router.push('/gifts')} testID="open-gifts" />
           <View style={styles.rule} />
           <Row label={t.her.history} chevron onPress={() => router.push('/history')} testID="open-history" />
         </View>
@@ -78,6 +84,7 @@ export default function HerScreen() {
             <ValueRow label={t.her.average} value={t.common.days(average(lengths))} />
             {lengths.length >= 2 ? <ValueRow label={t.her.spread} value={`± ${t.common.days(Math.round(sampleSpread(lengths)))}`} /> : null}
             <ValueRow label={t.her.range} value={t.her.rangeValue(Math.min(...lengths), Math.max(...lengths))} />
+            {error !== null ? <ValueRow label={t.her.forecastError} value={t.her.onAverage(error)} /> : null}
             {periods.length ? <ValueRow label={t.her.period} value={t.her.onAverage(average(periods))} /> : null}
           </Section>
         )}

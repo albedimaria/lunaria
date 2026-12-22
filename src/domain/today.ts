@@ -2,7 +2,7 @@ import { compareDates, diffDays, type ISODate } from './date';
 import { cycleContaining, predict, projectedStarts, type Prediction } from './cycle';
 import { cycleDay, phaseForDay } from './phase';
 import { personalReading, type Reading } from './thermometer';
-import type { AppState, Phase } from './types';
+import type { AppState, Phase, Settings } from './types';
 
 export interface DayState {
   date: ISODate;
@@ -21,7 +21,7 @@ export interface DayState {
  * quelli dopo i cicli previsti. Null se il giorno precede ogni dato.
  */
 export function dayState(
-  state: Pick<AppState, 'cycles' | 'days'>,
+  state: Pick<AppState, 'cycles' | 'days'> & { settings?: Pick<Settings, 'hormonal'> },
   date: ISODate,
   today: ISODate,
   prediction: Prediction = predict(state.cycles, today),
@@ -48,7 +48,8 @@ export function dayState(
     }
   }
   const day = cycleDay(start, date);
-  const phase = phaseForDay(day, prediction.cycleLength, periodLength);
+  const hormonal = state.settings?.hormonal ?? false;
+  const phase = phaseForDay(day, prediction.cycleLength, periodLength, hormonal);
   const r = personalReading({
     cycles: state.cycles,
     days: state.days,
@@ -57,6 +58,7 @@ export function dayState(
     date,
     cycleLength: prediction.cycleLength,
     periodLength,
+    hormonal,
   });
   return {
     date,
