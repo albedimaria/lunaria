@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { endPeriod, removeCycle, startCycle, toggleIntimacy, toggleSignal } from '../domain/actions';
 import { monthGrid } from '../domain/calendar';
@@ -23,14 +23,23 @@ interface Props {
   state: AppState;
   today: ISODate;
   update: (f: (s: AppState) => AppState) => void | Promise<void>;
+  /** Giorno da mostrare aperto all'arrivo; `at` distingue due richieste dello stesso giorno. */
+  open?: { day: ISODate; at: string };
 }
 
 /** Il mese con ciclo, ovulazione, rapporti e umori; il foglio del giorno sotto. */
-export function CalendarView({ state, today, update }: Props) {
+export function CalendarView({ state, today, update, open }: Props) {
   const t = useStrings();
   const [{ year, month }, setYm] = useState(monthOf(today));
   const [selected, setSelected] = useState<ISODate | null>(null);
   const [moodOpen, setMoodOpen] = useState(false);
+  const openDay = open?.day;
+  const openAt = open?.at;
+  useEffect(() => {
+    if (!openDay) return;
+    setYm(monthOf(openDay));
+    setSelected(openDay);
+  }, [openDay, openAt]);
   const cells = useMemo(() => monthGrid(state, year, month, today), [state, year, month, today]);
 
   const toggleIntimacyOn = (date: ISODate) => {

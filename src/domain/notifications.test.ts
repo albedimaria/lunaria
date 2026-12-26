@@ -11,7 +11,8 @@ function state(starts: string[], settings: Partial<Settings> = {}): AppState {
     days: [],
     votes: [],
     done: [],
-    settings: { ...DEFAULT_SETTINGS, onboarded: true, ...settings },
+    // la luna piena ha i suoi test in fondo: qui resta spenta, per non entrare negli altri conteggi
+    settings: { ...DEFAULT_SETTINGS, onboarded: true, notifyMoon: false, ...settings },
     notes: EMPTY_NOTES,
   };
 }
@@ -157,5 +158,36 @@ describe('piano delle notifiche', () => {
   test("all'ora scelta", () => {
     const ns = plan(state(['2026-12-01'], { notificationHour: 21 }), '2026-12-20');
     for (const n of ns) expect(n.hour).toBe(21);
+  });
+});
+
+describe('luna piena e scelta delle notifiche', () => {
+  test('tre giorni prima della luna piena, anche senza cicli', () => {
+    // luna piena il 3 marzo 2026
+    const ns = plan(state([], { notifyMoon: true }), '2026-02-20', 20);
+    expect(ns).toMatchObject([{ id: 'moon-2026-02-28', kind: 'moon', date: '2026-02-28', body: 'Tra tre giorni c’è la luna piena.' }]);
+  });
+
+  test('con una nota sulla luna piena, la notifica la riporta', () => {
+    const s = { ...state([], { notifyMoon: true }), notes: { ...EMPTY_NOTES, moon: { ...EMPTY_NOTES.moon, piena: 'dorme poco.' } } };
+    expect(plan(s, '2026-02-20', 20)[0].body).toBe('Tra tre giorni c’è la luna piena: dorme poco.');
+  });
+
+  test('nella versione discreta resta il testo unico', () => {
+    const ns = plan(state([], { notifyMoon: true, discreet: true }), '2026-02-20', 20);
+    expect(ns.map((n) => n.body)).toEqual([NOTIFICATION_LINES.discreet]);
+  });
+
+  test('ogni gruppo si spegne da solo', () => {
+    const notes = { ...EMPTY_NOTES, dates: [{ label: 'il suo compleanno', date: '12-24' }] };
+    const kinds = (settings: Partial<Settings>) =>
+      new Set(plan({ ...state(['2026-11-03', '2026-12-01'], { notifyMoon: true, ...settings }), notes }, '2026-12-17').map((n) => n.kind));
+    const all = kinds({});
+    expect([...all].sort()).toEqual(['arriving', 'band', 'date', 'late', 'moon']);
+    expect(kinds({ notifyMoon: false }).has('moon')).toBe(false);
+    expect(kinds({ notifyDates: false }).has('date')).toBe(false);
+    expect(kinds({ notifyBand: false }).has('band')).toBe(false);
+    const noCycle = kinds({ notifyCycle: false });
+    expect(noCycle.has('arriving') || noCycle.has('late')).toBe(false);
   });
 });

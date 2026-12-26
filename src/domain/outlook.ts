@@ -1,5 +1,6 @@
 import { addDays, type ISODate } from './date';
 import { periodChance, predict } from './cycle';
+import { moonOn } from './moon';
 import { seedLevel } from './thermometer';
 import { dayState } from './today';
 import type { AppState, Band, Phase } from './types';
@@ -17,6 +18,13 @@ export interface OutlookDay {
   phaseStarts: boolean;
   /** È l'inizio previsto del prossimo ciclo. */
   cycleStarts: boolean;
+  /** Quel giorno la luna è piena o nuova. */
+  moon: 'piena' | 'nuova' | null;
+}
+
+function fullOrNew(date: ISODate): 'piena' | 'nuova' | null {
+  const { phase } = moonOn(date);
+  return phase === 'piena' || phase === 'nuova' ? phase : null;
 }
 
 /** I prossimi `count` giorni dopo oggi, per organizzarsi in anticipo. Vuoto senza cicli. */
@@ -39,6 +47,7 @@ export function outlook(state: AppState, today: ISODate, count = 3): OutlookDay[
       periodChance: s.phase === 'mestruale' && !s.projected ? 1 : periodChance(prediction, today, date),
       phaseStarts: s.phase !== prev.phase,
       cycleStarts,
+      moon: fullOrNew(date),
     });
     prev = s;
   }

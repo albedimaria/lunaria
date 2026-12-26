@@ -15,10 +15,16 @@ interface Props {
   dimmed?: boolean;
   /** Tocco sulla tavola: apre la scheda della pianta. */
   onPressPlant?: () => void;
+  /** Tocco su un seme di oggi o del passato: riceve il giorno del ciclo. */
+  onPressDay?: (day: number) => void;
 }
 
+/** L'anello dei semi in unità del quadrante: chi tocca qui dentro sceglie un giorno. */
+const RING_FROM = 122;
+const RING_TO = 172;
+
 /** Il ciclo come un quadrante: un seme per giorno dall'alto in senso orario, la pianta della fase in mezzo. */
-export function CycleDial({ days, phase, size, dimmed = false, onPressPlant }: Props) {
+export function CycleDial({ days, phase, size, dimmed = false, onPressPlant, onPressDay }: Props) {
   const t = useStrings();
   const { source, ratio } = PLANT_PLATE[phase];
   const { width, height } = plateSize(size, ratio);
@@ -58,13 +64,25 @@ export function CycleDial({ days, phase, size, dimmed = false, onPressPlant }: P
           </SvgText>
         ) : null}
       </Svg>
-      {onPressPlant ? (
+      {onPressPlant || onPressDay ? (
         <Pressable
-          onPress={onPressPlant}
+          onPress={(e) => {
+            // il tocco è misurato in unità del quadrante, dal centro
+            const unit = DIAL_BOX / size;
+            const x = e.nativeEvent.locationX * unit - DIAL_BOX / 2;
+            const y = e.nativeEvent.locationY * unit - DIAL_BOX / 2;
+            const reach = Math.hypot(x, y);
+            if (reach < RING_FROM) return onPressPlant?.();
+            if (reach > RING_TO || !onPressDay) return;
+            // i semi partono dall'alto e girano in senso orario
+            const turn = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1;
+            const day = days[Math.round(turn * days.length) % days.length];
+            if (day.when !== 'future') onPressDay(day.day);
+          }}
           testID="open-plant"
           accessibilityElementsHidden
           importantForAccessibility="no"
-          style={{ position: 'absolute', width, height, left: (size - width) / 2, top: (size - height) / 2 }}
+          style={StyleSheet.absoluteFill}
         />
       ) : null}
     </View>

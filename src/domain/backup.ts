@@ -1,5 +1,6 @@
 import { compareDates, isISODate } from './date';
 import { isLanguageSetting } from './language';
+import { MOON_PHASES } from './moon';
 import {
   DEFAULT_SETTINGS,
   MOODS,
@@ -12,6 +13,7 @@ import {
   type TipDone,
   type Cycle,
   type DayLog,
+  EMPTY_MOON_NOTES,
   EMPTY_NOTES,
   type ImportantDate,
   type Mood,
@@ -27,6 +29,7 @@ export const BACKUP_FORMAT = 'lunaria-backup';
  * 2: aggiunge le note su di lei. 3: aggiunge i segnali osservati nei giorni.
  * 4: aggiunge i consigli dell'utente, le idee regalo e i consigli seguiti.
  * I backup delle versioni precedenti restano importabili.
+ * Le note sulla luna e la scelta delle notifiche sono campi facoltativi: la versione non cambia.
  */
 export const BACKUP_VERSION = 4;
 /** Lunghezza massima di una nota. */
@@ -126,6 +129,8 @@ export function normalizeNotes(notes: Notes | undefined): Notes {
     .filter((x) => x.text);
   out.gifts = firstBy((n.gifts ?? []).map((g) => ({ text: g.text.trim().slice(0, MAX_NOTE_LENGTH), added: g.added, given: g.given })), (g) => g.text.toLowerCase())
     .filter((g) => g.text);
+  out.moon = { ...EMPTY_MOON_NOTES };
+  for (const phase of MOON_PHASES) out.moon[phase] = (n.moon?.[phase] ?? '').trim().slice(0, MAX_NOTE_LENGTH);
   return out;
 }
 
@@ -231,6 +236,16 @@ function parseNotes(x: unknown): Notes {
     if (typeof og.text !== 'string' || !isISODate(og.added)) fail('note');
     return { text: og.text, added: og.added, given: og.given === true };
   });
+  if (o.moon !== undefined) {
+    const om = asObject(o.moon, 'note');
+    out.moon = { ...EMPTY_MOON_NOTES };
+    for (const phase of MOON_PHASES) {
+      const v = om[phase];
+      if (v === undefined) continue;
+      if (typeof v !== 'string') fail('note');
+      out.moon[phase] = v;
+    }
+  }
   return out;
 }
 

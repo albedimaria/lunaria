@@ -1,5 +1,6 @@
 import type { BackupErrorCode } from '../domain/backup';
 import type { Insight } from '../domain/insights';
+import type { MoonPhase } from '../domain/moon';
 import type { Mood, Phase, Signal } from '../domain/types';
 import { makeDates } from './dates';
 import type { Strings } from './it';
@@ -251,6 +252,8 @@ export const es: Strings = {
     late: ['El periodo sigue retrasado.'],
     dateSoon: 'En tres días: {nota}.',
     giftSoon: 'En dos semanas, {nota}: revisa las ideas de regalo.',
+    moonSoon: 'En tres días hay luna llena.',
+    moonSoonWithNote: 'En tres días hay luna llena: {nota}.',
     discreet: 'Nueva actualización',
     joinLabels: (labels) => {
       if (labels.length < 2) return labels.join('');
@@ -472,6 +475,11 @@ export const es: Strings = {
     discreetNote: 'Muestra solo «Nueva actualización».',
     daily: 'Notificación diaria',
     dailyNote: 'Una frase al día, además de las otras.',
+    notifyCycle: 'Periodo cercano y retraso',
+    notifyBand: 'Cambio del termómetro',
+    notifyDates: 'Fechas importantes y regalos',
+    notifyMoon: 'Luna llena',
+    notifyMoonNote: 'Tres días antes.',
     forecast: 'Pronóstico',
     hormonal: 'Anticonceptivo hormonal',
     hormonalNote: 'Quita la ovulación y las fases: el termómetro sigue los ánimos registrados.',
@@ -509,6 +517,48 @@ export const es: Strings = {
     restoreInvalid: 'No se pudo leer la copia',
     testFailed: 'Notificación no enviada',
     permissionDenied: 'Lunaria no tiene permiso para enviar notificaciones.',
+  },
+
+  moon: {
+    title: 'Luna',
+    phase: { nuova: 'Luna nueva', crescente: 'Luna creciente', piena: 'Luna llena', calante: 'Luna menguante' } as Record<MoonPhase, string>,
+    /** Quanto manca alla prossima luna piena o nuova, da domani in poi. */
+    upcoming: (kind, n) => `${kind === 'piena' ? 'Llena' : 'Nueva'} ${n === 1 ? 'mañana' : `en ${days(n)}`}`,
+    lit: (percent) => `Iluminada al ${percent} %`,
+    nextFull: 'Próxima luna llena',
+    nextNew: 'Próxima luna nueva',
+    open: 'Abrir la ficha de la luna',
+    noteTitle: 'Tu nota',
+    traditionTitle: 'Según la tradición',
+    traditionNote: 'Son costumbres del calendario lunar campesino y la ciencia no las confirma.',
+    /** Usanze per fase. La prima riguarda i capelli e compare anche in Oggi. */
+    tradition: {
+      nuova: [
+        'El pelo y las plantas se dejan descansar.',
+        'Se aplazan siembras y trasiegos.',
+      ],
+      crescente: [
+        'El pelo cortado en estos días crece rápido.',
+        'Se siembran las hortalizas de hoja y de fruto.',
+        'Se hacen los injertos.',
+      ],
+      piena: [
+        'Un corte en este día deja el pelo más espeso.',
+        'Se recogen las hierbas aromáticas.',
+        'Se evita podar.',
+      ],
+      calante: [
+        'Un corte en estos días conserva la forma más tiempo.',
+        'Después de la depilación el vello crece más lento.',
+        'Se podan las plantas y se embotella el vino.',
+        'Se siembran papas, zanahorias y cebollas.',
+      ],
+    } as Record<MoonPhase, readonly string[]>,
+    notesRow: 'Notas sobre la luna',
+    notesIntro: 'Escribe qué pasa en cada fase. La nota aparece en la ficha de la luna.',
+    notePlaceholder: 'Escribe una nota',
+    /** Coda della riga letta ad alta voce nei prossimi giorni. */
+    outlook: (kind) => (kind === 'piena' ? ', luna llena' : ', luna nueva'),
   },
 
   widget: { empty: 'Registra el inicio del periodo para ver el consejo del día.' },

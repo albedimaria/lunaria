@@ -5,7 +5,9 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { giftReminder } from '../../src/domain/anniversary';
 import { endPeriod, hasIntimacy, isDone, removeCycle, startCycle, todayVote, toggleDone, toggleIntimacy, voteTip } from '../../src/domain/actions';
+import { addDays } from '../../src/domain/date';
 import { dialDays } from '../../src/domain/dial';
+import { moonSummary } from '../../src/domain/moon';
 import { outlook } from '../../src/domain/outlook';
 import { summarize } from '../../src/domain/summary';
 import { tipText } from '../../src/domain/tips';
@@ -15,6 +17,8 @@ import { capitalize } from '../../src/content/dates';
 import { CycleDial } from '../../src/ui/CycleDial';
 import { withDayEntry } from '../../src/ui/dayEdit';
 import { MoodSheet } from '../../src/ui/MoodSheet';
+import { MoonGlyph } from '../../src/ui/MoonGlyph';
+import { MoonSheet } from '../../src/ui/MoonSheet';
 import { OutlookRows } from '../../src/ui/OutlookRows';
 import { PhaseSheet } from '../../src/ui/PhaseSheet';
 import { Pill } from '../../src/ui/Pill';
@@ -35,6 +39,8 @@ export default function Today() {
   const [moodOpen, setMoodOpen] = useState(false);
   const [cycleOpen, setCycleOpen] = useState(false);
   const [phaseOpen, setPhaseOpen] = useState(false);
+  const [moonOpen, setMoonOpen] = useState(false);
+  const moon = useMemo(() => moonSummary(today), [today]);
   const next = useMemo(() => outlook(state, today), [state, today]);
   const gifts = useMemo(() => giftReminder(state.notes, today), [state.notes, today]);
   const { hormonal } = state.settings;
@@ -77,9 +83,12 @@ export default function Today() {
 
   const done = tip ? isDone(state, tip.id, today) : false;
   const vote = tip ? todayVote(state, tip.id, today) : null;
-  /** Sotto la prima schermata c'è altro: il titolo della sezione successiva deve spuntare. */
-  const more = !!tip || next.length > 0;
-  const first = viewport ? viewport - (more ? PEEK : 0) : 0;
+  /** Sotto la prima schermata c'è la luna: il suo titolo deve spuntare. */
+  const first = viewport ? viewport - PEEK : 0;
+  const moonNote = state.notes.moon[moon.phase];
+  /** Apre il calendario su un giorno del ciclo in corso. */
+  const openDay = (cycleDay: number) =>
+    router.navigate({ pathname: '/calendar', params: { day: addDays(day.cycleStart, cycleDay - 1), at: String(Date.now()) } });
   // Il quadrante prende lo spazio lasciato dai testi, così figura e consiglio stanno nella prima
   // schermata anche su un telefono basso o con i caratteri grandi. Prima della misura vale una stima.
   const room = first && copy ? first - copy - DIAL_GAPS : height * 0.38;
@@ -106,6 +115,7 @@ export default function Today() {
             size={dial}
             dimmed={moodOpen}
             onPressPlant={() => setPhaseOpen(true)}
+            onPressDay={openDay}
           />
           <View onLayout={(e) => setCopy(e.nativeEvent.layout.height)}>
             <Pressable
@@ -136,6 +146,57 @@ export default function Today() {
             ) : null}
           </View>
         </View>
+        <Pressable
+          onPress={() => setMoonOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`${t.moon.phase[moon.phase]}, ${t.moon.upcoming(moon.upcoming.kind, moon.upcoming.inDays)}`}
+          accessibilityHint={t.moon.open}
+          testID="open-moon"
+          style={({ pressed }) => [styles.block, pressed && { opacity: 0.7 }]}
+        >
+          <View style={styles.blockHead}>
+            <Text style={[styles.blockTitle, styles.blockTitleInRow]}>{t.moon.title}</Text>
+            <MoonGlyph lit={moon.lit} waxing={moon.waxing} size={20} />
+          </View>
+          <View style={styles.ask}>
+            <Text style={styles.question} testID="moon-phase">
+              {t.moon.phase[moon.phase]}
+            </Text>
+            <View style={styles.moonNext}>
+              <Text style={styles.giftDate}>{t.moon.upcoming(moon.upcoming.kind, moon.upcoming.inDays)}</Text>
+              <Icon name="chevron" size={14} color={colors.muto} />
+            </View>
+          </View>
+          {moonNote ? (
+            <Text style={[styles.moonLine, { color: colors.tipText }]} testID="moon-note">
+              {moonNote}
+            </Text>
+          ) : null}
+          <Text style={styles.moonLine} testID="moon-line">
+            {t.moon.tradition[moon.phase][0]}
+          </Text>
+        </Pressable>
+        {next.length ? (
+          <View style={styles.block}>
+            <Text style={styles.blockTitle} accessibilityRole="header">
+              {t.today.outlookTitle}
+            </Text>
+            <OutlookRows days={next} />
+          </View>
+        ) : null}
+        {gifts ? (
+          <Pressable onPress={() => router.push('/gifts')} accessibilityRole="button" testID="gift-reminder" style={styles.block}>
+            <Text style={styles.blockTitle}>{t.today.giftsTitle}</Text>
+            <Text style={[styles.giftDate, { marginBottom: 6 }]}>
+              {gifts.date.label}, {gifts.date.inDays === 0 ? t.her.today : gifts.date.inDays === 1 ? t.her.tomorrow : t.her.inDays(t.dayMonth(gifts.date.date), gifts.date.inDays)}
+            </Text>
+            {gifts.gifts.slice(0, 3).map((g) => (
+              <Text key={g.text} style={styles.question}>
+                {g.text}
+              </Text>
+            ))}
+          </Pressable>
+        ) : null}
         {tip ? (
           <View style={styles.block}>
             <Text style={styles.blockTitle} accessibilityRole="header">
@@ -174,27 +235,6 @@ export default function Today() {
             </View>
           </View>
         ) : null}
-        {gifts ? (
-          <Pressable onPress={() => router.push('/gifts')} accessibilityRole="button" testID="gift-reminder" style={styles.block}>
-            <Text style={styles.blockTitle}>{t.today.giftsTitle}</Text>
-            <Text style={styles.giftDate}>
-              {gifts.date.label}, {gifts.date.inDays === 0 ? t.her.today : gifts.date.inDays === 1 ? t.her.tomorrow : t.her.inDays(t.dayMonth(gifts.date.date), gifts.date.inDays)}
-            </Text>
-            {gifts.gifts.slice(0, 3).map((g) => (
-              <Text key={g.text} style={styles.question}>
-                {g.text}
-              </Text>
-            ))}
-          </Pressable>
-        ) : null}
-        {next.length ? (
-          <View style={styles.block}>
-            <Text style={styles.blockTitle} accessibilityRole="header">
-              {t.today.outlookTitle}
-            </Text>
-            <OutlookRows days={next} />
-          </View>
-        ) : null}
       </ScrollView>
       <View style={styles.bar}>
         <BarButton icon="drop" label={t.today.cycle} testID="quick-cycle" onPress={() => setCycleOpen(true)} />
@@ -227,6 +267,8 @@ export default function Today() {
           update((s) => withDayEntry(s, today, m, signals));
         }}
       />
+
+      <MoonSheet moon={moon} note={moonNote} visible={moonOpen} onClose={() => setMoonOpen(false)} />
 
       <PhaseSheet phase={day.phase} hormonal={hormonal} visible={phaseOpen} onClose={() => setPhaseOpen(false)} />
 
@@ -264,7 +306,18 @@ export default function Today() {
             />
           ) : null}
         </View>
-        <Text style={styles.sheetNote}>{t.today.otherDays}</Text>
+        <Pressable
+          onPress={() => {
+            setCycleOpen(false);
+            router.navigate('/calendar');
+          }}
+          accessibilityRole="link"
+          testID="cycle-other-days"
+          style={({ pressed }) => [styles.sheetLink, pressed && { opacity: 0.7 }]}
+        >
+          <Text style={styles.sheetNote}>{t.today.otherDays}</Text>
+          <Icon name="chevron" size={14} color={colors.muto} />
+        </Pressable>
       </Sheet>
     </SafeAreaView>
   );
@@ -354,9 +407,13 @@ const styles = StyleSheet.create({
   why: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 21, color: colors.muto, marginTop: 8 },
   block: { marginHorizontal: MARGIN, paddingTop: 14, paddingBottom: 26, borderTopWidth: 1, borderTopColor: colors.filo },
   blockTitle: { fontFamily: fonts.fellSC, fontSize: 18, lineHeight: 24, color: colors.ocra, letterSpacing: 0.6, marginBottom: 8 },
+  blockHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  blockTitleInRow: { marginBottom: 0 },
+  moonNext: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  moonLine: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 21, color: colors.muto, marginTop: 4 },
   ask: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 },
   askGap: { marginBottom: 12 },
-  giftDate: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 21, color: colors.muto, marginBottom: 6 },
+  giftDate: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 21, color: colors.muto },
   question: { fontFamily: fonts.ui, fontSize: 16.5, lineHeight: 23, color: colors.osso },
   choice: { flexDirection: 'row', borderWidth: 1, borderColor: colors.filo, borderRadius: 24, padding: 3 },
   choiceBtn: { minWidth: 60, minHeight: 42, paddingHorizontal: 14, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
@@ -380,5 +437,6 @@ const styles = StyleSheet.create({
   bigText: { fontFamily: fonts.ui, fontSize: 18, color: colors.ink },
   sheetTitle: { fontFamily: fonts.fell, fontSize: 26, color: colors.osso, marginTop: 4 },
   sheetActions: { gap: 10, marginTop: 16 },
-  sheetNote: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.muto, marginTop: 14 },
+  sheetLink: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, marginTop: 6 },
+  sheetNote: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.muto },
 });

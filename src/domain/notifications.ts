@@ -1,11 +1,12 @@
 import { dateNotices, GIFT_NOTICE_DAYS } from './anniversary';
 import { addDays, compareDates, diffDays, type ISODate } from './date';
 import { predict } from './cycle';
+import { FULL_MOON_NOTICE_DAYS, fullMoonsBetween } from './moon';
 import { seeded } from './tips';
 import { dayState } from './today';
 import type { AppState, Band } from './types';
 
-export type NotificationKind = 'date' | 'gift' | 'late' | 'arriving' | 'band' | 'daily';
+export type NotificationKind = 'date' | 'moon' | 'gift' | 'late' | 'arriving' | 'band' | 'daily';
 
 export interface NotificationLines {
   /** Frasi per l'arrivo in una nuova fascia del termometro. */
@@ -22,6 +23,10 @@ export interface NotificationLines {
   dateSoon: string;
   /** Due settimane prima, quando ci sono idee regalo: non le nomina, il telefono può vederlo anche lei. */
   giftSoon: string;
+  /** Tre giorni prima della luna piena. */
+  moonSoon: string;
+  /** Come sopra, quando c'è una nota sulla luna piena: `{nota}` prende il testo. */
+  moonSoonWithNote: string;
   /** Unisce i nomi di più date che cadono lo stesso giorno: «a e b». */
   joinLabels: (labels: string[]) => string;
   /** Testo unico della versione discreta. */
@@ -48,7 +53,7 @@ const LATE_EVERY = 3;
 /** Oltre questi promemoria di ritardo si tace, finché l'app non viene riaperta. */
 export const MAX_LATE = 4;
 
-const PRIORITY: Record<NotificationKind, number> = { date: 0, late: 1, gift: 2, arriving: 3, band: 4, daily: 5 };
+const PRIORITY: Record<NotificationKind, number> = { date: 0, moon: 1, late: 2, gift: 3, arriving: 4, band: 5, daily: 6 };
 
 function pick(lines: readonly string[], seed: string): string {
   return lines[Math.floor(seeded(seed) * lines.length)];
@@ -102,11 +107,20 @@ export function planNotifications(
   const out: PlannedNotification[] = [];
 
   // Date importanti: non dipendono dal ciclo.
-  for (const n of dateNotices(state.notes.dates, today, last)) {
+  for (const n of settings.notifyDates ? dateNotices(state.notes.dates, today, last) : []) {
     out.push(make('date', n.on, lines.dateSoon.replace('{nota}', () => lines.joinLabels(n.labels))));
   }
 
-  if (state.notes.gifts.some((g) => !g.given)) {
+  // Luna piena: nemmeno lei dipende dal ciclo.
+  if (settings.notifyMoon) {
+    const note = state.notes.moon.piena.trim().replace(/\.+$/, '');
+    const body = note ? lines.moonSoonWithNote.replace('{nota}', () => note) : lines.moonSoon;
+    for (const full of fullMoonsBetween(addDays(today, FULL_MOON_NOTICE_DAYS), addDays(last, FULL_MOON_NOTICE_DAYS))) {
+      out.push(make('moon', addDays(full, -FULL_MOON_NOTICE_DAYS), body));
+    }
+  }
+
+  if (settings.notifyDates && state.notes.gifts.some((g) => !g.given)) {
     for (const n of dateNotices(state.notes.dates, today, last, GIFT_NOTICE_DAYS)) {
       out.push(make('gift', n.on, lines.giftSoon.replace('{nota}', () => lines.joinLabels(n.labels))));
     }
@@ -117,7 +131,7 @@ export function planNotifications(
 
   // Ritardo: dal giorno dopo la previsione, ogni LATE_EVERY giorni.
   let lateCount = 0;
-  for (let d = addDays(prediction.nextStart, 1); compareDates(d, last) <= 0; d = addDays(d, LATE_EVERY)) {
+  for (let d = addDays(prediction.nextStart, 1); settings.notifyCycle && compareDates(d, last) <= 0; d = addDays(d, LATE_EVERY)) {
     if (!inRange(d)) continue;
     if (++lateCount > MAX_LATE) break;
     const first = diffDays(prediction.nextStart, d) === 1;
@@ -125,7 +139,7 @@ export function planNotifications(
   }
 
   // Ciclo in arrivo: due giorni prima.
-  if (prediction.lateDays === 0) {
+  if (settings.notifyCycle && prediction.lateDays === 0) {
     const d = addDays(prediction.nextStart, -2);
     const supplies = state.notes.supplies.trim();
     const body = supplies ? lines.arrivingWithSupplies.replace('{nota}', supplies) : pick(lines.arriving, d);
@@ -145,7 +159,7 @@ export function planNotifications(
   for (let d = today; compareDates(d, last) <= 0; d = addDays(d, 1)) {
     const prev = bandOf(addDays(d, -1));
     const cur = bandOf(d);
-    if (cur !== null && prev !== null && cur !== prev) {
+    if (settings.notifyBand && cur !== null && prev !== null && cur !== prev) {
       out.push(make('band', d, pick(lines.band[cur], d)));
     }
   }

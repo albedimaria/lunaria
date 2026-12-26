@@ -1,5 +1,6 @@
 import type { BackupErrorCode } from '../domain/backup';
 import type { Insight } from '../domain/insights';
+import type { MoonPhase } from '../domain/moon';
 import type { Mood, Phase, Signal } from '../domain/types';
 import { makeDates } from './dates';
 import type { Strings } from './it';
@@ -254,6 +255,8 @@ export const en: Strings = {
     late: ['The period is still late.'],
     dateSoon: 'In three days: {nota}.',
     giftSoon: 'In two weeks, {nota}: go over the gift ideas.',
+    moonSoon: 'The full moon is in three days.',
+    moonSoonWithNote: 'The full moon is in three days: {nota}.',
     discreet: 'New update',
     joinLabels: (labels) => (labels.length < 2 ? labels.join('') : `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`),
   },
@@ -461,6 +464,11 @@ export const en: Strings = {
     discreetNote: 'Shows only “New update”.',
     daily: 'Daily notification',
     dailyNote: 'A sentence a day, on top of the others.',
+    notifyCycle: 'Period coming and late',
+    notifyBand: 'Thermometer change',
+    notifyDates: 'Important dates and gifts',
+    notifyMoon: 'Full moon',
+    notifyMoonNote: 'Three days before.',
     forecast: 'Forecast',
     hormonal: 'Hormonal contraception',
     hormonalNote: 'Removes ovulation and phases: the thermometer follows the moods you log.',
@@ -498,6 +506,48 @@ export const en: Strings = {
     restoreInvalid: 'Could not read the copy',
     testFailed: 'Notification not sent',
     permissionDenied: 'Lunaria does not have permission to send notifications.',
+  },
+
+  moon: {
+    title: 'Moon',
+    phase: { nuova: 'New moon', crescente: 'Waxing moon', piena: 'Full moon', calante: 'Waning moon' } as Record<MoonPhase, string>,
+    /** Quanto manca alla prossima luna piena o nuova, da domani in poi. */
+    upcoming: (kind, n) => `${kind === 'piena' ? 'Full' : 'New'} ${n === 1 ? 'tomorrow' : `in ${days(n)}`}`,
+    lit: (percent) => `${percent}% lit`,
+    nextFull: 'Next full moon',
+    nextNew: 'Next new moon',
+    open: 'Open the moon sheet',
+    noteTitle: 'Your note',
+    traditionTitle: 'According to tradition',
+    traditionNote: 'These are customs from the farmers’ lunar calendar, and science does not confirm them.',
+    /** Usanze per fase. La prima riguarda i capelli e compare anche in Oggi. */
+    tradition: {
+      nuova: [
+        'Hair and plants are left to rest.',
+        'Sowing and decanting are put off.',
+      ],
+      crescente: [
+        'Hair cut in these days grows back quickly.',
+        'Leaf and fruit vegetables are sown.',
+        'Grafting is done.',
+      ],
+      piena: [
+        'A cut on this day makes hair thicker.',
+        'Aromatic herbs are gathered.',
+        'Pruning is avoided.',
+      ],
+      calante: [
+        'A cut in these days keeps its shape longer.',
+        'After hair removal, hair grows back more slowly.',
+        'Plants are pruned and wine is bottled.',
+        'Potatoes, carrots and onions are sown.',
+      ],
+    } as Record<MoonPhase, readonly string[]>,
+    notesRow: 'Moon notes',
+    notesIntro: 'Write what happens in each phase. The note appears in the moon sheet.',
+    notePlaceholder: 'Write a note',
+    /** Coda della riga letta ad alta voce nei prossimi giorni. */
+    outlook: (kind) => (kind === 'piena' ? ', full moon' : ', new moon'),
   },
 
   widget: { empty: 'Log the start of her period to get the tip of the day.' },

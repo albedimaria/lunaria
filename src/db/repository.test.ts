@@ -75,6 +75,7 @@ const sample: AppState = {
     dates: [{ label: 'Il suo compleanno', date: '03-14' }],
     tips: [{ id: 'mio-1', text: 'Portala a ballare.', band: 3, added: '2026-12-10' }],
     gifts: [{ text: 'un corso di ceramica', added: '2026-12-01', given: true }],
+    moon: { nuova: '', crescente: '', piena: 'dorme poco', calante: '' },
   },
 };
 

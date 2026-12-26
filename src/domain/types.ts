@@ -1,5 +1,6 @@
 import type { ISODate } from './date';
 import type { LanguageSetting } from './language';
+import type { MoonPhase } from './moon';
 
 export type Mood = 'serena' | 'stanca' | 'nervosa' | 'giu' | 'affettuosa' | 'piccante';
 
@@ -50,6 +51,12 @@ export interface Settings {
   language: LanguageSetting;
   /** Lei usa un contraccettivo ormonale: niente ovulazione né fasi, il termometro segue solo gli umori. */
   hormonal: boolean;
+  /** Quali notifiche ricevere, quando sono accese. */
+  notifyCycle: boolean;
+  notifyBand: boolean;
+  notifyDates: boolean;
+  /** Tre giorni prima della luna piena. */
+  notifyMoon: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -61,6 +68,10 @@ export const DEFAULT_SETTINGS: Settings = {
   biometric: false,
   language: 'auto',
   hormonal: false,
+  notifyCycle: true,
+  notifyBand: true,
+  notifyDates: true,
+  notifyMoon: true,
 };
 
 /** Una data che ritorna ogni anno, come un compleanno. */
@@ -105,12 +116,16 @@ export interface Notes {
   dates: ImportantDate[];
   tips: CustomTip[];
   gifts: Gift[];
+  /** Che cosa succede in ciascuna fase della luna, a parole sue. */
+  moon: Record<MoonPhase, string>;
 }
 
 export const NOTE_FIELDS = ['food', 'flowers', 'cheer', 'supplies'] as const;
 export type NoteField = (typeof NOTE_FIELDS)[number];
 
-export const EMPTY_NOTES: Notes = { food: '', flowers: '', cheer: '', supplies: '', dates: [], tips: [], gifts: [] };
+export const EMPTY_MOON_NOTES: Record<MoonPhase, string> = { nuova: '', crescente: '', piena: '', calante: '' };
+
+export const EMPTY_NOTES: Notes = { food: '', flowers: '', cheer: '', supplies: '', dates: [], tips: [], gifts: [], moon: EMPTY_MOON_NOTES };
 
 /** Tutto lo stato dell'app: è anche il formato del backup JSON. */
 export interface AppState {

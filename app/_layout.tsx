@@ -49,6 +49,7 @@ function Root() {
         <Stack.Screen name="tips" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="gifts" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="history" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="moon" options={{ animation: 'slide_from_right' }} />
       </Stack>
     </LockGate>
   );

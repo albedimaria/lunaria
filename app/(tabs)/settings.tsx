@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -11,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { updateSettings } from '../../src/domain/actions';
 import { BackupError, parseBackup, serialize } from '../../src/domain/backup';
 import { localISODate } from '../../src/domain/date';
+import { MOON_PHASES } from '../../src/domain/moon';
 import type { Settings } from '../../src/domain/types';
 import { listAutoBackups, readAutoBackup } from '../../src/services/autobackup';
 import { ensurePermission, sendTestNotification } from '../../src/services/notifications';
@@ -135,11 +137,33 @@ export default function SettingsScreen() {
           {s.notificationsEnabled ? (
             <ToggleRow label={t.settings.daily} note={t.settings.dailyNote} value={s.daily} onChange={(v) => set({ daily: v })} />
           ) : null}
+          {s.notificationsEnabled ? (
+            <ToggleRow label={t.settings.notifyCycle} testID="set-notify-cycle" value={s.notifyCycle} onChange={(v) => set({ notifyCycle: v })} />
+          ) : null}
+          {s.notificationsEnabled ? (
+            <ToggleRow label={t.settings.notifyBand} testID="set-notify-band" value={s.notifyBand} onChange={(v) => set({ notifyBand: v })} />
+          ) : null}
+          {s.notificationsEnabled ? (
+            <ToggleRow label={t.settings.notifyDates} testID="set-notify-dates" value={s.notifyDates} onChange={(v) => set({ notifyDates: v })} />
+          ) : null}
+          {s.notificationsEnabled ? (
+            <ToggleRow label={t.settings.notifyMoon} note={t.settings.notifyMoonNote} testID="set-notify-moon" value={s.notifyMoon} onChange={(v) => set({ notifyMoon: v })} />
+          ) : null}
           {s.notificationsEnabled ? <Row label={t.settings.test} testID="test-notification" onPress={testNotification} /> : null}
         </Section>
 
         <Section title={t.settings.forecast}>
           <ToggleRow label={t.settings.hormonal} note={t.settings.hormonalNote} testID="set-hormonal" value={s.hormonal} onChange={(v) => set({ hormonal: v })} />
+        </Section>
+
+        <Section title={t.moon.title}>
+          <Row
+            label={t.moon.notesRow}
+            note={MOON_PHASES.map((p) => state.notes.moon[p]).filter(Boolean).join(', ') || undefined}
+            chevron
+            onPress={() => router.push('/moon')}
+            testID="open-moon-notes"
+          />
         </Section>
 
         <Section title={t.settings.phone}>
