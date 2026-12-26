@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { monthOf } from '../src/domain/date';
 import { cycleHistory, yearGrid, type CycleEntry } from '../src/domain/history';
+import { moonLog, type MoonLogRow } from '../src/domain/moonLog';
 import { SIGNALS } from '../src/domain/types';
 import { useApp } from '../src/state/AppProvider';
 import { Icon } from '../src/ui/Icon';
@@ -11,7 +12,7 @@ import { useStrings } from '../src/state/strings';
 import { colors, fonts } from '../src/ui/theme';
 import { YearView } from '../src/ui/YearView';
 
-type View_ = 'list' | 'year';
+type View_ = 'list' | 'year' | 'moon';
 
 /** Tutti i cicli segnati, dal più recente, e l'anno a colpo d'occhio. */
 export default function HistoryScreen() {
@@ -22,6 +23,7 @@ export default function HistoryScreen() {
   const [year, setYear] = useState(thisYear);
   const entries = useMemo(() => cycleHistory(state, today), [state, today]);
   const months = useMemo(() => yearGrid(state, year, today), [state, year, today]);
+  const moon = useMemo(() => moonLog(state, today), [state, today]);
   const longest = Math.max(1, ...entries.map((e) => e.days));
   const firstYear = entries.length ? monthOf(entries[entries.length - 1].start).year : thisYear;
 
@@ -37,6 +39,7 @@ export default function HistoryScreen() {
             <Segmented options={[
                 { value: 'list', label: t.history.list },
                 { value: 'year', label: t.history.year },
+                { value: 'moon', label: t.history.moon },
               ]} value={view} onChange={setView} testID="history-view" />
             {view === 'year' ? (
               <View style={styles.years}>
@@ -54,11 +57,18 @@ export default function HistoryScreen() {
                 <Entry key={e.start} entry={e} longest={longest} first={i === 0} sameYear={monthOf(e.start).year === thisYear} />
               ))}
             </View>
-          ) : (
+          ) : view === 'year' ? (
             <>
               <YearView year={year} months={months} />
               <YearLegend ovulation={!state.settings.hormonal} />
             </>
+          ) : (
+            <View testID="history-moon">
+              <Text style={styles.intro}>{moon.length ? t.history.moonIntro : t.history.moonEmpty}</Text>
+              {moon.map((row, i) => (
+                <MoonRow key={row.quarter} row={row} first={i === 0} />
+              ))}
+            </View>
           )}
         </>
       )}
@@ -120,6 +130,32 @@ function Entry({ entry: e, longest, first, sameYear }: { entry: CycleEntry; long
   );
 }
 
+/** Un quarto della lunazione: quanti giorni segnati, l'umore più frequente se i dati bastano, i segnali. */
+function MoonRow({ row, first }: { row: MoonLogRow; first: boolean }) {
+  const t = useStrings();
+  const facts: [string, string][] = [];
+  if (row.top) facts.push([t.history.topMood, t.history.moonShare(t.mood[row.top.mood], row.top.count, row.moods)]);
+  for (const s of SIGNALS) {
+    const n = row.signals[s];
+    if (n) facts.push([t.signal[s], t.common.days(n)]);
+  }
+  return (
+    <View style={[styles.entry, !first && styles.line]} accessible testID={`moon-${row.quarter}`}>
+      <Text style={styles.start}>{t.history.moonWhen[row.quarter]}</Text>
+      <Text style={styles.moonDays}>{t.history.moonDays(row.days)}</Text>
+      {facts.length ? (
+        <View style={styles.facts}>
+          {facts.map(([label, value]) => (
+            <Text key={label} style={styles.fact}>
+              {label} <Text style={styles.factValue}>{value}</Text>
+            </Text>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 function YearLegend({ ovulation }: { ovulation: boolean }) {
   const t = useStrings();
   return (
@@ -144,7 +180,10 @@ function YearLegend({ ovulation }: { ovulation: boolean }) {
 
 const styles = StyleSheet.create({
   empty: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 24, color: colors.muto, marginTop: 16 },
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 14 },
+  // con tre viste gli anni vanno a capo sui telefoni stretti
+  bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', rowGap: 8, marginTop: 10, marginBottom: 14 },
+  intro: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 22, color: colors.muto, marginBottom: 2 },
+  moonDays: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: colors.muto, marginTop: 2 },
   years: { flexDirection: 'row', alignItems: 'center' },
   year: { fontFamily: fonts.ui, fontSize: 17, color: colors.osso, minWidth: 52, textAlign: 'center' },
   arrow: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

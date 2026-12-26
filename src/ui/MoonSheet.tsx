@@ -9,14 +9,14 @@ import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
 /**
- * Scheda della luna: fase di oggi, prossima piena e prossima nuova, la nota scritta
+ * Scheda della luna: fase di oggi, date della prossima piena e della prossima nuova, la nota scritta
  * per questa fase e le usanze del calendario lunare. Si apre dal blocco «Luna» in Oggi.
  */
 export function MoonSheet({ moon, note, visible, onClose }: { moon: MoonSummary; note: string; visible: boolean; onClose: () => void }) {
   const t = useStrings();
   const dates = [
-    { label: t.moon.nextFull, date: moon.nextFull },
-    { label: t.moon.nextNew, date: moon.nextNew },
+    { label: t.moon.phase.piena, date: moon.nextFull },
+    { label: t.moon.phase.nuova, date: moon.nextNew },
   ].sort((a, b) => a.date.localeCompare(b.date));
   return (
     <Sheet visible={visible} onClose={onClose} testID="moon-sheet" scroll>
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   phase: { fontFamily: fonts.fell, fontSize: 34, lineHeight: 40, color: colors.osso },
   lit: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 20, color: colors.muto },
   dates: { marginTop: 18 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, borderTopWidth: 1, borderTopColor: colors.filo },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.filo },
   rowLabel: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 22, color: colors.muto },
   rowValue: { flex: 1, fontFamily: fonts.ui, fontSize: 16, lineHeight: 22, color: colors.osso, textAlign: 'right' },
   section: { fontFamily: fonts.fellSC, fontSize: 16, letterSpacing: 0.6, color: colors.muto, marginTop: 18, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.filo },

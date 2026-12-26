@@ -415,6 +415,14 @@ export const es: Strings = {
     /** `n`: giorni dopo (+) o prima (−) della data prevista. */
     forecastError: (n) => (n === 0 ? 'mismo día' : n > 0 ? `${days(n)} después` : `${days(-n)} antes`),
     monthSummary: (month, n) => `${month}: ${count(n, 'día de periodo', 'días de periodo')}`,
+    moon: 'Luna',
+    moonIntro: 'Un recuento de los días con un ánimo o una señal registrados.',
+    /** I quarti della lunazione: la luna nuova e la piena stanno al centro del loro. */
+    moonWhen: { nuova: 'Alrededor de la luna nueva', crescente: 'Luna creciente', piena: 'Alrededor de la luna llena', calante: 'Luna menguante' } as Record<MoonPhase, string>,
+    moonDays: (n) => count(n, 'día registrado', 'días registrados'),
+    /** L'umore più frequente in un quarto: quante volte sul totale degli umori segnati. */
+    moonShare: (mood, n, of) => `${mood}, ${n} de ${of}`,
+    moonEmpty: 'Aparece cuando registras un ánimo o una señal.',
   },
 
   notes: {
@@ -525,8 +533,6 @@ export const es: Strings = {
     /** Quanto manca alla prossima luna piena o nuova, da domani in poi. */
     upcoming: (kind, n) => `${kind === 'piena' ? 'Llena' : 'Nueva'} ${n === 1 ? 'mañana' : `en ${days(n)}`}`,
     lit: (percent) => `Iluminada al ${percent} %`,
-    nextFull: 'Próxima luna llena',
-    nextNew: 'Próxima luna nueva',
     open: 'Abrir la ficha de la luna',
     noteTitle: 'Tu nota',
     traditionTitle: 'Según la tradición',

@@ -404,6 +404,14 @@ export const en: Strings = {
     /** `n`: giorni dopo (+) o prima (−) della data prevista. */
     forecastError: (n) => (n === 0 ? 'same day' : n > 0 ? `${days(n)} later` : `${days(-n)} earlier`),
     monthSummary: (month, n) => `${month}: ${count(n, 'period day', 'period days')}`,
+    moon: 'Moon',
+    moonIntro: 'A count of the days with a mood or a signal logged.',
+    /** I quarti della lunazione: la luna nuova e la piena stanno al centro del loro. */
+    moonWhen: { nuova: 'Around the new moon', crescente: 'Waxing moon', piena: 'Around the full moon', calante: 'Waning moon' } as Record<MoonPhase, string>,
+    moonDays: (n) => count(n, 'day logged', 'days logged'),
+    /** L'umore più frequente in un quarto: quante volte sul totale degli umori segnati. */
+    moonShare: (mood, n, of) => `${mood}, ${n} of ${of}`,
+    moonEmpty: 'It appears when you log a mood or a signal.',
   },
 
   notes: {
@@ -514,8 +522,6 @@ export const en: Strings = {
     /** Quanto manca alla prossima luna piena o nuova, da domani in poi. */
     upcoming: (kind, n) => `${kind === 'piena' ? 'Full' : 'New'} ${n === 1 ? 'tomorrow' : `in ${days(n)}`}`,
     lit: (percent) => `${percent}% lit`,
-    nextFull: 'Next full moon',
-    nextNew: 'Next new moon',
     open: 'Open the moon sheet',
     noteTitle: 'Your note',
     traditionTitle: 'According to tradition',

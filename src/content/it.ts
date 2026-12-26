@@ -444,6 +444,14 @@ export const it = {
     /** `n`: giorni dopo (+) o prima (−) della data prevista. */
     forecastError: (n: number) => (n === 0 ? 'stesso giorno' : n > 0 ? `${days(n)} dopo` : `${days(-n)} prima`),
     monthSummary: (month: string, n: number) => `${month}: ${count(n, 'giorno di ciclo', 'giorni di ciclo')}`,
+    moon: 'Luna',
+    moonIntro: 'Un conteggio dei giorni in cui hai segnato un umore o un segnale.',
+    /** I quarti della lunazione: la luna nuova e la piena stanno al centro del loro. */
+    moonWhen: { nuova: 'Intorno alla luna nuova', crescente: 'Luna crescente', piena: 'Intorno alla luna piena', calante: 'Luna calante' } as Record<MoonPhase, string>,
+    moonDays: (n: number) => count(n, 'giorno segnato', 'giorni segnati'),
+    /** L'umore più frequente in un quarto: quante volte sul totale degli umori segnati. */
+    moonShare: (mood: string, n: number, of: number) => `${mood}, ${n} su ${of}`,
+    moonEmpty: 'Compare quando segni un umore o un segnale.',
   },
 
   notes: {
@@ -555,8 +563,6 @@ export const it = {
     /** Quanto manca alla prossima luna piena o nuova, da domani in poi. */
     upcoming: (kind: 'piena' | 'nuova', n: number) => `${kind === 'piena' ? 'Piena' : 'Nuova'} ${n === 1 ? 'domani' : `tra ${days(n)}`}`,
     lit: (percent: number) => `Illuminata al ${percent}%`,
-    nextFull: 'Prossima luna piena',
-    nextNew: 'Prossima luna nuova',
     open: 'Apri la scheda della luna',
     noteTitle: 'La tua nota',
     traditionTitle: 'Secondo la tradizione',

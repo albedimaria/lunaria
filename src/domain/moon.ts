@@ -70,7 +70,13 @@ export interface MoonDay {
   lit: number;
   /** La parte illuminata sta aumentando. */
   waxing: boolean;
+  /** Il quarto della lunazione in cui cade il giorno: la luna nuova e la piena stanno a metà del loro. */
+  quarter: MoonPhase;
+  /** Numero progressivo della lunazione, per contare da quante lune diverse vengono i dati. */
+  lunation: number;
 }
+
+const QUARTERS: readonly MoonPhase[] = ['nuova', 'crescente', 'piena', 'calante'];
 
 /** Il giorno locale in cui cade un istante. */
 const dayOf = (ms: number): ISODate => localISODate(new Date(ms));
@@ -89,7 +95,10 @@ export function moonOn(date: ISODate): MoonDay {
   let phase: MoonPhase = waxing ? 'crescente' : 'calante';
   if (dayOf(full) === date) phase = 'piena';
   else if (dayOf(start) === date || dayOf(end) === date) phase = 'nuova';
-  return { phase, lit, waxing };
+  // sposta di un ottavo di giro, così ogni quarto ha al centro il suo momento
+  const quarter = QUARTERS[Math.floor(((turn + 0.125) % 1) * 4)];
+  // gli ultimi giorni prima della luna nuova contano con la lunazione che inizia
+  return { phase, lit, waxing, quarter, lunation: turn >= 0.875 ? k + 1 : k };
 }
 
 /** Il primo giorno, da `from` compreso, con la luna piena o nuova. */
