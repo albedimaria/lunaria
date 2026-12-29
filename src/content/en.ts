@@ -1,3 +1,4 @@
+import { guideEn } from './guide.en';
 import type { BackupErrorCode } from '../domain/backup';
 import type { Insight } from '../domain/insights';
 import type { MoonPhase } from '../domain/moon';
@@ -131,27 +132,22 @@ export const en: Strings = {
     mestruale: {
       latin: 'Papaver somniferum',
       fact: 'The opium poppy has been a source of sedatives and painkillers for centuries.',
-      days: 'period',
     },
     follicolare: {
       latin: 'Lunaria annua',
       fact: 'Lunaria owes its name to its seed pods, pale discs that recall the moon.',
-      days: 'after the period',
     },
     ovulazione: {
       latin: 'Atropa belladonna',
       fact: 'In the Renaissance, belladonna juice was used to dilate the pupils.',
-      days: 'ovulation',
     },
     luteale: {
       latin: 'Mandragora officinarum',
       fact: 'The mandrake root resembles a human figure, and in antiquity it was used as a sleeping draught.',
-      days: 'second half',
     },
     premestruale: {
       latin: 'Aconitum napellus',
       fact: 'Monkshood flowers in the mountains in late summer and is among the most poisonous plants in Europe.',
-      days: 'before the period',
     },
   },
   /** Al posto di motivo e scheda della fase, quando lei usa un contraccettivo ormonale. */
@@ -164,6 +160,8 @@ export const en: Strings = {
     ],
     support: ['Log her mood on quiet days too.'],
   },
+  /** Le schede complete, da leggere: schermate «Le fasi del ciclo» e fase. */
+  guide: guideEn,
   phaseGuide: {
     mestruale: {
       title: 'During her period',
@@ -188,7 +186,7 @@ export const en: Strings = {
     ovulazione: {
       title: 'Around ovulation',
       body: [
-        'Oestrogen peaks, and for a few days testosterone rises too. Desire and self-confidence are often at their highest of the month.',
+        'Oestrogen peaks. Desire and self-confidence are often at their highest of the month.',
         'Some women feel a slight twinge on one side of the lower abdomen.',
       ],
       support: ['Give her time and attention.', 'Plan an evening out for the two of you.'],
@@ -205,7 +203,7 @@ export const en: Strings = {
       title: 'In the days before her period',
       body: [
         'Oestrogen and progesterone fall quickly. The drop can bring irritability, bloating, sore breasts and disturbed sleep.',
-        'A sharper reaction than usual often comes from this drop.',
+        'Tiredness and poor sleep can make a reaction sharper.',
       ],
       support: [
         'Leave the discussions that can wait until after her period.',
@@ -345,6 +343,7 @@ export const en: Strings = {
     closeDay: 'Close the day',
     phase: 'Phase',
     predictedPlant: (plant) => `${plant}, expected`,
+    readPhase: 'Opens the guide to this phase',
     mood: 'Mood',
     signals: 'Signs',
     intimacy: 'Intimacy',

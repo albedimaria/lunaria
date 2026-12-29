@@ -7,9 +7,10 @@ import { monthSummary } from '../domain/month';
 import { bestDays, forecast } from '../domain/planner';
 import { compareDates, monthOf, type ISODate } from '../domain/date';
 import { dayState } from '../domain/today';
-import type { AppState } from '../domain/types';
+import type { AppState, Phase } from '../domain/types';
 import { CalendarGrid } from './CalendarGrid';
 import { withDayEntry } from './dayEdit';
+import { Icon } from './Icon';
 import { MOOD_EMOJI } from './labels';
 import { MonthNav } from './MonthNav';
 import { MoodSheet } from './MoodSheet';
@@ -25,10 +26,12 @@ interface Props {
   update: (f: (s: AppState) => AppState) => void | Promise<void>;
   /** Giorno da mostrare aperto all'arrivo; `at` distingue due richieste dello stesso giorno. */
   open?: { day: ISODate; at: string };
+  /** Tocco sulla fase nel foglio del giorno: apre la sua scheda. */
+  onOpenPhase?: (phase: Phase) => void;
 }
 
 /** Il mese con ciclo, ovulazione, rapporti e umori; il foglio del giorno sotto. */
-export function CalendarView({ state, today, update, open }: Props) {
+export function CalendarView({ state, today, update, open, onOpenPhase }: Props) {
   const t = useStrings();
   const [{ year, month }, setYm] = useState(monthOf(today));
   const [selected, setSelected] = useState<ISODate | null>(null);
@@ -80,6 +83,7 @@ export function CalendarView({ state, today, update, open }: Props) {
           onMood={() => setMoodOpen(true)}
           onToggleIntimacy={() => toggleIntimacyOn(selected)}
           update={update}
+          onOpenPhase={onOpenPhase}
         />
       ) : null}
       {selected ? (
@@ -159,6 +163,7 @@ interface PanelProps {
   onMood: () => void;
   onToggleIntimacy: () => void;
   update: Props['update'];
+  onOpenPhase: Props['onOpenPhase'];
 }
 
 function Toggle({ label, on, onPress, testID }: { label: string; on?: boolean; onPress: () => void; testID?: string }) {
@@ -176,12 +181,15 @@ function Toggle({ label, on, onPress, testID }: { label: string; on?: boolean; o
   );
 }
 
-function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, update }: PanelProps) {
+function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, update, onOpenPhase }: PanelProps) {
   const t = useStrings();
   const future = compareDates(date, today) > 0;
   const info = dayState(state, date, today);
   const plan = future ? forecast(state, date, today) : null;
   const log = state.days.find((d) => d.date === date);
+  // con un contraccettivo ormonale ha un nome medico solo la mestruazione
+  const named = info && (!state.settings.hormonal || info.phase === 'mestruale') ? info.phase : null;
+  const when = (name: string) => (future ? t.calendar.predictedPlant(name) : name);
   const cycle = state.cycles.find((c) => c.start === date);
   // la fine si segna nei primi 12 giorni del ciclo, anche oltre la durata stimata
   const inPeriod = !!info && !info.projected && info.cycleStart !== date && info.cycleDay <= 12;
@@ -196,9 +204,21 @@ function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, updat
       {future && info && !plan ? <Text style={styles.far}>{t.calendar.tooFar}</Text> : null}
       <View style={[styles.row, styles.rowFirst, future && info && !plan ? { display: 'none' } : null]}>
         <Text style={styles.rowLabel}>{t.calendar.phase}</Text>
-        <Text style={{ color: colors.ocra, fontFamily: fonts.ui, fontSize: 15.5 }}>
-          {!info ? '—' : future ? t.calendar.predictedPlant(t.plants[info.phase]) : t.plants[info.phase]}
-        </Text>
+        {named ? (
+          <Pressable
+            onPress={() => onOpenPhase?.(named)}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityHint={t.calendar.readPhase}
+            testID="day-phase"
+            style={({ pressed }) => [styles.phase, pressed && { opacity: 0.7 }]}
+          >
+            <Text style={styles.phaseText}>{when(t.guide.phases[named].short)}</Text>
+            <Icon name="chevron" size={14} color={colors.muto} />
+          </Pressable>
+        ) : (
+          <Text style={styles.phaseText}>{info ? when(t.plants[info.phase]) : '—'}</Text>
+        )}
       </View>
       {plan ? (
         <>
@@ -304,6 +324,8 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   far: { fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 22, color: colors.muto, marginTop: 8 },
+  phase: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  phaseText: { color: colors.ocra, fontFamily: fonts.ui, fontSize: 15.5 },
   rowFirst: { borderTopWidth: 0, marginTop: 6 },
   rowLabel: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.muto, marginRight: 12 },
   rowValue: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.osso },

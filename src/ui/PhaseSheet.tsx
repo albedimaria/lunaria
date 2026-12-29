@@ -1,7 +1,9 @@
 import { Image } from 'expo-image';
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PHASES, type Phase } from '../domain/types';
 import { PLANT_PLATE, PLANT_PLATE_SMALL } from './plants';
+import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
@@ -18,6 +20,11 @@ export function PhaseSheet({ phase, hormonal, visible, onClose }: { phase: Phase
   // con un contraccettivo ormonale le cinque fasi non valgono: resta solo la mestruazione
   const guide = hormonal && phase !== 'mestruale' ? t.hormonal : t.phaseGuide[phase];
   const note = t.plantNote[phase];
+  const natural = !hormonal || phase === 'mestruale';
+  const open = (p: Phase) => {
+    onClose();
+    router.push({ pathname: '/phase', params: { phase: p } });
+  };
   return (
     <Sheet visible={visible} onClose={onClose} testID="phase-sheet" scroll>
       <View style={styles.head}>
@@ -32,16 +39,38 @@ export function PhaseSheet({ phase, hormonal, visible, onClose }: { phase: Phase
           <Text style={styles.plant} accessibilityRole="header">
             {t.plants[phase]}
           </Text>
+          {natural ? <Text style={styles.phase}>{t.guide.phases[phase].name}</Text> : null}
           <Text style={styles.latin}>{note.latin}</Text>
         </View>
       </View>
       <Text style={styles.fact}>{note.fact}</Text>
 
+      <Pressable
+        onPress={() => {
+          if (natural) return open(phase);
+          onClose();
+          router.push('/cycle');
+        }}
+        accessibilityRole="button"
+        testID="phase-read-all"
+        style={({ pressed }) => [styles.link, hormonal && { borderBottomWidth: 0 }, pressed && { opacity: 0.7 }]}
+      >
+        <Text style={styles.linkText}>{natural ? t.guide.readAll(t.guide.phases[phase].name) : t.guide.title}</Text>
+        <Icon name="chevron" size={18} color={colors.ocra} />
+      </Pressable>
+
       {hormonal ? null : <Text style={styles.section}>{t.today.plantsTitle}</Text>}
       {(hormonal ? [] : PHASES).map((p) => {
         const on = p === phase;
         return (
-          <View key={p} style={styles.row} accessible accessibilityLabel={`${t.plants[p]}, ${t.plantNote[p].days}`} accessibilityState={{ selected: on }}>
+          <Pressable
+            key={p}
+            onPress={() => open(p)}
+            style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
+            accessibilityRole="button"
+            accessibilityLabel={`${t.plants[p]}, ${t.guide.phases[p].name}`}
+            accessibilityState={{ selected: on }}
+          >
             <View style={styles.rowPlate}>
               <Image
                 source={PLANT_PLATE_SMALL[p]}
@@ -50,8 +79,9 @@ export function PhaseSheet({ phase, hormonal, visible, onClose }: { phase: Phase
               />
             </View>
             <Text style={[styles.rowName, on && { color: colors.ocra }]}>{t.plants[p]}</Text>
-            <Text style={[styles.rowDays, on && { color: colors.ocra }]}>{t.plantNote[p].days}</Text>
-          </View>
+            <Text style={[styles.rowDays, on && { color: colors.ocra }]}>{t.guide.phases[p].short}</Text>
+            <Icon name="chevron" size={14} color={colors.muto} />
+          </Pressable>
         );
       })}
 
@@ -81,10 +111,13 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-end', gap: 16 },
   names: { flex: 1, paddingBottom: 6 },
   plant: { fontFamily: fonts.fell, fontSize: 34, lineHeight: 40, color: colors.osso },
+  phase: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 22, color: colors.ocra },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, marginTop: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.filo },
+  linkText: { flex: 1, fontFamily: fonts.ui, fontSize: 16.5, lineHeight: 23, color: colors.ocra },
   latin: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 20, color: colors.muto },
   fact: { fontFamily: fonts.fell, fontSize: 20, lineHeight: 26, color: colors.tipText, marginTop: 14 },
   section: { fontFamily: fonts.fellSC, fontSize: 16, letterSpacing: 0.6, color: colors.muto, marginTop: 22, marginBottom: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', minHeight: 42, borderTopWidth: 1, borderTopColor: colors.filo },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, borderTopWidth: 1, borderTopColor: colors.filo },
   rowPlate: { width: 40, alignItems: 'flex-start' },
   rowName: { flex: 1, fontFamily: fonts.ui, fontSize: 16, color: colors.osso },
   rowDays: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.muto },

@@ -32,6 +32,8 @@ export default function HerScreen() {
         <Text style={styles.title}>{t.her.title}</Text>
 
         <View style={styles.first}>
+          <Row label={t.guide.title} note={t.guide.note} chevron onPress={() => router.push('/cycle')} testID="open-cycle-guide" />
+          <View style={styles.rule} />
           <Row
             label={t.her.notes}
             note={written.length ? written.join(', ') : t.her.notesEmpty}

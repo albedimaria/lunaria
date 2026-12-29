@@ -34,3 +34,15 @@ export function phaseForDay(day: number, cycleLength: number, periodLength: numb
 export function ovulationDay(cycleLength: number): number {
   return cycleLength + 1 - LUTEAL_LENGTH;
 }
+
+/** Primo e ultimo giorno di una fase in un ciclo di quella durata; `null` se il ciclo è troppo breve per contenerla. */
+export function phaseRange(phase: Phase, cycleLength: number, periodLength: number): { from: number; to: number } | null {
+  let from = 0;
+  let to = 0;
+  for (let day = 1; day <= cycleLength; day++) {
+    if (phaseForDay(day, cycleLength, periodLength) !== phase) continue;
+    from ||= day;
+    to = day;
+  }
+  return from ? { from, to } : null;
+}

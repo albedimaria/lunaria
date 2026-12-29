@@ -121,7 +121,7 @@ export default function Today() {
             <Pressable
               onPress={() => setPhaseOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel={t.plants[day.phase]}
+              accessibilityLabel={hormonal && day.phase !== 'mestruale' ? t.plants[day.phase] : `${t.plants[day.phase]}, ${t.guide.phases[day.phase].name}`}
               accessibilityHint={t.today.explainPhase}
               testID="open-phase"
               style={({ pressed }) => [styles.caption, pressed && { opacity: 0.7 }]}
@@ -131,6 +131,11 @@ export default function Today() {
               </Text>
               <Icon name="chevron" size={14} color={colors.muto} />
             </Pressable>
+            {hormonal && day.phase !== 'mestruale' ? null : (
+              <Text style={styles.phaseName} onPress={() => setPhaseOpen(true)} accessible={false} testID="phase-name">
+                {t.guide.phases[day.phase].name}
+              </Text>
+            )}
             <Text style={styles.meta}>
               {summary.daysToNext === null ? '' : t.today.nextCycle(summary.daysToNext, summary.prediction.uncertainty > 0)}
             </Text>
@@ -401,6 +406,7 @@ const styles = StyleSheet.create({
   first: { justifyContent: 'center', paddingVertical: DIAL_GAPS / 2 },
   caption: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 6, minHeight: 48, paddingHorizontal: 16, paddingTop: 6 },
   plant: { fontFamily: fonts.fellSC, fontSize: 20, lineHeight: 26, color: colors.ocra, letterSpacing: 0.8 },
+  phaseName: { fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 22, color: colors.osso, textAlign: 'center', marginTop: -8, marginBottom: 8 },
   meta: { fontFamily: fonts.ui, fontSize: 14, lineHeight: 20, color: colors.muto, textAlign: 'center', marginHorizontal: MARGIN, marginTop: -6 },
   lead: { marginTop: 18, marginHorizontal: MARGIN, paddingTop: 18, borderTopWidth: 1, borderTopColor: colors.filo },
   tip: { fontFamily: fonts.fell, fontSize: 28, lineHeight: 34, color: colors.tipText },

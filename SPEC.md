@@ -40,6 +40,7 @@ App Android personale, gratuita e open source (MIT), per un solo utente: Alberto
   - **Testi:** un catalogo per lingua in `src/content/` (`it.ts`, `en.ts`, `es.ts`). Dati e backup contengono solo identificativi, uguali in ogni lingua.
 - **Funzioni della 1.6** (2026-12-22):
   - **Scegli il giorno:** nel Calendario un giorno futuro (fino a 180) mostra fase, termometro, probabilità del ciclo e affidabilità. Il mese suggerisce i giorni per un'uscita.
+  - **Fasi del ciclo:** guida completa in `src/content/guide.*.ts`, schermate `/cycle` e `/phase`. I fatti medici vengono dalle fonti in `SOURCES`: chi cambia un testo controlla la fonte. Con un contraccettivo ormonale la guida resta leggibile, senza i giorni stimati.
   - **Consigli tuoi e idee regalo:** stanno in `notes`. Un consiglio nuovo entra dal giorno dopo. La notifica dei regali arriva 14 giorni prima e non nomina l'idea.
   - **Contraccettivo ormonale:** niente ovulazione né fasi, base del termometro al centro.
   - **Previsto e reale:** l'errore di ogni previsione, calcolato con i soli cicli precedenti.

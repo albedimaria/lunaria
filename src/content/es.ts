@@ -1,3 +1,4 @@
+import { guideEs } from './guide.es';
 import type { BackupErrorCode } from '../domain/backup';
 import type { Insight } from '../domain/insights';
 import type { MoonPhase } from '../domain/moon';
@@ -125,27 +126,22 @@ export const es: Strings = {
     mestruale: {
       latin: 'Papaver somniferum',
       fact: 'De la amapola real se obtienen desde hace siglos calmantes y analgésicos.',
-      days: 'periodo',
     },
     follicolare: {
       latin: 'Lunaria annua',
       fact: 'La lunaria debe su nombre a sus frutos, discos claros que recuerdan la luna.',
-      days: 'después del periodo',
     },
     ovulazione: {
       latin: 'Atropa belladonna',
       fact: 'En el Renacimiento, el jugo de belladona se usaba para dilatar las pupilas.',
-      days: 'ovulación',
     },
     luteale: {
       latin: 'Mandragora officinarum',
       fact: 'La raíz de la mandrágora recuerda una figura humana y en la Antigüedad se usaba como somnífero.',
-      days: 'segunda mitad',
     },
     premestruale: {
       latin: 'Aconitum napellus',
       fact: 'El acónito florece en la montaña a finales del verano y es una de las plantas más venenosas de Europa.',
-      days: 'antes del periodo',
     },
   },
   /** Al posto di motivo e scheda della fase, quando lei usa un contraccettivo ormonale. */
@@ -158,6 +154,8 @@ export const es: Strings = {
     ],
     support: ['Registra su ánimo también en los días tranquilos.'],
   },
+  /** Le schede complete, da leggere: schermate «Le fasi del ciclo» e fase. */
+  guide: guideEs,
   phaseGuide: {
     mestruale: {
       title: 'En los días del periodo',
@@ -185,7 +183,7 @@ export const es: Strings = {
     ovulazione: {
       title: 'Alrededor de la ovulación',
       body: [
-        'Los estrógenos llegan a su pico y durante unos días sube también la testosterona. El deseo y la seguridad en sí misma suelen estar en su punto más alto del mes.',
+        'Los estrógenos llegan a su pico. El deseo y la seguridad en sí misma suelen estar en su punto más alto del mes.',
         'Algunas mujeres sienten una punzada leve en un lado del bajo vientre.',
       ],
       support: ['Dedícale tiempo y atención.', 'Organiza una noche afuera para ustedes dos.'],
@@ -202,7 +200,7 @@ export const es: Strings = {
       title: 'En los días antes del periodo',
       body: [
         'Los estrógenos y la progesterona bajan rápido. La caída puede traer irritabilidad, hinchazón, senos adoloridos y mal sueño.',
-        'Una reacción más brusca de lo normal suele venir de esta caída.',
+        'El cansancio y el mal sueño pueden hacer más brusca una reacción.',
       ],
       support: [
         'Deja para después del periodo las discusiones que pueden esperar.',
@@ -355,6 +353,7 @@ export const es: Strings = {
     closeDay: 'Cerrar el día',
     phase: 'Fase',
     predictedPlant: (plant) => `${plant}, prevista`,
+    readPhase: 'Abre la guía de esta fase',
     mood: 'Ánimo',
     signals: 'Señales',
     intimacy: 'Intimidad',

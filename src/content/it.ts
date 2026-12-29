@@ -1,3 +1,4 @@
+import { guideIt } from './guide.it';
 import type { BackupErrorCode } from '../domain/backup';
 import type { Insight } from '../domain/insights';
 import type { NotificationLines } from '../domain/notifications';
@@ -130,34 +131,29 @@ export const it = {
     luteale: 'Mandragora',
     premestruale: 'Aconito',
   } as Record<Phase, string>,
-  /** Scheda della pianta. `fact`: un fatto in una frase; `days`: i giorni che segna, in breve. */
+  /** Scheda della pianta. `fact`: un fatto in una frase. */
   plantNote: {
     mestruale: {
       latin: 'Papaver somniferum',
       fact: 'Dal papavero da oppio si ricavano da secoli calmanti e antidolorifici.',
-      days: 'ciclo',
     },
     follicolare: {
       latin: 'Lunaria annua',
       fact: 'La lunaria deve il nome ai frutti, dischi chiari che ricordano la luna.',
-      days: 'dopo il ciclo',
     },
     ovulazione: {
       latin: 'Atropa belladonna',
       fact: 'Nel Rinascimento il succo di belladonna si usava per dilatare le pupille.',
-      days: 'ovulazione',
     },
     luteale: {
       latin: 'Mandragora officinarum',
       fact: 'La radice della mandragora ricorda una figura umana e in antichità si usava come sonnifero.',
-      days: 'seconda metà',
     },
     premestruale: {
       latin: 'Aconitum napellus',
       fact: 'L’aconito fiorisce in montagna a fine estate ed è tra le piante più velenose d’Europa.',
-      days: 'prima del ciclo',
     },
-  } as Record<Phase, { latin: string; fact: string; days: string }>,
+  } as Record<Phase, { latin: string; fact: string }>,
   /** «Capire la fase»: cosa succede nel corpo (`body`) e come starle vicino (`support`). */
   /** Al posto di motivo e scheda della fase, quando lei usa un contraccettivo ormonale. */
   hormonal: {
@@ -169,6 +165,8 @@ export const it = {
     ],
     support: ['Segna l’umore anche nei giorni tranquilli.'],
   },
+  /** Le schede complete, da leggere: schermate «Le fasi del ciclo» e fase. */
+  guide: guideIt,
   phaseGuide: {
     mestruale: {
       title: 'Nei giorni del ciclo',
@@ -196,7 +194,7 @@ export const it = {
     ovulazione: {
       title: 'Intorno all’ovulazione',
       body: [
-        'Gli estrogeni raggiungono il picco e per qualche giorno sale anche il testosterone. Il desiderio e la sicurezza di sé sono spesso al massimo del mese.',
+        'Gli estrogeni raggiungono il picco. Il desiderio e la sicurezza di sé sono spesso al massimo del mese.',
         'Alcune donne avvertono una fitta leggera su un lato del basso ventre.',
       ],
       support: [
@@ -219,7 +217,7 @@ export const it = {
       title: 'Nei giorni prima del ciclo',
       body: [
         'Estrogeni e progesterone calano in fretta. Il calo può portare irritabilità, gonfiore, seno dolente e sonno disturbato.',
-        'Una reazione più brusca del solito dipende spesso da questo calo.',
+        'Stanchezza e sonno disturbato possono rendere più brusca una reazione.',
       ],
       support: [
         'Rimanda a dopo il ciclo le discussioni che possono aspettare.',
@@ -385,6 +383,7 @@ export const it = {
     closeDay: 'Chiudi il giorno',
     phase: 'Fase',
     predictedPlant: (plant: string) => `${plant}, prevista`,
+    readPhase: 'Apre la scheda della fase',
     mood: 'Umore',
     signals: 'Segnali',
     intimacy: 'Rapporto',

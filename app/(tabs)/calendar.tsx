@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { isISODate } from '../../src/domain/date';
 import { useApp } from '../../src/state/AppProvider';
@@ -11,7 +11,13 @@ export default function Calendar() {
   const { day, at } = useLocalSearchParams<{ day?: string; at?: string }>();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.ink }} edges={['top']}>
-      <CalendarView state={state} today={today} update={update} open={isISODate(day) ? { day, at: at ?? '' } : undefined} />
+      <CalendarView
+        state={state}
+        today={today}
+        update={update}
+        open={isISODate(day) ? { day, at: at ?? '' } : undefined}
+        onOpenPhase={(phase) => router.push({ pathname: '/phase', params: { phase } })}
+      />
     </SafeAreaView>
   );
 }
