@@ -1,5 +1,5 @@
 import { BackupError, parseBackup, serialize } from './backup';
-import { DEFAULT_SETTINGS, EMPTY_STATE, type AppState } from './types';
+import { DEFAULT_SETTINGS, EMPTY_PROFILE, EMPTY_STATE, type AppState } from './types';
 
 const state: AppState = {
   cycles: [{ start: '2026-12-05', end: null }, { start: '2026-11-07', end: '2026-11-11' }],
@@ -16,7 +16,10 @@ const state: AppState = {
     tips: [{ id: 'mio-1', text: 'Portala a ballare.', band: 3, added: '2026-12-10' }],
     gifts: [{ text: 'un corso di ceramica', added: '2026-12-01', given: false }],
     moon: { nuova: '', crescente: '', piena: 'dorme poco', calante: '' },
+    profile: { ...EMPTY_PROFILE, comfort: 'una coperta e una serie', closeness: 'compagnia', updated: '2026-12-20' },
   },
+  bookmarks: ['pillola', 'crampi'],
+  quiz: [{ date: '2026-12-20', questionId: 'q-01', choice: 2 }],
 };
 
 describe('backup JSON', () => {
@@ -49,6 +52,49 @@ describe('backup JSON', () => {
     expect(s.notes).toEqual(EMPTY_STATE.notes);
     // e riesportato diventa un backup della versione corrente con lo stesso contenuto
     expect(parseBackup(serialize(s))).toEqual(s);
+  });
+
+  test('un backup della versione 4 resta importabile: segnalibri, quiz e scheda partono vuoti', () => {
+    const { profile, ...oldNotes } = state.notes;
+    const v4 = JSON.stringify({
+      format: 'lunaria-backup',
+      version: 4,
+      exportedAt: '2026-12-20T10:00:00.000Z',
+      cycles: state.cycles,
+      days: [{ date: '2026-12-17', mood: 'piccante', intimacy: true, signals: ['dolori', 'gonfiore'] }],
+      votes: state.votes,
+      done: state.done,
+      settings: state.settings,
+      notes: oldNotes,
+    });
+    const s = parseBackup(v4);
+    expect(s.cycles).toHaveLength(2);
+    expect(s.days[0].signals).toEqual(['dolori', 'gonfiore']);
+    expect(s.votes).toEqual(state.votes);
+    expect(s.done).toEqual(state.done);
+    expect(s.settings).toEqual(state.settings);
+    expect(s.notes).toEqual({ ...state.notes, profile: EMPTY_PROFILE });
+    expect(profile.comfort).toBeTruthy();
+    expect(s.bookmarks).toEqual([]);
+    expect(s.quiz).toEqual([]);
+    expect(parseBackup(serialize(s))).toEqual(s);
+  });
+
+  test('i dati della versione 5 sopravvivono al round-trip', () => {
+    const s: AppState = { ...state, days: [{ date: '2026-12-17', mood: null, intimacy: false, signals: ['nausea', 'schiena', 'seno', 'acne', 'voglie'] }] };
+    const back = parseBackup(serialize(s));
+    expect(back.days).toEqual(s.days);
+    expect(back.bookmarks).toEqual(s.bookmarks);
+    expect(back.quiz).toEqual(s.quiz);
+    expect(back.notes.profile).toEqual(s.notes.profile);
+  });
+
+  test.each([
+    ['segnalibri', { bookmarks: [3] }],
+    ['quiz', { quiz: [{ date: '2026-12-20', questionId: 'q-01', choice: -1 }] }],
+    ['scheda', { notes: { profile: { closeness: 'forse' } } }],
+  ])('rifiuta: %s non validi', (_, extra) => {
+    expect(() => parseBackup(JSON.stringify({ format: 'lunaria-backup', version: 5, cycles: [], days: [], ...extra }))).toThrow(BackupError);
   });
 
   test('note: data importante non valida', () => {

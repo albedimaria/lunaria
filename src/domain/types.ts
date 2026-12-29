@@ -6,10 +6,10 @@ export type Mood = 'serena' | 'stanca' | 'nervosa' | 'giu' | 'affettuosa' | 'pic
 
 export const MOODS: readonly Mood[] = ['serena', 'stanca', 'nervosa', 'giu', 'affettuosa', 'piccante'];
 
-/** Segnali che Alberto vede da fuori: non sintomi clinici. */
-export type Signal = 'dolori' | 'testa' | 'stanchezza' | 'sonno' | 'gonfiore';
+/** Segnali che Alberto vede da fuori o che lei gli racconta: non sintomi clinici. */
+export type Signal = 'dolori' | 'testa' | 'stanchezza' | 'sonno' | 'gonfiore' | 'nausea' | 'schiena' | 'seno' | 'acne' | 'voglie';
 
-export const SIGNALS: readonly Signal[] = ['dolori', 'testa', 'stanchezza', 'sonno', 'gonfiore'];
+export const SIGNALS: readonly Signal[] = ['dolori', 'testa', 'stanchezza', 'sonno', 'gonfiore', 'nausea', 'schiena', 'seno', 'acne', 'voglie'];
 
 export type Phase = 'mestruale' | 'follicolare' | 'ovulazione' | 'luteale' | 'premestruale';
 
@@ -104,6 +104,29 @@ export interface TipDone {
   date: ISODate;
 }
 
+/** «La sua scheda»: domande a cui rispondere insieme. Una scelta tra compagnia e spazio, il resto a parole sue. */
+export const PROFILE_FIELDS = ['comfort', 'avoid', 'pain', 'talk', 'signs'] as const;
+export type ProfileField = (typeof PROFILE_FIELDS)[number];
+export type Closeness = 'compagnia' | 'spazio' | 'dipende';
+export const CLOSENESS: readonly Closeness[] = ['compagnia', 'spazio', 'dipende'];
+
+export interface Profile extends Record<ProfileField, string> {
+  /** Nei giorni difficili preferisce compagnia o spazio; null se non l'ha detto. */
+  closeness: Closeness | null;
+  /** Ultima modifica, per sapere quando riparlarne. */
+  updated: ISODate | null;
+}
+
+export const EMPTY_PROFILE: Profile = { comfort: '', avoid: '', pain: '', talk: '', signs: '', closeness: null, updated: null };
+
+/** Risposta al quiz di un giorno: la domanda e l'opzione scelta. */
+export interface QuizAnswer {
+  date: ISODate;
+  questionId: string;
+  /** Posizione dell'opzione nel catalogo, non sullo schermo. */
+  choice: number;
+}
+
 /** Note su di lei: i consigli e il promemoria le usano quando ci sono. */
 export interface Notes {
   /** Cibo preferito. */
@@ -118,6 +141,7 @@ export interface Notes {
   gifts: Gift[];
   /** Che cosa succede in ciascuna fase della luna, a parole sue. */
   moon: Record<MoonPhase, string>;
+  profile: Profile;
 }
 
 export const NOTE_FIELDS = ['food', 'flowers', 'cheer', 'supplies'] as const;
@@ -125,7 +149,7 @@ export type NoteField = (typeof NOTE_FIELDS)[number];
 
 export const EMPTY_MOON_NOTES: Record<MoonPhase, string> = { nuova: '', crescente: '', piena: '', calante: '' };
 
-export const EMPTY_NOTES: Notes = { food: '', flowers: '', cheer: '', supplies: '', dates: [], tips: [], gifts: [], moon: EMPTY_MOON_NOTES };
+export const EMPTY_NOTES: Notes = { food: '', flowers: '', cheer: '', supplies: '', dates: [], tips: [], gifts: [], moon: EMPTY_MOON_NOTES, profile: EMPTY_PROFILE };
 
 /** Tutto lo stato dell'app: è anche il formato del backup JSON. */
 export interface AppState {
@@ -135,6 +159,10 @@ export interface AppState {
   done: TipDone[];
   settings: Settings;
   notes: Notes;
+  /** Articoli della biblioteca salvati, dal più recente. */
+  bookmarks: string[];
+  /** Una risposta al giorno. */
+  quiz: QuizAnswer[];
 }
 
 export const EMPTY_STATE: AppState = {
@@ -144,6 +172,8 @@ export const EMPTY_STATE: AppState = {
   done: [],
   settings: DEFAULT_SETTINGS,
   notes: EMPTY_NOTES,
+  bookmarks: [],
+  quiz: [],
 };
 
 export interface Tip {

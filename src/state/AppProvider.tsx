@@ -15,8 +15,8 @@ interface Ctx {
   today: ISODate;
   /** Applica un riduttore puro, salva e aggiorna notifiche e widget. */
   update: (f: (s: AppState) => AppState) => Promise<void>;
-  /** Sostituisce tutto lo stato (import del backup). */
-  replace: (s: AppState) => Promise<void>;
+  /** Sostituisce tutto lo stato (import del backup, cancellazione). Falso se il salvataggio non riesce. */
+  replace: (s: AppState) => Promise<boolean>;
 }
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -88,12 +88,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setState(prev);
       }
       Alert.alert(STRINGS[currentLanguage(prev.settings.language)].common.saveFailed, String(e instanceof Error ? e.message : e));
-      return;
+      return false;
     }
     afterChange(next, localISODate());
+    return true;
   }, []);
 
-  const update = useCallback((f: (s: AppState) => AppState) => commit(f(ref.current)), [commit]);
+  const update = useCallback(async (f: (s: AppState) => AppState) => void (await commit(f(ref.current))), [commit]);
 
   // da quando lo stato è caricato, le azioni delle notifiche passano di qui (vedi live.ts)
   useEffect(() => {

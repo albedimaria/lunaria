@@ -1,7 +1,7 @@
 import { compareDates, type ISODate } from './date';
 import { normalize } from './backup';
 import { CUSTOM_PREFIX, hash } from './tips';
-import type { AppState, Band, DayLog, Mood, Notes, Settings, Signal } from './types';
+import { EMPTY_STATE, type AppState, type Band, type DayLog, type Mood, type Notes, type Profile, type Settings, type Signal } from './types';
 
 /** Riduttori puri: ogni modifica allo stato passa da qui. */
 
@@ -74,6 +74,31 @@ export function updateSettings(state: AppState, patch: Partial<Settings>): AppSt
 
 export function updateNotes(state: AppState, patch: Partial<Notes>): AppState {
   return normalize({ ...state, notes: { ...state.notes, ...patch } });
+}
+
+/** Aggiorna la sua scheda e ne segna la data. Senza differenze non cambia niente. */
+export function updateProfile(state: AppState, patch: Partial<Profile>, date: ISODate): AppState {
+  const next = updateNotes(state, { profile: { ...state.notes.profile, ...patch } });
+  const same = JSON.stringify({ ...next.notes.profile, updated: null }) === JSON.stringify({ ...state.notes.profile, updated: null });
+  return same ? state : updateNotes(next, { profile: { ...next.notes.profile, updated: date } });
+}
+
+/** Salva un articolo in cima ai segnalibri; ripetuto, lo toglie. */
+export function toggleBookmark(state: AppState, id: string): AppState {
+  const rest = state.bookmarks.filter((b) => b !== id);
+  return { ...state, bookmarks: rest.length < state.bookmarks.length ? rest : [id, ...rest] };
+}
+
+/** La risposta del giorno: la prima resta. */
+export function answerQuiz(state: AppState, date: ISODate, questionId: string, choice: number): AppState {
+  if (state.quiz.some((q) => q.date === date)) return state;
+  return normalize({ ...state, quiz: [...state.quiz, { date, questionId, choice }] });
+}
+
+/** Cancella tutto ciò che è stato segnato. Restano la lingua e il blocco con l'impronta, che riguardano il telefono. */
+export function eraseAll(state: AppState): AppState {
+  const { language, biometric } = state.settings;
+  return { ...EMPTY_STATE, settings: { ...EMPTY_STATE.settings, language, biometric } };
 }
 
 /** Segna un consiglio come seguito quel giorno; ripetuto, lo toglie. */

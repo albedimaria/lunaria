@@ -37,6 +37,11 @@ const signalPhrase: Record<Signal, string> = {
   stanchezza: 'cansancio',
   sonno: 'sueño inquieto',
   gonfiore: 'hinchazón',
+  nausea: 'náuseas',
+  schiena: 'dolor de espalda',
+  seno: 'senos adoloridos',
+  acne: 'acné',
+  voglie: 'antojos',
 };
 
 const phaseWhen: Record<Phase, string> = {
@@ -101,6 +106,9 @@ const backupErrors: Record<BackupErrorCode, string> = {
   note: 'Una de las notas no es válida.',
   dates: 'La lista de fechas no es válida.',
   date: 'Una de las fechas importantes no es válida.',
+  profile: 'La ficha de ella no es válida.',
+  bookmarks: 'Los marcadores no son válidos.',
+  quiz: 'Las respuestas del quiz no son válidas.',
 };
 
 /** Spagnolo della Colombia, con il «tú». */
@@ -220,6 +228,11 @@ export const es: Strings = {
     stanchezza: 'Cansancio',
     sonno: 'Sueño inquieto',
     gonfiore: 'Hinchazón',
+    nausea: 'Náuseas',
+    schiena: 'Dolor de espalda',
+    seno: 'Senos adoloridos',
+    acne: 'Acné',
+    voglie: 'Antojos',
   },
 
   notifications: {

@@ -6,8 +6,14 @@ import {
   MOODS,
   BANDS,
   SIGNALS,
+  CLOSENESS,
+  EMPTY_PROFILE,
+  PROFILE_FIELDS,
   type AppState,
   type Band,
+  type Closeness,
+  type Profile,
+  type QuizAnswer,
   type CustomTip,
   type Gift,
   type TipDone,
@@ -28,12 +34,15 @@ export const BACKUP_FORMAT = 'lunaria-backup';
 /**
  * 2: aggiunge le note su di lei. 3: aggiunge i segnali osservati nei giorni.
  * 4: aggiunge i consigli dell'utente, le idee regalo e i consigli seguiti.
+ * 5: aggiunge i segnali nuovi, i segnalibri, le risposte al quiz e «La sua scheda».
  * I backup delle versioni precedenti restano importabili.
  * Le note sulla luna e la scelta delle notifiche sono campi facoltativi: la versione non cambia.
  */
-export const BACKUP_VERSION = 4;
+export const BACKUP_VERSION = 5;
 /** Lunghezza massima di una nota. */
 export const MAX_NOTE_LENGTH = 160;
+/** Lunghezza massima di una risposta nella sua scheda. */
+export const MAX_PROFILE_LENGTH = 400;
 const MAX_DATES = 20;
 /** Lunghezza massima di un consiglio scritto dall'utente: deve stare nel widget. */
 export const MAX_TIP_LENGTH = 90;
@@ -49,7 +58,7 @@ export type BackupErrorCode =
   | 'notJson' | 'notLunaria' | 'version' | 'backup'
   | 'cycles' | 'cycle' | 'cycleStart' | 'cycleEnd' | 'cycleOrder'
   | 'days' | 'day' | 'dayDate' | 'mood' | 'signals'
-  | 'votes' | 'vote' | 'settings' | 'setting' | 'notes' | 'note' | 'dates' | 'date';
+  | 'votes' | 'vote' | 'settings' | 'setting' | 'notes' | 'note' | 'dates' | 'date' | 'profile' | 'bookmarks' | 'quiz';
 
 export class BackupError extends Error {
   constructor(readonly code: BackupErrorCode) {
@@ -99,6 +108,10 @@ export function normalize(state: AppState): AppState {
       .sort((a, b) => compareDates(a.date, b.date) || a.tipId.localeCompare(b.tipId)),
     settings: normalizeSettings(state.settings),
     notes: normalizeNotes(state.notes),
+    bookmarks: [...new Set(state.bookmarks ?? [])],
+    quiz: lastBy(state.quiz ?? [], (q) => q.date)
+      .map((q) => ({ date: q.date, questionId: q.questionId, choice: q.choice }))
+      .sort((a, b) => compareDates(a.date, b.date)),
   };
 }
 
@@ -106,6 +119,15 @@ export function normalize(state: AppState): AppState {
 function normalizeSettings(settings: Settings): Settings {
   const s = { ...DEFAULT_SETTINGS, ...settings };
   return isLanguageSetting(s.language) ? s : { ...s, language: DEFAULT_SETTINGS.language };
+}
+
+function normalizeProfile(profile: Profile | undefined): Profile {
+  const p = { ...EMPTY_PROFILE, ...profile };
+  const out: Profile = { ...EMPTY_PROFILE, closeness: CLOSENESS.includes(p.closeness as Closeness) ? p.closeness : null };
+  for (const f of PROFILE_FIELDS) out[f] = (p[f] ?? '').trim().slice(0, MAX_PROFILE_LENGTH);
+  const written = out.closeness !== null || PROFILE_FIELDS.some((f) => out[f]);
+  out.updated = written && isISODate(p.updated) ? p.updated : null;
+  return out;
 }
 
 export function isMonthDay(x: unknown): x is string {
@@ -131,6 +153,7 @@ export function normalizeNotes(notes: Notes | undefined): Notes {
     .filter((g) => g.text);
   out.moon = { ...EMPTY_MOON_NOTES };
   for (const phase of MOON_PHASES) out.moon[phase] = (n.moon?.[phase] ?? '').trim().slice(0, MAX_NOTE_LENGTH);
+  out.profile = normalizeProfile(n.profile);
   return out;
 }
 
@@ -246,7 +269,38 @@ function parseNotes(x: unknown): Notes {
       out.moon[phase] = v;
     }
   }
+  out.profile = parseProfile(o.profile);
   return out;
+}
+
+function parseProfile(x: unknown): Profile {
+  if (x === undefined) return EMPTY_PROFILE;
+  const o = asObject(x, 'profile');
+  const out: Profile = { ...EMPTY_PROFILE };
+  for (const f of PROFILE_FIELDS) {
+    const v = o[f];
+    if (v === undefined) continue;
+    if (typeof v !== 'string') fail('profile');
+    out[f] = v;
+  }
+  const closeness = o.closeness ?? null;
+  if (closeness !== null && !CLOSENESS.includes(closeness as Closeness)) fail('profile');
+  out.closeness = closeness as Closeness | null;
+  const updated = o.updated ?? null;
+  if (updated !== null && !isISODate(updated)) fail('profile');
+  out.updated = updated;
+  return out;
+}
+
+function parseBookmark(x: unknown): string {
+  if (typeof x !== 'string' || !x) fail('bookmarks');
+  return x;
+}
+
+function parseQuiz(x: unknown): QuizAnswer {
+  const o = asObject(x, 'quiz');
+  if (!isISODate(o.date) || typeof o.questionId !== 'string' || typeof o.choice !== 'number' || !Number.isInteger(o.choice) || o.choice < 0) fail('quiz');
+  return { date: o.date, questionId: o.questionId, choice: o.choice };
 }
 
 /** Legge un file di backup e restituisce lo stato, o lancia `BackupError`. */
@@ -267,5 +321,7 @@ export function parseBackup(json: string): AppState {
     done: asArray(o.done ?? [], 'votes').map(parseDone),
     settings: parseSettings(o.settings),
     notes: parseNotes(o.notes),
+    bookmarks: asArray(o.bookmarks ?? [], 'bookmarks').map(parseBookmark),
+    quiz: asArray(o.quiz ?? [], 'quiz').map(parseQuiz),
   });
 }

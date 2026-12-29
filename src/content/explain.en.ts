@@ -337,6 +337,108 @@ export const explainEn: Explain = {
           'At once, if the pain is sudden and strong, if she vomits or if she cannot pee or empty her bowels.',
         ],
       },
+      nausea: {
+        lead: 'It can come with cramps in the first days of bleeding.',
+        causes: [
+          'The prostaglandins that make the womb contract also act on the stomach and bowel. That is why nausea, constipation or diarrhoea can arrive with cramps.',
+          'Away from her period there are many causes: a virus, something she ate, a medicine, migraine, anxiety. Pregnancy too.',
+        ],
+        duration: [
+          'When it comes from cramps it follows their timing: most likely on the first day, gone in two or three.',
+        ],
+        help: [
+          'Fresh air, small sips of water, ginger or peppermint tea.',
+          'Small, plain meals. Fried food and strong kitchen smells are best avoided.',
+          'If she needs a painkiller, ask a pharmacist which one suits a sensitive stomach.',
+        ],
+        doctor: [
+          'If it lasts more than a few days or keeps coming back.',
+          'If her period is late: a pregnancy test settles the question.',
+          'Right away, if she has severe tummy pain with a late period, vomits blood or cannot keep fluids down.',
+        ],
+      },
+      schiena: {
+        lead: 'Cramps can spread to the lower back and thighs.',
+        causes: [
+          'During bleeding, pain from the womb can be felt in the back as well.',
+          'Endometriosis and fibroids can cause similar pain, sometimes far from her period.',
+          'The reason can be simpler, such as strain, sitting for a long time or an uncomfortable mattress.',
+        ],
+        duration: [
+          'Period-related pain follows the cramps and eases in two or three days.',
+          'Ordinary back pain usually improves within a few weeks.',
+        ],
+        help: [
+          'Heat on the sore area and a light massage, if she likes it.',
+          'Gentle movement: walking helps more than staying in bed.',
+          'Take care of the shopping and the heavy things these days.',
+        ],
+        doctor: [
+          'If it does not improve in a few weeks, gets worse at night or comes with weight loss for no reason.',
+          'If it returns every month and stops her normal activities.',
+          'Right away, if her legs are weak or numb, she loses feeling around her genitals or struggles to control her bladder or bowel.',
+        ],
+      },
+      seno: {
+        lead: 'Before her period, breasts can become tense, heavy and sensitive.',
+        causes: [
+          'Hormone changes in the second half of the cycle cause it. The discomfort usually affects both sides and can reach the armpit.',
+          'The same symptom can appear with the pill or in early pregnancy.',
+        ],
+        duration: [
+          'It can start up to two weeks before bleeding and goes away when her period ends.',
+        ],
+        help: [
+          'A bra that fits well, a soft one at night too if she prefers.',
+          'An over-the-counter painkiller, if she can take it.',
+          'A hug may hurt. Ask her what she prefers.',
+        ],
+        doctor: [
+          'If she feels a lump, if the skin dimples or if a nipple changes shape or leaks fluid.',
+          'If the pain is always in the same spot or does not follow her cycle.',
+          'Right away, if the breast is swollen, hot and red and she has a fever.',
+        ],
+      },
+      acne: {
+        lead: 'Spots before a period are common after the teenage years too.',
+        causes: [
+          'Cycle hormones affect the oil in the skin. In a study of 400 women, 44% noticed their skin getting worse in the days before their period.',
+          'Polycystic ovary syndrome can cause acne too, often with irregular cycles.',
+          'Research has not shown that poor hygiene causes it.',
+        ],
+        duration: [
+          'Cycle-related flare-ups usually start in the week before bleeding. Treatments take patience and are judged after about three months.',
+        ],
+        help: [
+          'A gentle cleanser twice a day, without scrubbing.',
+          'Benzoyl peroxide or salicylic acid, on a pharmacist’s advice.',
+          'No comments on her skin, not even to suggest a remedy. If she brings it up, listen.',
+        ],
+        doctor: [
+          'If the spots are deep, painful or leave scars.',
+          'If over-the-counter products have not worked after three months.',
+          'If her skin makes her unhappy or leads her to avoid people.',
+        ],
+      },
+      voglie: {
+        lead: 'In the days before her period, appetite can grow or change.',
+        causes: [
+          'Cravings are a known symptom of premenstrual syndrome. The exact cause is unclear.',
+          'A review of 15 sets of data found that women eat about 168 more calories a day on average in the second half of the cycle. The authors warn that the studies measure in different ways.',
+        ],
+        duration: [
+          'They usually appear in the week before bleeding and end soon after it starts.',
+        ],
+        help: [
+          'Small, regular meals, with a snack if more than three hours go by.',
+          'Have what she likes in the house, along with something filling.',
+          'No jokes about how much or what she eats.',
+        ],
+        doctor: [
+          'If she sometimes eats large amounts and feels unable to stop.',
+          'If her relationship with food or her body makes her suffer, at any time of the month.',
+        ],
+      },
     },
   },
 

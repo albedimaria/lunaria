@@ -10,12 +10,17 @@ export const SIGNAL_ICON: Record<Signal, IconName> = {
   stanchezza: 'tired',
   sonno: 'sleep',
   gonfiore: 'bloat',
+  nausea: 'nausea',
+  schiena: 'back',
+  seno: 'breast',
+  acne: 'skin',
+  voglie: 'craving',
 };
 
 interface Props {
   value: readonly Signal[];
   onToggle: (signal: Signal) => void;
-  /** Solo il simbolo, per stare su una riga accanto a un'etichetta. */
+  /** Solo il simbolo, su due righe da cinque che riempiono la larghezza. */
   compact?: boolean;
 }
 
@@ -27,18 +32,19 @@ export function SignalChips({ value, onToggle, compact = false }: Props) {
       {SIGNALS.map((s) => {
         const on = value.includes(s);
         return (
-          <Pressable
-            key={s}
-            onPress={() => onToggle(s)}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: on }}
-            accessibilityLabel={t.signal[s]}
-            testID={`signal-${s}`}
-            style={({ pressed }) => [styles.chip, compact && styles.round, on && styles.on, pressed && styles.pressed]}
-          >
-            <Icon name={SIGNAL_ICON[s]} size={compact ? 19 : 17} color={on ? colors.ocra : colors.muto} />
-            {compact ? null : <Text style={[styles.label, on && styles.labelOn]}>{t.signal[s]}</Text>}
-          </Pressable>
+          <View key={s} style={compact ? styles.cell : null}>
+            <Pressable
+              onPress={() => onToggle(s)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: on }}
+              accessibilityLabel={t.signal[s]}
+              testID={`signal-${s}`}
+              style={({ pressed }) => [styles.chip, compact && styles.round, on && styles.on, pressed && styles.pressed]}
+            >
+              <Icon name={SIGNAL_ICON[s]} size={compact ? 19 : 17} color={on ? colors.ocra : colors.muto} />
+              {compact ? null : <Text style={[styles.label, on && styles.labelOn]}>{t.signal[s]}</Text>}
+            </Pressable>
+          </View>
         );
       })}
     </View>
@@ -47,8 +53,8 @@ export function SignalChips({ value, onToggle, compact = false }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  // su una riga sola: negli schermi stretti i simboli si stringono invece di uscire dal foglio
-  wrapCompact: { flex: 1, flexWrap: 'nowrap', gap: 6, justifyContent: 'flex-end' },
+  wrapCompact: { gap: 0, rowGap: 8 },
+  cell: { width: '20%', alignItems: 'center' },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -60,7 +66,7 @@ const styles = StyleSheet.create({
     borderColor: colors.filo,
     borderRadius: 22,
   },
-  round: { flex: 1, maxWidth: 44, minWidth: 0, paddingHorizontal: 0 },
+  round: { width: 44, paddingHorizontal: 0 },
   on: { borderColor: colors.ocra },
   pressed: { backgroundColor: colors.divider },
   label: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.day },

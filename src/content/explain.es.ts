@@ -337,6 +337,108 @@ export const explainEs: Explain = {
           'De inmediato, si el dolor es repentino y fuerte, si vomita o si no puede orinar ni evacuar.',
         ],
       },
+      nausea: {
+        lead: 'Pueden acompañar los cólicos en los primeros días de sangrado.',
+        causes: [
+          'Las prostaglandinas que contraen el útero también actúan sobre el estómago y el intestino. Por eso con los cólicos pueden llegar náuseas, estreñimiento o diarrea.',
+          'Fuera del periodo las causas son muchas: un virus, algo que comió, un medicamento, la migraña, la ansiedad. También un embarazo.',
+        ],
+        duration: [
+          'Cuando dependen de los cólicos siguen sus tiempos: son más probables el primer día y pasan en dos o tres.',
+        ],
+        help: [
+          'Aire fresco, agua a sorbos pequeños, una aromática de jengibre o de menta.',
+          'Comidas pequeñas y sencillas. Es mejor evitar los fritos y los olores fuertes en la cocina.',
+          'Si necesita un analgésico, pregunten en la farmacia cuál es adecuado para un estómago sensible.',
+        ],
+        doctor: [
+          'Si duran más de unos días o vuelven con frecuencia.',
+          'Si el periodo está retrasado: una prueba de embarazo aclara la duda.',
+          'De inmediato, si tiene un dolor fuerte en el abdomen con el periodo retrasado, si vomita sangre o si no logra beber.',
+        ],
+      },
+      schiena: {
+        lead: 'Los cólicos pueden extenderse a la parte baja de la espalda y a los muslos.',
+        causes: [
+          'Durante el sangrado el dolor del útero puede sentirse también en la espalda.',
+          'La endometriosis y los miomas pueden dar un dolor parecido, a veces lejos de la menstruación.',
+          'El motivo puede ser más simple, como un esfuerzo, una postura mantenida mucho tiempo o un colchón incómodo.',
+        ],
+        duration: [
+          'El dolor ligado al periodo sigue los cólicos y baja en dos o tres días.',
+          'Un dolor de espalda común suele mejorar en pocas semanas.',
+        ],
+        help: [
+          'Calor en la zona adolorida y un masaje suave, si le gusta.',
+          'Movimiento suave: caminar ayuda más que quedarse en cama.',
+          'Encárgate tú del mercado y de lo pesado en estos días.',
+        ],
+        doctor: [
+          'Si no mejora en pocas semanas, empeora de noche o aparece con pérdida de peso sin motivo.',
+          'Si vuelve cada mes y le impide sus actividades normales.',
+          'De inmediato, si tiene las piernas débiles o dormidas, pierde sensibilidad alrededor de los genitales o le cuesta controlar la vejiga y el intestino.',
+        ],
+      },
+      seno: {
+        lead: 'Antes del periodo los senos pueden ponerse tensos, pesados y sensibles.',
+        causes: [
+          'Lo provocan los cambios hormonales de la segunda mitad del ciclo. La molestia suele afectar los dos lados y puede llegar hasta la axila.',
+          'El mismo síntoma puede aparecer con la píldora o al inicio de un embarazo.',
+        ],
+        duration: [
+          'Puede empezar hasta dos semanas antes del sangrado y pasa cuando termina la menstruación.',
+        ],
+        help: [
+          'Un brasier de la talla correcta, uno suave también de noche si ella lo prefiere.',
+          'Un analgésico de venta libre, si puede tomarlo.',
+          'Un abrazo puede dolerle. Pregúntale cómo prefiere.',
+        ],
+        doctor: [
+          'Si siente una bolita, si la piel se hunde o si el pezón cambia de forma o suelta líquido.',
+          'Si el dolor está siempre en el mismo punto o no sigue el ciclo.',
+          'De inmediato, si el seno está hinchado, caliente y rojo y ella tiene fiebre.',
+        ],
+      },
+      acne: {
+        lead: 'Los granitos antes del periodo son frecuentes también después de la adolescencia.',
+        causes: [
+          'Las hormonas del ciclo influyen en la grasa de la piel. En un estudio con 400 mujeres, el 44% notaba que la piel empeoraba en los días antes de la menstruación.',
+          'El síndrome de ovario poliquístico también puede causar acné, a menudo con ciclos irregulares.',
+          'Las investigaciones no han demostrado que dependa de la falta de higiene.',
+        ],
+        duration: [
+          'El empeoramiento ligado al ciclo suele empezar en la semana antes del sangrado. Los tratamientos piden paciencia y se evalúan después de unos tres meses.',
+        ],
+        help: [
+          'Un limpiador suave dos veces al día, sin frotar.',
+          'Peróxido de benzoílo o ácido salicílico, con el consejo de la farmacia.',
+          'Ningún comentario sobre su piel, ni siquiera para sugerir un remedio. Si ella habla de eso, escucha.',
+        ],
+        doctor: [
+          'Si los granitos son profundos, duelen o dejan cicatrices.',
+          'Si los productos de venta libre no bastan después de tres meses.',
+          'Si su piel la hace sentir mal o la lleva a evitar a los demás.',
+        ],
+      },
+      voglie: {
+        lead: 'En los días antes del periodo el apetito puede aumentar o cambiar.',
+        causes: [
+          'Los antojos están entre los síntomas conocidos del síndrome premenstrual. La causa precisa no está clara.',
+          'Una revisión de 15 grupos de datos encontró que en la segunda mitad del ciclo las mujeres comen en promedio unas 168 calorías más al día. Los autores advierten que los estudios miden de formas distintas.',
+        ],
+        duration: [
+          'Suelen aparecer en la semana antes del sangrado y terminan poco después de su inicio.',
+        ],
+        help: [
+          'Comidas pequeñas y regulares, con una merienda si pasan más de tres horas.',
+          'Ten en casa lo que le gusta, junto con algo sustancioso.',
+          'Ninguna broma sobre cuánto o qué come.',
+        ],
+        doctor: [
+          'Si a veces come grandes cantidades con la sensación de no poder parar.',
+          'Si la relación con la comida o con su cuerpo la hace sufrir, en cualquier momento del mes.',
+        ],
+      },
     },
   },
 

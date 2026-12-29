@@ -14,6 +14,8 @@ function state(starts: string[], settings: Partial<Settings> = {}): AppState {
     // la luna piena ha i suoi test in fondo: qui resta spenta, per non entrare negli altri conteggi
     settings: { ...DEFAULT_SETTINGS, onboarded: true, notifyMoon: false, ...settings },
     notes: EMPTY_NOTES,
+    bookmarks: [],
+    quiz: [],
   };
 }
 

@@ -244,7 +244,8 @@ export interface PersonalInput {
  */
 /**
  * Quanto ogni segnale osservato oggi sposta la lettura verso 🧸: una quota del valore.
- * Il gonfiore pesa meno degli altri.
+ * Il gonfiore pesa meno degli altri. I cinque segnali aggiunti dopo non spostano la lettura:
+ * nessuna fonte dice quanto (vedi SPEC.md).
  */
 export const SIGNAL_PULL: Record<Signal, number> = {
   dolori: 0.35,
@@ -252,16 +253,22 @@ export const SIGNAL_PULL: Record<Signal, number> = {
   stanchezza: 0.3,
   sonno: 0.2,
   gonfiore: 0.15,
+  nausea: 0,
+  schiena: 0,
+  seno: 0,
+  acne: 0,
+  voglie: 0,
 };
 /** Spostamento massimo dai segnali, come quota del valore. */
 export const MAX_SIGNAL_PULL = 0.6;
 
 /** Sposta una lettura verso 🧸 in base ai segnali osservati quel giorno. */
 export function applySignals(r: Reading, signals: readonly Signal[] | undefined): Reading {
-  if (!signals?.length) return r;
-  const pull = Math.min(MAX_SIGNAL_PULL, signals.reduce((s, x) => s + SIGNAL_PULL[x], 0));
+  const moving = (signals ?? []).filter((s) => SIGNAL_PULL[s] > 0);
+  if (!moving.length) return r;
+  const pull = Math.min(MAX_SIGNAL_PULL, moving.reduce((s, x) => s + SIGNAL_PULL[x], 0));
   const value = r.value * (1 - pull);
-  return { ...r, value, band: toBand(value), signals: signals.length };
+  return { ...r, value, band: toBand(value), signals: moving.length };
 }
 
 export function personalReading(input: PersonalInput): Reading {

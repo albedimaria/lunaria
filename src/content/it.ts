@@ -43,6 +43,11 @@ const signalPhrase: Record<Signal, string> = {
   stanchezza: 'stanchezza',
   sonno: 'sonno agitato',
   gonfiore: 'gonfiore',
+  nausea: 'nausea',
+  schiena: 'mal di schiena',
+  seno: 'seno dolente',
+  acne: 'acne',
+  voglie: 'voglie di cibo',
 };
 
 /** Come si chiama una fase in una frase sull'umore. */
@@ -108,6 +113,9 @@ const backupErrors: Record<BackupErrorCode, string> = {
   note: 'nota non valida',
   dates: 'elenco delle date non valido',
   date: 'data importante non valida',
+  profile: 'la sua scheda non è valida',
+  bookmarks: 'segnalibri non validi',
+  quiz: 'risposte al quiz non valide',
 };
 
 /** Italiano: è il testo di partenza, e la sua forma vale per le altre lingue. */
@@ -239,6 +247,11 @@ export const it = {
     stanchezza: 'Stanchezza',
     sonno: 'Sonno agitato',
     gonfiore: 'Gonfiore',
+    nausea: 'Nausea',
+    schiena: 'Mal di schiena',
+    seno: 'Seno dolente',
+    acne: 'Acne',
+    voglie: 'Voglie di cibo',
   } as Record<Signal, string>,
 
   /** Notifiche: una frase sola, senza titolo, mai il giorno o la fase. */

@@ -31,7 +31,7 @@ export function moonLog(state: Pick<AppState, 'days'>, today: ISODate): MoonLogR
     const { quarter, lunation } = moonOn(d.date);
     let row = rows.get(quarter);
     if (!row) {
-      row = { moods: new Map(), lunations: new Set(), days: 0, signals: { dolori: 0, testa: 0, stanchezza: 0, sonno: 0, gonfiore: 0 } };
+      row = { moods: new Map(), lunations: new Set(), days: 0, signals: Object.fromEntries(SIGNALS.map((s) => [s, 0])) as Record<Signal, number> };
       rows.set(quarter, row);
     }
     row.days++;

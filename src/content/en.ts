@@ -44,6 +44,11 @@ const signalPhrase: Record<Signal, string> = {
   stanchezza: 'tiredness',
   sonno: 'restless sleep',
   gonfiore: 'bloating',
+  nausea: 'nausea',
+  schiena: 'back pain',
+  seno: 'sore breasts',
+  acne: 'acne',
+  voglie: 'food cravings',
 };
 
 const phaseWhen: Record<Phase, string> = {
@@ -108,6 +113,9 @@ const backupErrors: Record<BackupErrorCode, string> = {
   note: 'One of the notes is not valid.',
   dates: 'The list of dates is not valid.',
   date: 'One of the important dates is not valid.',
+  profile: 'Her profile is not valid.',
+  bookmarks: 'The bookmarks are not valid.',
+  quiz: 'The quiz answers are not valid.',
 };
 
 export const en: Strings = {
@@ -223,6 +231,11 @@ export const en: Strings = {
     stanchezza: 'Tiredness',
     sonno: 'Restless sleep',
     gonfiore: 'Bloating',
+    nausea: 'Nausea',
+    schiena: 'Back pain',
+    seno: 'Sore breasts',
+    acne: 'Acne',
+    voglie: 'Food cravings',
   },
 
   notifications: {

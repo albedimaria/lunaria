@@ -1,6 +1,7 @@
 import initSqlJs, { type Database } from 'sql.js';
+import { eraseAll } from '../domain/actions';
 import { parseBackup, serialize } from '../domain/backup';
-import { DEFAULT_SETTINGS, EMPTY_STATE, type AppState } from '../domain/types';
+import { DEFAULT_SETTINGS, EMPTY_PROFILE, EMPTY_STATE, type AppState } from '../domain/types';
 import type { SqlDriver } from './driver';
 import { loadState, saveState } from './repository';
 import { migrate, MIGRATIONS } from './schema';
@@ -76,7 +77,10 @@ const sample: AppState = {
     tips: [{ id: 'mio-1', text: 'Portala a ballare.', band: 3, added: '2026-12-10' }],
     gifts: [{ text: 'un corso di ceramica', added: '2026-12-01', given: true }],
     moon: { nuova: '', crescente: '', piena: 'dorme poco', calante: '' },
+    profile: { ...EMPTY_PROFILE, comfort: 'una coperta e una serie', closeness: 'compagnia', updated: '2026-12-20' },
   },
+  bookmarks: ['pillola', 'crampi'],
+  quiz: [{ date: '2026-12-20', questionId: 'q-01', choice: 2 }],
 };
 
 describe('database ed export JSON', () => {
@@ -173,5 +177,35 @@ describe('database ed export JSON', () => {
     expect(s.cycles).toEqual([{ start: '2026-11-07', end: '2026-11-11' }]);
     expect(s.days).toEqual([{ date: '2026-11-08', mood: 'stanca', intimacy: false }]);
     expect(s.notes).toEqual(EMPTY_STATE.notes);
+  });
+
+  test('dalla versione 4 alla 5: resta tutto, i dati nuovi partono vuoti', async () => {
+    const db = await memoryDbAt(4);
+    await db.run('INSERT INTO cycles (start, end) VALUES (?, ?)', ['2026-12-05', null]);
+    await db.run('INSERT INTO days (date, mood, intimacy, signals) VALUES (?, ?, ?, ?)', ['2026-12-06', 'stanca', 1, '["dolori","sonno"]']);
+    await db.run('INSERT INTO votes (tip_id, date, vote) VALUES (?, ?, ?)', ['cocc-03', '2026-12-06', 1]);
+    await db.run('INSERT INTO done (tip_id, date) VALUES (?, ?)', ['cocc-03', '2026-12-06']);
+    await db.run('INSERT INTO notes (key, value) VALUES (?, ?)', ['food', '"il sushi"']);
+    await db.run('INSERT INTO settings (key, value) VALUES (?, ?)', ['onboarded', 'true']);
+    await migrate(db);
+    const s = await loadState(db);
+    expect(s).toEqual({
+      ...EMPTY_STATE,
+      cycles: [{ start: '2026-12-05', end: null }],
+      days: [{ date: '2026-12-06', mood: 'stanca', intimacy: true, signals: ['dolori', 'sonno'] }],
+      votes: [{ tipId: 'cocc-03', date: '2026-12-06', vote: 1 }],
+      done: [{ tipId: 'cocc-03', date: '2026-12-06' }],
+      settings: { ...DEFAULT_SETTINGS, onboarded: true },
+      notes: { ...EMPTY_STATE.notes, food: 'il sushi' },
+    });
+    await saveState(db, { ...s, bookmarks: ['pillola'] });
+    expect((await loadState(db)).bookmarks).toEqual(['pillola']);
+  });
+
+  test('dopo la cancellazione restano solo lingua e blocco con l’impronta', async () => {
+    const db = await memoryDb();
+    await saveState(db, { ...sample, settings: { ...sample.settings, language: 'es', biometric: true } });
+    await saveState(db, eraseAll(await loadState(db)));
+    expect(await loadState(db)).toEqual({ ...EMPTY_STATE, settings: { ...DEFAULT_SETTINGS, language: 'es', biometric: true } });
   });
 });

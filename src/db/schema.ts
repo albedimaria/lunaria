@@ -34,6 +34,16 @@ export const MIGRATIONS: readonly string[] = [
      date TEXT NOT NULL,
      PRIMARY KEY (tip_id, date)
    );`,
+  // v5: segnalibri della biblioteca e risposte al quiz; «La sua scheda» sta in `notes`
+  `CREATE TABLE IF NOT EXISTS bookmarks (
+     article_id TEXT PRIMARY KEY NOT NULL,
+     position INTEGER NOT NULL
+   );
+   CREATE TABLE IF NOT EXISTS quiz (
+     date TEXT PRIMARY KEY NOT NULL,
+     question_id TEXT NOT NULL,
+     choice INTEGER NOT NULL
+   );`,
 ];
 
 export async function migrate(db: SqlDriver): Promise<void> {

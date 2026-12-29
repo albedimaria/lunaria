@@ -83,6 +83,15 @@ export const SIGNAL_SOURCES: Record<Signal, readonly string[]> = {
     'NHS (UK), Bloating; Ovarian cancer symptoms',
     'MedlinePlus, Premenstrual Syndrome',
   ],
+  nausea: ['MSD Manual, Menstrual Cramps', 'NHS (UK), Feeling sick (nausea); Missed or late periods'],
+  schiena: ['NHS (UK), Back pain; Period pain', 'MSD Manual, Menstrual Cramps'],
+  seno: ['NHS (UK), Breast pain'],
+  acne: ['Geller et al., Premenstrual flare of acne, Archives of Dermatology, 2001', 'NHS (UK), Acne; PMS'],
+  voglie: [
+    'The Effect of the Menstrual Cycle on Energy Intake, Nutrition Reviews, 2025',
+    'Office on Women’s Health (USA), Premenstrual syndrome',
+    'MedlinePlus, Premenstrual Syndrome',
+  ],
 };
 
 /** I fatti medici vengono da DAY_SOURCES e SIGNAL_SOURCES: chi cambia un testo controlla la fonte. */
@@ -445,6 +454,108 @@ export const explainIt: Explain = {
           'Se il gonfiore è frequente, circa dodici giorni o più al mese, oppure non passa. Vale anche se si sente sazia subito, ha dolore al basso ventre o deve urinare più spesso. Le cause possibili sono molte e serve una visita per distinguerle.',
           'Se perde peso senza volerlo o nota sangue nelle feci.',
           'Subito, se il dolore è improvviso e forte, se vomita o se non riesce a urinare o ad andare in bagno.',
+        ],
+      },
+      nausea: {
+        lead: 'Può accompagnare i crampi nei primi giorni del flusso.',
+        causes: [
+          'Le prostaglandine che fanno contrarre l’utero agiscono anche su stomaco e intestino. Per questo insieme ai crampi possono arrivare nausea, stitichezza o diarrea.',
+          'Fuori dal ciclo le cause sono molte: un virus, qualcosa che ha mangiato, un farmaco, l’emicrania, l’ansia. Anche una gravidanza.',
+        ],
+        duration: [
+          'Quando dipende dai crampi segue i loro tempi: è più probabile il primo giorno e passa in due o tre.',
+        ],
+        help: [
+          'Aria fresca, acqua a piccoli sorsi, una tisana di zenzero o di menta.',
+          'Pasti piccoli e semplici. Meglio evitare i fritti e gli odori forti in cucina.',
+          'Se deve prendere un antidolorifico, chiedete al farmacista quale è adatto a uno stomaco sensibile.',
+        ],
+        doctor: [
+          'Se dura più di qualche giorno o si ripresenta spesso.',
+          'Se il ciclo è in ritardo: un test di gravidanza chiarisce il dubbio.',
+          'Subito, se ha un dolore forte alla pancia con il ciclo in ritardo, se vomita sangue o se non riesce a bere.',
+        ],
+      },
+      schiena: {
+        lead: 'I crampi possono estendersi alla parte bassa della schiena e alle cosce.',
+        causes: [
+          'Durante il flusso il dolore dell’utero può sentirsi anche nella schiena.',
+          'Endometriosi e fibromi possono dare un dolore simile, a volte anche lontano dalla mestruazione.',
+          'Il motivo può essere più semplice, come uno sforzo, una postura tenuta a lungo o un materasso scomodo.',
+        ],
+        duration: [
+          'Il dolore legato al ciclo segue i crampi e si attenua in due o tre giorni.',
+          'Un mal di schiena comune di solito migliora entro poche settimane.',
+        ],
+        help: [
+          'Calore sulla zona dolente e un massaggio leggero, se le fa piacere.',
+          'Movimento dolce: camminare aiuta più che restare a letto.',
+          'Occupati tu della spesa e dei pesi in questi giorni.',
+        ],
+        doctor: [
+          'Se non migliora in poche settimane, peggiora di notte o si accompagna a un calo di peso senza motivo.',
+          'Se torna ogni mese e le impedisce le attività normali.',
+          'Subito, se ha gambe deboli o insensibili, perde sensibilità intorno ai genitali o fatica a controllare vescica e intestino.',
+        ],
+      },
+      seno: {
+        lead: 'Prima del ciclo il seno può diventare teso, pesante e sensibile.',
+        causes: [
+          'Lo provocano i cambiamenti degli ormoni nella seconda metà del ciclo. Il fastidio riguarda di solito entrambi i lati e può arrivare fino all’ascella.',
+          'Lo stesso sintomo può comparire con la pillola o all’inizio di una gravidanza.',
+        ],
+        duration: [
+          'Può iniziare fino a due settimane prima del flusso e passa con la fine della mestruazione.',
+        ],
+        help: [
+          'Un reggiseno della misura giusta, morbido anche di notte se lei lo preferisce.',
+          'Un antidolorifico da banco, se può prenderlo.',
+          'Un abbraccio può farle male. Chiedile come preferisce.',
+        ],
+        doctor: [
+          'Se sente un nodulo, se la pelle si avvalla o se il capezzolo cambia forma o perde liquido.',
+          'Se il dolore è sempre nello stesso punto oppure non segue il ciclo.',
+          'Subito, se il seno è gonfio, caldo e arrossato e lei ha la febbre.',
+        ],
+      },
+      acne: {
+        lead: 'I brufoli prima del ciclo sono frequenti anche dopo l’adolescenza.',
+        causes: [
+          'Gli ormoni del ciclo influiscono sul sebo della pelle. In uno studio su 400 donne il 44% notava un peggioramento nei giorni prima della mestruazione.',
+          'Anche la sindrome dell’ovaio policistico può causare acne, spesso con cicli irregolari.',
+          'Le ricerche non hanno dimostrato che dipenda da scarsa igiene.',
+        ],
+        duration: [
+          'Il peggioramento legato al ciclo comincia di solito nella settimana prima del flusso. I trattamenti chiedono pazienza e si giudicano dopo circa tre mesi.',
+        ],
+        help: [
+          'Un detergente delicato due volte al giorno, senza strofinare.',
+          'Benzoile perossido o acido salicilico, su consiglio del farmacista.',
+          'Nessun commento sulla sua pelle, nemmeno per suggerire un rimedio. Se ne parla lei, ascolta.',
+        ],
+        doctor: [
+          'Se i brufoli sono profondi, fanno male o lasciano cicatrici.',
+          'Se i prodotti da banco non bastano dopo tre mesi.',
+          'Se la pelle la fa stare male o la porta a evitare gli altri.',
+        ],
+      },
+      voglie: {
+        lead: 'Nei giorni prima del ciclo l’appetito può aumentare o cambiare.',
+        causes: [
+          'Le voglie sono fra i sintomi noti della sindrome premestruale. La causa precisa non è chiara.',
+          'Una revisione di 15 gruppi di dati ha trovato che nella seconda metà del ciclo le donne mangiano in media circa 168 calorie in più al giorno. Gli autori avvertono che gli studi misurano in modi diversi.',
+        ],
+        duration: [
+          'Di solito compaiono nella settimana prima del flusso e finiscono poco dopo il suo inizio.',
+        ],
+        help: [
+          'Pasti piccoli e regolari, con uno spuntino se passano più di tre ore.',
+          'Fai trovare ciò che le piace, insieme a qualcosa di sostanzioso.',
+          'Nessuna battuta su quanto o che cosa mangia.',
+        ],
+        doctor: [
+          'Se le capita di mangiare grandi quantità con la sensazione di non riuscire a fermarsi.',
+          'Se il rapporto con il cibo o con il corpo la fa soffrire, in qualunque momento del mese.',
         ],
       },
     },

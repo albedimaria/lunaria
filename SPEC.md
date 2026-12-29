@@ -12,7 +12,7 @@ App Android personale, gratuita e open source (MIT), per un solo utente: Alberto
   - rapporti (solo la data: sono sempre protetti, nessun campo "protetto");
   - umore osservato, scelto tra 6 emoji fisse e senza testo libero: serena, stanca, nervosa, giù, affettuosa, piccante 🔥;
   - voto 👍/👎 al consiglio del giorno.
-- **Fuori:** sintomi dettagliati, temperatura basale, test di ovulazione. Lo scopo è capire se oggi servono coccole o qualcosa di più forte.
+- **Fuori:** intensità dei sintomi, temperatura basale, test di ovulazione. I segnali sono dieci (vedi le funzioni della 1.8) e si segnano senza intensità né orario. Lo scopo è capire se oggi servono coccole o qualcosa di più forte.
 - **Previsione:** durata media degli ultimi 6 cicli; senza storico vale il default di 28 giorni, con 5 di mestruazione. Mostra ±2 giorni di incertezza finché ci sono meno di 3 cicli. Ovulazione stimata 14 giorni prima del ciclo previsto. Finestra fertile solo informativa.
 - **Primo avvio:** una sola domanda, «Quando è iniziato l'ultimo ciclo?», con un calendario e il pulsante «Non ricordo». Con «Non ricordo» la Home mostra solo un pulsante grande, «Il ciclo è iniziato oggi», e tutto parte dal giorno 1.
 - **Termometro 🧸 coccole ↔ 🔥 piccante.** Si usa il fuoco, mai il peperoncino.
@@ -49,6 +49,8 @@ App Android personale, gratuita e open source (MIT), per un solo utente: Alberto
   - **Oggi, spiegato** (`/day`, primo blocco sotto la prima schermata di Oggi): 18 momenti in `src/domain/moment.ts`, testi in `src/content/explain.*.ts`. La mestruazione conta i giorni, la prima metà si divide in proporzione alla durata, il resto si conta dall'ovulazione stimata. Il ritardo comincia due giorni dopo l'ultimo giorno previsto e cambia testo dopo una settimana. Con un contraccettivo ormonale valgono solo tre momenti, senza fasi naturali.
   - **Curva degli ormoni** (in `/cycle` e `/phase`): `src/domain/hormones.ts`. Quattro curve con scala propria sullo stesso asse dei giorni. I tempi dei picchi e le altezze di estrogeni e progesterone vengono dalle fonti nel file, le altezze di FSH e LH sono schematiche. Oggi non si segna in ritardo o con un contraccettivo ormonale. In `/phase` la curva manca con un contraccettivo ormonale.
   - **Segnali spiegati** (`/signal`): cause, durata, che cosa aiuta, quando sentire un medico. Si aprono da `/cycle` e, se segnati oggi, da `/day`. Fonti in `SIGNAL_SOURCES`, data di revisione in `REVISED`.
+- **Funzioni della 1.8, «biblioteca», e della 1.9, «capire lei»** (2026-12-29, un solo rilascio):
+  - **Cinque segnali nuovi:** nausea, mal di schiena, seno dolente, acne, voglie di cibo. Entrano in storico, statistiche, resoconti e backup, e ognuno ha la sua scheda. **Peso nel termometro: zero** (`SIGNAL_PULL`). I primi cinque hanno un peso scelto a mano per descrivere le energie di un giorno; per questi non c'è una fonte che dica quanto incidano, e nausea o acne possono non dire niente su quanta vicinanza lei desideri. Si potrà rivedere quando i suoi umori mostreranno un legame.
 - **Sblocco con impronta** (expo-local-authentication): opzione, spenta di default.
 - **3 tab:** Oggi, Calendario, Impostazioni.
   - **Oggi:** termometro, consiglio con 👍/👎, fase, giorno del ciclo, conto alla rovescia al prossimo ciclo, pulsanti rapidi per segnare ciclo, rapporto e umore.
@@ -102,7 +104,7 @@ App Android personale, gratuita e open source (MIT), per un solo utente: Alberto
 - Modalità partner, sync, account, cloud.
 - Chat AI.
 - iOS.
-- Diario dettagliato dei sintomi, temperatura basale.
+- Intensità e orari dei sintomi, temperatura basale.
 - Più profili.
 - Pubblicazione su Play Store.
 

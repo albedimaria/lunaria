@@ -250,7 +250,7 @@ function DayPanel({ date, state, today, onClose, onMood, onToggleIntimacy, updat
               <Toggle label={t.calendar.mark} onPress={onMood} testID="day-mood" />
             )}
           </View>
-          <View style={styles.row}>
+          <View style={[styles.row, styles.rowStack]}>
             <Text style={styles.rowLabel}>{t.calendar.signals}</Text>
             <SignalChips compact value={log?.signals ?? []} onToggle={(signal) => update((s) => toggleSignal(s, date, signal))} />
           </View>
@@ -327,6 +327,8 @@ const styles = StyleSheet.create({
   phase: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   phaseText: { color: colors.ocra, fontFamily: fonts.ui, fontSize: 15.5 },
   rowFirst: { borderTopWidth: 0, marginTop: 6 },
+  // i simboli sotto l'etichetta: accanto non ci stanno con un'area di tocco comoda
+  rowStack: { flexDirection: 'column', alignItems: 'stretch', gap: 10 },
   rowLabel: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.muto, marginRight: 12 },
   rowValue: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.osso },
   tog: { borderWidth: 1, borderColor: colors.filo, borderRadius: 16, paddingVertical: 5, paddingHorizontal: 12 },

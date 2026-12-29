@@ -57,7 +57,7 @@ describe('segnali osservati', () => {
     expect(one.band).toBe(3);
     const many = applySignals(r, [...SIGNALS]);
     expect(many.value).toBeCloseTo(1.6);
-    expect(many.signals).toBe(5);
+    expect(many.signals).toBe(5); // contano solo i cinque che spostano la lettura
   });
 
   test('personalReading legge i segnali del giorno', () => {

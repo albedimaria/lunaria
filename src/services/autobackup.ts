@@ -39,3 +39,9 @@ export function listAutoBackups(): ISODate[] {
 export async function readAutoBackup(date: ISODate): Promise<AppState> {
   return parseBackup(await new File(folder(), autoBackupName(date)).text());
 }
+
+/** Cancella tutte le copie automatiche. */
+export function deleteAutoBackups(): void {
+  const dir = new Directory(Paths.document, 'backup');
+  if (dir.exists) dir.delete();
+}

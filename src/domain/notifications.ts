@@ -89,7 +89,8 @@ export function planNotifications(
   horizon: number = HORIZON_DAYS,
 ): PlannedNotification[] {
   const { settings } = state;
-  if (!settings.notificationsEnabled) return [];
+  // prima della configurazione, o dopo aver cancellato tutto, non si avvisa di niente
+  if (!settings.notificationsEnabled || !settings.onboarded) return [];
   const hour = settings.notificationHour;
   const last = addDays(today, horizon - 1);
   const inRange = (d: ISODate) => compareDates(d, today) >= 0 && compareDates(d, last) <= 0;
