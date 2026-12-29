@@ -23,31 +23,21 @@ Solo JavaScript e testi, senza un nuovo APK.
 2. **Curva degli ormoni.** Un grafico illustrato nella guida, con il giorno attuale evidenziato e l'indicazione che si tratta di un andamento tipico.
 3. **Segnali spiegati.** Per ciascuno dei segnali già presenti: cause, durata abituale, che cosa aiuta, quando sentire un medico.
 
-## 1.8: la biblioteca
+### 1.8: la biblioteca
 
-Una sezione con argomenti, ricerca e segnalibri.
+1. **Biblioteca.** 33 articoli in italiano, inglese e spagnolo, con fonti, data di revisione, ricerca e segnalibri: le basi, dolore e patologie, sindrome premestruale e disturbo disforico, fertilità e contraccezione, sesso, prodotti, sonno, alimentazione e movimento con il livello delle prove, glossario, mito o fatto.
+2. **Più segnali.** Nausea, mal di schiena, seno dolente, acne e voglie, ognuno con la sua scheda. Non spostano il termometro.
+3. **La domanda di oggi.** Un quiz a scelta multipla in Oggi, con 66 domande legate agli articoli.
 
-1. **Dolore mestruale**, endometriosi, adenomiosi, fibromi, ovaio policistico.
-2. **Sindrome premestruale e disturbo disforico**: tempi, differenze, che cosa aiuta, come parlarne.
-3. **Fertilità e contraccezione**: finestra fertile, rischio di gravidanza, metodi, effetti sul ciclo.
-4. **Sesso e ciclo**: desiderio, rapporti durante la mestruazione, dolore, infezioni.
-5. **Perdite, assorbenti, coppetta e tamponi.**
-6. **Sonno, alimentazione e movimento**, con il livello delle prove dichiarato.
-7. **Glossario**: luteale, LH, spotting e gli altri termini.
-8. **Mito o fatto**: sincronizzazione dei cicli, ovulazione al quattordicesimo giorno, tamponi.
+### 1.9: capire lei
 
-## 1.9: capire lei
-
-1. **La sua scheda.** Una pagina da compilare insieme: che cosa la conforta, che cosa evitare, compagnia o spazio.
+1. **La sua scheda.** Una pagina da compilare insieme, richiamata nei giorni difficili.
 2. **Resoconto di fine ciclo.** Durata, umori, segnali e confronto con i cicli precedenti.
 3. **Intervalli abituali.** Una nota quando la durata esce dai valori tipici, con la spiegazione e senza diagnosi.
-4. **Che cosa ha funzionato.** I consigli seguiti con buon esito, ordinati per fase.
+4. **Che cosa ha funzionato.** I consigli andati bene, divisi per fase.
+5. **Consenso.** Una pagina al primo avvio che invita a parlarne con lei, e la cancellazione di tutti i dati dalle Impostazioni.
 
-## Da decidere
-
-- **Più segnali** (seno dolente, mal di schiena, nausea, acne, voglie). La specifica iniziale esclude i sintomi dettagliati.
-- **Quiz brevi** sui contenuti della biblioteca.
-- **Consenso.** Una pagina all'avvio che invita a parlarne con lei. Gli studi sui partner indicano nel controllo da parte sua l'esigenza principale.
+La 1.8 e la 1.9 escono insieme, solo con JavaScript e testi.
 
 ## Regole per i contenuti
 

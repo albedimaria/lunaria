@@ -17,7 +17,7 @@ Lunaria funziona solo sui telefoni Android. Non è sul Play Store, quindi si ins
 3. **Consenti l'installazione dal browser.** La prima volta Android avvisa che il telefono non è autorizzato a installare app sconosciute da questa origine. Tocca **Impostazioni**, attiva **Consenti da questa origine**, torna indietro e tocca **Installa**. I nomi possono cambiare un po' secondo la marca del telefono.
 4. **Se Google Play Protect propone di analizzare l'app,** accetta e attendi il risultato. Play Protect lo chiede per le app che non ha ancora visto. Lascialo attivo e, se segnala l'app come dannosa, non installarla: [apri una segnalazione](https://github.com/albedimaria/lunaria/issues) con il testo del messaggio.
 5. **Apri Lunaria con il telefono connesso a internet.** Lasciala aperta un minuto, così scarica l'aggiornamento, poi chiudila dalle app recenti e riaprila.
-6. **Rispondi all'unica domanda:** il giorno in cui è iniziato l'ultimo ciclo. Se non lo ricordi, tocca «Non ricordo» e segna il prossimo quando arriva.
+6. **Leggi la pagina sul consenso, poi rispondi all'unica domanda:** il giorno in cui è iniziato l'ultimo ciclo. Se non lo ricordi, tocca «Non ricordo» e segna il prossimo quando arriva.
 
 Dopo l'installazione puoi togliere il permesso al browser: Impostazioni → App → Accesso speciale per le app → Installa app sconosciute.
 
@@ -44,14 +44,20 @@ Dopo l'installazione puoi togliere il permesso al browser: Impostazioni → App 
 - **Oggi:** un quadrante con un seme per ogni giorno del ciclo intorno alla pianta della fase, il termometro nella riga in alto e il consiglio del giorno, che puoi votare, con il motivo legato alla fase. Seguono i prossimi tre giorni. Tocca il nome della pianta per la spiegazione della fase. Dalla barra in basso segni ciclo, rapporto e umore.
 - **Calendario:** cicli segnati, ovulazione, rapporti, segnali e un'emoji dell'umore per ogni giorno, con il riepilogo del mese sotto la griglia. I giorni previsti sfumano secondo la probabilità. Tieni premuto un giorno per segnare o togliere un rapporto. Tocca un giorno futuro, fino a 180 giorni, per vedere fase, termometro, probabilità del ciclo e affidabilità della previsione. Il riepilogo del mese suggerisce i giorni migliori per un'uscita.
 - **Lei:** le tue note su di lei (cibo, fiori, cosa la tira su, scorte, date importanti), ciò che l'app ha notato, le statistiche e lo storico. Alcuni consigli usano le note, quando ci sono.
+- **La sua scheda:** cinque domande a cui rispondere insieme e una scelta tra compagnia e spazio. Nei giorni difficili le sue risposte compaiono in «Oggi, spiegato».
+- **Biblioteca:** 33 articoli su mestruazione, dolore e patologie, disturbi premestruali, fertilità e contraccezione, sesso, prodotti, sonno, cibo e movimento, con ricerca e segnalibri. Comprende un glossario e 16 convinzioni diffuse confrontate con gli studi. Ogni articolo riporta le fonti e la data di revisione. Nessun medico ha revisionato i testi. Si apre da Lei.
+- **La domanda di oggi:** una domanda a scelta multipla in Oggi, da una raccolta di 66. La risposta arriva con una spiegazione e l'articolo da leggere.
 - **Oggi, spiegato:** una scheda che cambia con il giorno del ciclo, con 18 testi in tutto. Dice che cosa accade nel corpo, come potrebbe sentirsi, che cosa aiuta e che cosa arriva dopo, e si adatta alla durata dei suoi cicli. Si apre da Oggi.
 - **Fasi del ciclo:** una guida da leggere nell'app. Ogni fase ha la sua scheda: che cos'è, ormoni, corpo, umore, desiderio dove cambia e quando sentire un medico. Si apre da Lei, dalla fase in Oggi e da ogni giorno del calendario. I fatti vengono dal Manuale MSD, dall'NHS, dall'Office on Women's Health degli Stati Uniti e da studi elencati nella guida.
 - **Curva degli ormoni:** l'andamento tipico di FSH, estrogeni, LH e progesterone nella durata dei suoi cicli, con il giorno attuale segnato. L'app non misura i suoi ormoni. Le curve sono nella guida e nella scheda di ogni fase.
 - **Consigli tuoi:** li scrivi e scegli la fascia del termometro. Entrano nella raccolta dal giorno dopo. Se segni un consiglio come fatto, l'app mostra l'umore del giorno seguente. Con dati sufficienti confronta quei giorni con gli altri, come semplice conteggio.
 - **Idee regalo:** annoti ciò che lei nomina. Le idee ricompaiono in Oggi tre settimane prima di una data importante.
-- **Segnali:** dolori, mal di testa, stanchezza, sonno agitato e gonfiore, nel foglio dell'umore e in quello del giorno. Ognuno ha una scheda con cause, durata abituale, che cosa aiuta e quando sentire un medico.
+- **Segnali:** dolori, mal di testa, stanchezza, sonno agitato, gonfiore, nausea, mal di schiena, seno dolente, acne e voglie di cibo, nel foglio dell'umore e in quello del giorno. Ognuno ha una scheda con cause, durata abituale, che cosa aiuta e quando sentire un medico.
 - **Cosa ho notato:** regolarità del ciclo, durata della mestruazione, umore ricorrente in ogni fase e cicli più lunghi o più corti del solito. Con pochi dati la sezione resta vuota.
 - **Statistiche:** un grafico con la durata di ogni ciclo, i giorni di mestruazione e la media.
+- **Resoconto del ciclo:** durata, umori, segnali e previsione di un ciclo finito, confrontati con i precedenti. Compare in Oggi nei primi tre giorni del ciclo nuovo e si apre da Lei o dallo storico.
+- **Intervalli abituali:** una nota quando i cicli escono dai 21-35 giorni o la mestruazione supera i 7, con le possibili cause e senza diagnosi. Con un contraccettivo ormonale non compare.
+- **Che cosa ha funzionato:** i consigli andati bene, divisi per fase.
 - **Storico:** tutti i cicli in elenco, con lo scarto in giorni dalla previsione, oppure un anno intero a colpo d'occhio.
 - **Previsione:** una media pesata degli ultimi 8 cicli, con un margine stimato dai tuoi dati. Senza storico assume 28 giorni, 5 dei quali di mestruazione. Colloca l'ovulazione 14 giorni prima del ciclo successivo e mostra la finestra fertile a titolo informativo.
 - **Contraccettivo ormonale:** un'opzione nelle Impostazioni che toglie ovulazione e fasi. Il termometro segue allora gli umori segnati.
@@ -60,9 +66,10 @@ Dopo l'installazione puoi togliere il permesso al browser: Impostazioni → App 
 - **Notifiche:** locali, al massimo 3 a settimana, pianificate per 45 giorni e consegnate all'ora che scegli. Riguardano il cambio di fascia, il ciclo in arrivo tra 2 giorni con le scorte delle tue note, il ritardo con il pulsante «È iniziato», una data importante tra 3 giorni e le idee regalo 14 giorni prima di una data. Il testo non cita mai il giorno del ciclo o la fase. Nelle Impostazioni trovi la versione discreta e la notifica giornaliera, entrambe spente all'inizio.
 - **Sblocco con impronta:** facoltativo, spento all'inizio.
 - **Widget:** una versione ridotta del quadrante con consiglio e termometro, in formato quadrato o su una riga 4×1.
+- **Primo avvio:** una pagina che invita a parlarne con lei, poi una sola domanda sull'inizio dell'ultimo ciclo.
 - **Lingue:** italiano, inglese e spagnolo. La scelta automatica segue il fuso orario (Italia e Paesi di lingua spagnola), poi la lingua del telefono, poi l'inglese. Non usa la posizione e non chiede permessi.
 
-Fuori dal progetto: modalità per la partner, sincronizzazione, diario dettagliato dei sintomi, temperatura basale, iOS e Play Store.
+Fuori dal progetto: modalità per la partner, sincronizzazione, intensità dei sintomi, temperatura basale, iOS e Play Store.
 
 ## Aspetto
 
@@ -87,7 +94,7 @@ Le sezioni [Build](README.md#build) e [Updates](README.md#updates) del README in
 
 ## Privacy
 
-I dati restano sul telefono, in un database SQLite locale. L'unica richiesta di rete è il controllo degli aggiornamenti di expo-updates. Ogni settimana l'app salva una copia sul telefono e conserva le ultime 4; dalle Impostazioni ripristini la più recente. Per passare a un telefono nuovo, esporta un file JSON dalle Impostazioni e importalo lì.
+I dati restano sul telefono, in un database SQLite locale. L'unica richiesta di rete è il controllo degli aggiornamenti di expo-updates. Ogni settimana l'app salva una copia sul telefono e conserva le ultime 4; dalle Impostazioni ripristini la più recente. Per passare a un telefono nuovo, esporta un file JSON dalle Impostazioni e importalo lì. **Cancella tutti i dati**, nelle Impostazioni, svuota l'app e le copie settimanali.
 
 ## Licenza
 

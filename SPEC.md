@@ -14,7 +14,7 @@ App Android personale, gratuita e open source (MIT), per un solo utente: Alberto
   - voto 👍/👎 al consiglio del giorno.
 - **Fuori:** intensità dei sintomi, temperatura basale, test di ovulazione. I segnali sono dieci (vedi le funzioni della 1.8) e si segnano senza intensità né orario. Lo scopo è capire se oggi servono coccole o qualcosa di più forte.
 - **Previsione:** durata media degli ultimi 6 cicli; senza storico vale il default di 28 giorni, con 5 di mestruazione. Mostra ±2 giorni di incertezza finché ci sono meno di 3 cicli. Ovulazione stimata 14 giorni prima del ciclo previsto. Finestra fertile solo informativa.
-- **Primo avvio:** una sola domanda, «Quando è iniziato l'ultimo ciclo?», con un calendario e il pulsante «Non ricordo». Con «Non ricordo» la Home mostra solo un pulsante grande, «Il ciclo è iniziato oggi», e tutto parte dal giorno 1.
+- **Primo avvio:** la pagina sul consenso (dalla 1.9), poi una sola domanda, «Quando è iniziato l'ultimo ciclo?», con un calendario e il pulsante «Non ricordo». Con «Non ricordo» la Home mostra solo un pulsante grande, «Il ciclo è iniziato oggi», e tutto parte dal giorno 1.
 - **Termometro 🧸 coccole ↔ 🔥 piccante.** Si usa il fuoco, mai il peperoncino.
   - **Base per fase:** il valore parte dalla fase.
 
@@ -51,6 +51,15 @@ App Android personale, gratuita e open source (MIT), per un solo utente: Alberto
   - **Segnali spiegati** (`/signal`): cause, durata, che cosa aiuta, quando sentire un medico. Si aprono da `/cycle` e, se segnati oggi, da `/day`. Fonti in `SIGNAL_SOURCES`, data di revisione in `REVISED`.
 - **Funzioni della 1.8, «biblioteca», e della 1.9, «capire lei»** (2026-12-29, un solo rilascio):
   - **Cinque segnali nuovi:** nausea, mal di schiena, seno dolente, acne, voglie di cibo. Entrano in storico, statistiche, resoconti e backup, e ognuno ha la sua scheda. **Peso nel termometro: zero** (`SIGNAL_PULL`). I primi cinque hanno un peso scelto a mano per descrivere le energie di un giorno; per questi non c'è una fonte che dica quanto incidano, e nausea o acne possono non dire niente su quanta vicinanza lei desideri. Si potrà rivedere quando i suoi umori mostreranno un legame.
+  - **Biblioteca** (`/library`, `/topic`, `/article`, da Lei): 33 articoli in 9 argomenti. Struttura e ricerca in `src/domain/library.ts`, testi in `src/content/library.*.ts`. Le fonti stanno in `LIBRARY_SOURCES`, uguali in ogni lingua, e la data in `LIBRARY_REVISED`: chi cambia un testo controlla la fonte e aggiorna la data. La ricerca ignora accenti e maiuscole e vuole tutte le parole. I segnalibri hanno una tabella propria.
+  - **La domanda di oggi** (in Oggi): 66 domande in `src/content/quiz.*.ts`, ognuna legata all'articolo che contiene la risposta. La scelta dipende dalla data e una domanda torna solo quando sono finite tutte. Vale la prima risposta. Non c'è un punteggio. Gli identificativi non si riusano.
+  - **La sua scheda** (`/profile`): cinque testi e una scelta tra compagnia, spazio e «Dipende dal giorno», nel campo `profile` delle note. Si salva all'uscita da ogni campo, dalla pagina e dall'app. Durante la mestruazione e con il termometro verso 🧸 (fasce 0 e 1) `/day` mostra ciò che conforta, che cosa evitare e che cosa aiuta con il dolore.
+  - **Resoconto** (`/report`): l'ultimo ciclo finito, o quello indicato, confrontato con i 6 precedenti. Le durate sotto i 15 giorni o sopra i 60 restano fuori dal confronto, perché indicano un inizio non segnato. In Oggi compare nei primi 3 giorni del ciclo nuovo. Un segnale risulta assente solo se nel ciclo è stato segnato qualcosa.
+  - **Intervalli abituali** (`src/domain/ranges.ts`): ciclo tra 21 e 35 giorni, mestruazione fino a 7, come indica l'NHS. La nota sta in Lei, sugli ultimi 6 cicli, e nel resoconto. Con un contraccettivo ormonale non compare. Guida ed «Oggi, spiegato» usano gli stessi limiti.
+  - **Che cosa ha funzionato** (`/works`): i consigli segnati come utili, o seguiti da un buon umore il giorno dopo, per fase. Un 👎 vince sull'umore. Con un contraccettivo ormonale i giorni fuori dalla mestruazione formano un gruppo solo.
+  - **Consenso** (`/consent` e primo avvio): invita a parlarne con lei. Chi usa già l'app non la vede all'avvio e la trova nelle Impostazioni.
+  - **Cancella tutti i dati** (Impostazioni): prima salva lo stato vuoto, poi toglie copie automatiche, file esportati nella cache e notifiche, e compatta il database. Restano lingua e blocco con impronta. Senza configurazione non parte nessuna notifica.
+  - **Dati:** schema del database 5, backup versione 5. Database e file precedenti si aprono senza perdite.
 - **Sblocco con impronta** (expo-local-authentication): opzione, spenta di default.
 - **3 tab:** Oggi, Calendario, Impostazioni.
   - **Oggi:** termometro, consiglio con 👍/👎, fase, giorno del ciclo, conto alla rovescia al prossimo ciclo, pulsanti rapidi per segnare ciclo, rapporto e umore.
