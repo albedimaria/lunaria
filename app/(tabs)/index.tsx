@@ -7,6 +7,7 @@ import { giftReminder } from '../../src/domain/anniversary';
 import { endPeriod, hasIntimacy, isDone, removeCycle, startCycle, todayVote, toggleDone, toggleIntimacy, voteTip } from '../../src/domain/actions';
 import { addDays } from '../../src/domain/date';
 import { dialDays } from '../../src/domain/dial';
+import { momentForDay } from '../../src/domain/moment';
 import { moonSummary } from '../../src/domain/moon';
 import { outlook } from '../../src/domain/outlook';
 import { summarize } from '../../src/domain/summary';
@@ -83,8 +84,9 @@ export default function Today() {
 
   const done = tip ? isDone(state, tip.id, today) : false;
   const vote = tip ? todayVote(state, tip.id, today) : null;
-  /** Sotto la prima schermata c'è la luna: il suo titolo deve spuntare. */
+  /** Sotto la prima schermata c'è «Oggi, spiegato»: il suo titolo deve spuntare. */
   const first = viewport ? viewport - PEEK : 0;
+  const moment = t.explain.day.moments[momentForDay(day.cycleDay, summary.prediction.cycleLength, day.periodLength, hormonal)];
   const moonNote = state.notes.moon[moon.phase];
   /** Apre il calendario su un giorno del ciclo in corso. */
   const openDay = (cycleDay: number) =>
@@ -151,6 +153,24 @@ export default function Today() {
             ) : null}
           </View>
         </View>
+        <Pressable
+          onPress={() => router.push('/day')}
+          accessibilityRole="button"
+          accessibilityLabel={`${t.explain.day.title}. ${moment.title}. ${moment.lead}`}
+          testID="open-day"
+          style={({ pressed }) => [styles.block, pressed && { opacity: 0.7 }]}
+        >
+          <Text style={styles.blockTitle}>{t.explain.day.title}</Text>
+          <View style={styles.explain}>
+            <View style={styles.explainText}>
+              <Text style={styles.question} testID="day-moment">
+                {moment.title}
+              </Text>
+              <Text style={styles.moonLine}>{moment.lead}</Text>
+            </View>
+            <Icon name="chevron" size={14} color={colors.muto} />
+          </View>
+        </Pressable>
         <Pressable
           onPress={() => setMoonOpen(true)}
           accessibilityRole="button"
@@ -415,6 +435,8 @@ const styles = StyleSheet.create({
   blockTitle: { fontFamily: fonts.fellSC, fontSize: 18, lineHeight: 24, color: colors.ocra, letterSpacing: 0.6, marginBottom: 8 },
   blockHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   blockTitleInRow: { marginBottom: 0 },
+  explain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  explainText: { flex: 1 },
   moonNext: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   moonLine: { fontFamily: fonts.ui, fontSize: 14.5, lineHeight: 21, color: colors.muto, marginTop: 4 },
   ask: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 },

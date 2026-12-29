@@ -1,19 +1,22 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { PHASES } from '../src/domain/types';
+import { PHASES, SIGNALS } from '../src/domain/types';
 import { useStrings } from '../src/state/strings';
 import { GuideText } from '../src/ui/GuideText';
+import { HormoneSection } from '../src/ui/HormoneSection';
 import { Icon } from '../src/ui/Icon';
 import { PLANT_PLATE, PLANT_PLATE_SMALL } from '../src/ui/plants';
+import { LinkRow } from '../src/ui/Reading';
+import { SIGNAL_ICON } from '../src/ui/SignalChips';
 import { SubScreen } from '../src/ui/SubScreen';
 import { colors, fonts } from '../src/ui/theme';
 
 const PLATE = 44;
 
-/** «Le fasi del ciclo»: come funziona il ciclo, le cinque fasi e quando sentire un medico. */
+/** «Le fasi del ciclo»: come funziona il ciclo, le cinque fasi e quando sentire un medico, con la curva degli ormoni e i segnali. */
 export default function CycleGuide() {
-  const { guide, plants } = useStrings();
+  const { guide, plants, explain, signal } = useStrings();
   return (
     <SubScreen title={guide.title} testID="cycle-guide">
       {guide.intro.map((p) => (
@@ -21,6 +24,8 @@ export default function CycleGuide() {
           {p}
         </Text>
       ))}
+
+      <HormoneSection />
 
       <Text style={styles.section} accessibilityRole="header">
         {guide.phasesTitle}
@@ -42,6 +47,20 @@ export default function CycleGuide() {
           </View>
           <Icon name="chevron" size={18} color={colors.muto} />
         </Pressable>
+      ))}
+
+      <Text style={styles.section} accessibilityRole="header">
+        {explain.signals.title}
+      </Text>
+      <Text style={[styles.plant, { marginBottom: 10 }]}>{explain.signals.intro}</Text>
+      {SIGNALS.map((s) => (
+        <LinkRow
+          key={s}
+          label={signal[s]}
+          icon={SIGNAL_ICON[s]}
+          testID={`guide-signal-${s}`}
+          onPress={() => router.push({ pathname: '/signal', params: { signal: s } })}
+        />
       ))}
 
       <GuideText sections={guide.general} />

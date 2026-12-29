@@ -15,7 +15,7 @@ Nelle recensioni la critica ricorrente riguarda i contenuti un tempo gratuiti e 
 
 - Schede complete delle cinque fasi, con ormoni, corpo, umore, desiderio, fertilità e quando sentire un medico.
 
-## 1.7: capire il giorno
+### 1.7: capire il giorno
 
 Solo JavaScript e testi, senza un nuovo APK.
 

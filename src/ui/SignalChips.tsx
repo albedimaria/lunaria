@@ -4,7 +4,7 @@ import { Icon, type IconName } from './Icon';
 import { useStrings } from '../state/strings';
 import { colors, fonts } from './theme';
 
-const SIGNAL_ICON: Record<Signal, IconName> = {
+export const SIGNAL_ICON: Record<Signal, IconName> = {
   dolori: 'cramp',
   testa: 'head',
   stanchezza: 'tired',

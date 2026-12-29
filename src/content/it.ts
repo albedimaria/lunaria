@@ -1,3 +1,4 @@
+import { explainIt } from './explain.it';
 import { guideIt } from './guide.it';
 import type { BackupErrorCode } from '../domain/backup';
 import type { Insight } from '../domain/insights';
@@ -167,6 +168,7 @@ export const it = {
   },
   /** Le schede complete, da leggere: schermate «Le fasi del ciclo» e fase. */
   guide: guideIt,
+  explain: explainIt,
   phaseGuide: {
     mestruale: {
       title: 'Nei giorni del ciclo',

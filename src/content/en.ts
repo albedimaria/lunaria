@@ -1,3 +1,4 @@
+import { explainEn } from './explain.en';
 import { guideEn } from './guide.en';
 import type { BackupErrorCode } from '../domain/backup';
 import type { Insight } from '../domain/insights';
@@ -162,6 +163,7 @@ export const en: Strings = {
   },
   /** Le schede complete, da leggere: schermate «Le fasi del ciclo» e fase. */
   guide: guideEn,
+  explain: explainEn,
   phaseGuide: {
     mestruale: {
       title: 'During her period',

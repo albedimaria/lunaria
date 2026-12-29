@@ -39,6 +39,8 @@ export const SOURCES = [
   'MSD Manual, Menstrual Cycle; Female Reproductive Endocrinology',
   'Office on Women’s Health (USA), Your menstrual cycle; Period problems; Premenstrual syndrome',
   'NHS (UK), Period pain; Heavy periods; Ovulation pain; PMS; PMDD',
+  'Reed & Carr, The Normal Menstrual Cycle and the Control of Ovulation, Endotext',
+  'Häggström, WikiJournal of Medicine, 2014',
   'Bull et al., npj Digital Medicine, 2019',
   'Roney & Simmons, Hormones and Behavior, 2013',
   'Jones et al., Psychoneuroendocrinology, 2018',

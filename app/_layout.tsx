@@ -51,6 +51,8 @@ function Root() {
         <Stack.Screen name="history" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="cycle" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="phase" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="day" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="signal" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="moon" options={{ animation: 'slide_from_right' }} />
       </Stack>
     </LockGate>

@@ -7,6 +7,7 @@ import { PHASES, type Phase } from '../src/domain/types';
 import { useApp } from '../src/state/AppProvider';
 import { useStrings } from '../src/state/strings';
 import { GuideText } from '../src/ui/GuideText';
+import { HormoneSection } from '../src/ui/HormoneSection';
 import { Icon } from '../src/ui/Icon';
 import { PLANT_PLATE } from '../src/ui/plants';
 import { SubScreen } from '../src/ui/SubScreen';
@@ -52,6 +53,7 @@ export default function PhaseGuide() {
       ) : null}
 
       <GuideText sections={article.sections} />
+      {range ? <HormoneSection phase={phase} /> : null}
 
       <View style={styles.links}>
         {[
