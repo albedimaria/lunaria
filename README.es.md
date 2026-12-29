@@ -26,13 +26,19 @@ Después de instalarla puedes quitarle el permiso al navegador: Configuración �
 <p>
   <img src="docs/screenshots/today.png" width="200" alt="Hoy: el grabado de la lunaria dentro del cuadrante de los días del ciclo, el consejo y los próximos tres días">
   <img src="docs/screenshots/phase.png" width="200" alt="La hoja que explica la fase actual">
-  <img src="docs/screenshots/signals.png" width="200" alt="La hoja del ánimo con las señales observadas">
+  <img src="docs/screenshots/quiz.png" width="200" alt="La pregunta de hoy: una pregunta de opción múltiple en Hoy">
   <img src="docs/screenshots/history.png" width="200" alt="Historial: un año de ciclos y ovulaciones">
 </p>
 <p>
   <img src="docs/screenshots/calendar.png" width="200" alt="Calendario con días registrados, previstos y de ovulación, y el resumen del mes">
   <img src="docs/screenshots/insights.png" width="200" alt="Lo que noté: regularidad del ciclo y ánimos que se repiten">
   <img src="docs/screenshots/stats.png" width="200" alt="Estadísticas: la duración de cada ciclo y del periodo">
+  <img src="docs/screenshots/report.png" width="200" alt="Informe del ciclo: duración, periodo, previsión, ánimos y señales">
+</p>
+<p>
+  <img src="docs/screenshots/library.png" width="200" alt="Biblioteca: la búsqueda y los artículos sobre lo básico">
+  <img src="docs/screenshots/article.png" width="200" alt="Un artículo de la biblioteca">
+  <img src="docs/screenshots/hormones.png" width="200" alt="Las curvas de las hormonas en el ciclo, con el día actual marcado">
 </p>
 
 <img src="docs/screenshots/widgets.jpg" width="600" alt="El widget de la pantalla de inicio en dos tamaños, con cuadrante, consejo y termómetro">

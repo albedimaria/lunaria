@@ -26,13 +26,19 @@ After installing, you can take the permission back from the browser: Settings â†
 <p>
   <img src="docs/screenshots/today.png" width="200" alt="Today: the honesty engraving inside a dial of cycle days, the tip of the day and the next three days">
   <img src="docs/screenshots/phase.png" width="200" alt="The sheet that explains the current phase">
-  <img src="docs/screenshots/signals.png" width="200" alt="Mood sheet with the observed signals">
+  <img src="docs/screenshots/quiz.png" width="200" alt="Question of the day: a multiple-choice question in Today">
   <img src="docs/screenshots/history.png" width="200" alt="History: a year of cycles and ovulation days">
 </p>
 <p>
   <img src="docs/screenshots/calendar.png" width="200" alt="Calendar with logged, predicted and ovulation days, and a summary of the month">
   <img src="docs/screenshots/insights.png" width="200" alt="What I noticed: cycle regularity and recurring moods">
   <img src="docs/screenshots/stats.png" width="200" alt="Statistics: length of each cycle with its period days">
+  <img src="docs/screenshots/report.png" width="200" alt="Cycle report: length, period, forecast, moods and signals">
+</p>
+<p>
+  <img src="docs/screenshots/library.png" width="200" alt="Library: search and the articles on the basics">
+  <img src="docs/screenshots/article.png" width="200" alt="An article from the library">
+  <img src="docs/screenshots/hormones.png" width="200" alt="Hormone curves over the cycle, with today marked">
 </p>
 
 <img src="docs/screenshots/widgets.jpg" width="600" alt="The home-screen widget in two sizes, with the dial, the tip and the thermometer">

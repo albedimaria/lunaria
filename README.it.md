@@ -26,13 +26,19 @@ Dopo l'installazione puoi togliere il permesso al browser: Impostazioni → App 
 <p>
   <img src="docs/screenshots/today.png" width="200" alt="Oggi: l'incisione della lunaria nel quadrante dei giorni del ciclo, il consiglio e i prossimi tre giorni">
   <img src="docs/screenshots/phase.png" width="200" alt="Il foglio che spiega la fase in corso">
-  <img src="docs/screenshots/signals.png" width="200" alt="Il foglio dell'umore con i segnali osservati">
+  <img src="docs/screenshots/quiz.png" width="200" alt="La domanda di oggi: un quiz a scelta multipla in Oggi">
   <img src="docs/screenshots/history.png" width="200" alt="Storico: un anno di cicli e ovulazioni">
 </p>
 <p>
   <img src="docs/screenshots/calendar.png" width="200" alt="Calendario con i giorni segnati, previsti e di ovulazione, e il riepilogo del mese">
   <img src="docs/screenshots/insights.png" width="200" alt="Cosa ho notato: regolarità del ciclo e umori ricorrenti">
   <img src="docs/screenshots/stats.png" width="200" alt="Statistiche: la durata di ogni ciclo e della mestruazione">
+  <img src="docs/screenshots/report.png" width="200" alt="Resoconto del ciclo: durata, mestruazione, previsione, umori e segnali">
+</p>
+<p>
+  <img src="docs/screenshots/library.png" width="200" alt="Biblioteca: la ricerca e gli articoli sulle basi">
+  <img src="docs/screenshots/article.png" width="200" alt="Un articolo della biblioteca">
+  <img src="docs/screenshots/hormones.png" width="200" alt="Le curve degli ormoni nel ciclo, con il giorno attuale segnato">
 </p>
 
 <img src="docs/screenshots/widgets.jpg" width="600" alt="Il widget per la schermata Home in due formati, con quadrante, consiglio e termometro">
