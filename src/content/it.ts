@@ -1,11 +1,14 @@
 import { explainIt } from './explain.it';
+import { libraryIt } from './library.it';
+import { moreIt } from './more.it';
+import { quizIt } from './quiz.it';
 import { guideIt } from './guide.it';
 import type { BackupErrorCode } from '../domain/backup';
 import type { Insight } from '../domain/insights';
 import type { NotificationLines } from '../domain/notifications';
 import type { MoonPhase } from '../domain/moon';
 import type { Band, Mood, NoteField, Phase, Signal, Tip } from '../domain/types';
-import { makeDates } from './dates';
+import { decimal, makeDates } from './dates';
 import { TIPS } from './tips';
 
 const dates = makeDates({
@@ -308,6 +311,10 @@ export const it = {
   },
 
   insight,
+  library: libraryIt,
+  quiz: quizIt,
+  more: moreIt,
+  decimal: (n: number) => decimal(n, ','),
   backupErrors,
 
   common: {

@@ -187,7 +187,7 @@ export const explainEn: Explain = {
         feel: ['She may be worried, or calm if late periods are usual for her.'],
         help: [
           'If a pregnancy is possible, it is time for a test. Stand by her, whatever the result.',
-          'A doctor can help if her cycles become irregular or are often longer than 38 days.',
+          'A doctor can help if her cycles become irregular or are often longer than 35 days.',
         ],
         after: ['After three months without a period she needs a check-up.'],
       },

@@ -187,7 +187,7 @@ export const explainEs: Explain = {
         feel: ['Puede estar preocupada, o tranquila si para ella los retrasos son habituales.'],
         help: [
           'Si un embarazo es posible, es momento de hacer una prueba. Acompáñala, sea cual sea el resultado.',
-          'Un médico puede ayudar si los ciclos se vuelven irregulares o pasan a menudo de 38 días.',
+          'Un médico puede ayudar si los ciclos se vuelven irregulares o pasan a menudo de 35 días.',
         ],
         after: ['Después de tres meses sin menstruación hace falta una consulta.'],
       },

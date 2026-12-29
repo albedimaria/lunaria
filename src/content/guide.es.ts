@@ -4,7 +4,7 @@ export const guideEs: Guide = {
   title: 'Las fases del ciclo',
   note: 'Qué son y qué cambia en su cuerpo y en su ánimo.',
   intro: [
-    'El ciclo menstrual prepara el cuerpo para un posible embarazo. Se cuenta desde el primer día de sangrado hasta el día anterior al siguiente. La duración típica es de 28 días, y entre 24 y 38 se considera normal.',
+    'El ciclo menstrual prepara el cuerpo para un posible embarazo. Se cuenta desde el primer día de sangrado hasta el día anterior al siguiente. La duración típica es de 28 días, y entre 21 y 35 se considera normal.',
     'La ovulación lo divide en dos mitades. En la primera, la fase folicular, madura un óvulo. En la segunda, la fase lútea, el útero se prepara para recibirlo.',
     'Lunaria distingue cinco momentos, porque los primeros y los últimos días son los que ella más siente. Para la medicina, la menstruación pertenece a la fase folicular y los días premenstruales pertenecen a la fase lútea.',
   ],
@@ -41,9 +41,9 @@ export const guideEs: Guide = {
     {
       title: 'Cuándo consultar a un médico',
       text: [
-        'Ciclos de menos de 24 días o de más de 38, o irregulares después de una etapa de regularidad.',
+        'Ciclos de menos de 21 días o de más de 35, o irregulares después de una etapa de regularidad.',
         'Tres meses sin menstruación, o un retraso con un posible embarazo.',
-        'Sangrado que dura más de 8 días, que obliga a cambiarse cada una o dos horas, o con coágulos de más de 2,5 cm.',
+        'Sangrado que dura más de 7 días, que obliga a cambiarse cada una o dos horas, o con coágulos de más de 2,5 cm.',
         'Sangrado entre un periodo y otro o después de una relación.',
         'Dolor que impide las actividades normales o que los analgésicos de venta libre no calman. Si es fuerte y repentino, necesita un médico el mismo día.',
       ],
@@ -61,7 +61,7 @@ export const guideEs: Guide = {
         {
           title: 'Qué es',
           text: [
-            'El primer día de sangrado es el día 1 del ciclo. El sangrado suele durar de 4 a 8 días y es más abundante hacia el segundo.',
+            'El primer día de sangrado es el día 1 del ciclo. El sangrado suele durar de 2 a 7 días y es más abundante hacia el segundo.',
             'La pérdida promedio es de unos 30 ml de sangre, el equivalente a dos cucharadas. Junto con la sangre sale tejido del revestimiento, llamado endometrio.',
           ],
         },

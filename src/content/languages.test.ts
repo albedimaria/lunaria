@@ -10,6 +10,7 @@ const SAMPLES: Record<string, unknown[]> = {
   insight: [{ kind: 'period', average: 5 }],
   chart: [[28, 29]],
   monthName: [12],
+  decimal: [1.5],
   monthShort: [12],
 };
 
@@ -65,7 +66,7 @@ describe('cataloghi delle tre lingue', () => {
 
   test('spagnolo della Colombia: niente «vosotros» né lessico di Spagna', () => {
     for (const [, text] of flatten(STRINGS.es)) {
-      expect(text).not.toMatch(/(?<!\p{L})(vosotr[oa]s|vuestr[oa]s?|os|móvil|ordenador|coged?|vale)(?!\p{L})|(áis|éis)(?!\p{L})/iu);
+      expect(text).not.toMatch(/(?<!\p{L})(vosotr[oa]s|vuestr[oa]s?|os|móvil|ordenador|coged?|vale)(?!\p{L})|(áis|(?<!diecis)éis)(?!\p{L})/iu);
     }
   });
 
@@ -147,7 +148,7 @@ describe('notifiche nelle altre lingue', () => {
   });
 
   test('il piano non dipende dalla lingua: stessi giorni, testi diversi', () => {
-    const s: AppState = { ...startCycle(EMPTY_STATE, '2026-12-05'), settings: { ...DEFAULT_SETTINGS, daily: true } };
+    const s: AppState = { ...startCycle(EMPTY_STATE, '2026-12-05'), settings: { ...DEFAULT_SETTINGS, onboarded: true, daily: true } };
     const plans = LANGUAGES.map((l) => planNotifications(s, '2026-12-17', STRINGS[l].notifications));
     const shape = (p: (typeof plans)[number]) => p.map((n) => [n.date, n.kind, n.hour]);
     expect(plans[0].length).toBeGreaterThan(0);

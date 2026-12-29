@@ -156,7 +156,7 @@ describe('consigli dell’utente', () => {
 });
 
 describe('idee regalo', () => {
-  const base = updateNotes(regular, { dates: [{ label: 'il suo compleanno', date: '12-28' }] });
+  const base = updateNotes(updateSettings(regular, { onboarded: true }), { dates: [{ label: 'il suo compleanno', date: '12-28' }] });
   const s = addGift(base, 'un corso di ceramica', TODAY);
 
   test('ricompaiono solo vicino a una data e finché non sono regalate', () => {

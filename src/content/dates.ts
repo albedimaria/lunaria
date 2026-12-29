@@ -47,3 +47,8 @@ export function makeDates(w: DateWords) {
       from.slice(0, 7) === to.slice(0, 7) ? `${day(from)}–${dayMonth(to)}` : `${dayMonth(from)} – ${dayMonth(to)}`,
   };
 }
+
+/** Un numero con al massimo un decimale: «2», «1,5». */
+export function decimal(n: number, separator: string): string {
+  return String(Math.round(n * 10) / 10).replace('.', separator);
+}

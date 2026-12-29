@@ -1,10 +1,13 @@
 import { explainEs } from './explain.es';
+import { libraryEs } from './library.es';
+import { moreEs } from './more.es';
+import { quizEs } from './quiz.es';
 import { guideEs } from './guide.es';
 import type { BackupErrorCode } from '../domain/backup';
 import type { Insight } from '../domain/insights';
 import type { MoonPhase } from '../domain/moon';
 import type { Mood, Phase, Signal } from '../domain/types';
-import { makeDates } from './dates';
+import { decimal, makeDates } from './dates';
 import type { Strings } from './it';
 import { localizeTips } from './tips';
 import { TIPS_ES } from './tips.es';
@@ -290,6 +293,10 @@ export const es: Strings = {
   },
 
   insight,
+  library: libraryEs,
+  quiz: quizEs,
+  more: moreEs,
+  decimal: (n: number) => decimal(n, ','),
   backupErrors,
 
   common: { days, close: 'Cerrar', cancel: 'Cancelar', save: 'Guardar', back: 'Atrás', saveFailed: 'No se pudo guardar' },

@@ -88,7 +88,7 @@ export const SIGNAL_SOURCES: Record<Signal, readonly string[]> = {
   seno: ['NHS (UK), Breast pain'],
   acne: ['Geller et al., Premenstrual flare of acne, Archives of Dermatology, 2001', 'NHS (UK), Acne; PMS'],
   voglie: [
-    'The Effect of the Menstrual Cycle on Energy Intake, Nutrition Reviews, 2025',
+    'Tucker et al., Nutrition Reviews, 2024',
     'Office on Women’s Health (USA), Premenstrual syndrome',
     'MedlinePlus, Premenstrual Syndrome',
   ],
@@ -298,7 +298,7 @@ export const explainIt: Explain = {
         feel: ['Può essere preoccupata oppure tranquilla, se per lei i ritardi sono abituali.'],
         help: [
           'Se una gravidanza è possibile, è il momento di fare un test. Accompagnala nella scelta, qualunque sia il risultato.',
-          'Un medico può aiutare se i cicli diventano irregolari o superano spesso i 38 giorni.',
+          'Un medico può aiutare se i cicli diventano irregolari o superano spesso i 35 giorni.',
         ],
         after: ['Dopo tre mesi senza mestruazione serve una visita.'],
       },

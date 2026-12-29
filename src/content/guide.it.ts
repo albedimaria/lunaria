@@ -38,7 +38,7 @@ export interface Guide {
 export const SOURCES = [
   'MSD Manual, Menstrual Cycle; Female Reproductive Endocrinology',
   'Office on Women’s Health (USA), Your menstrual cycle; Period problems; Premenstrual syndrome',
-  'NHS (UK), Period pain; Heavy periods; Ovulation pain; PMS; PMDD',
+  'NHS (UK), Periods; Irregular periods; Period pain; Heavy periods; Ovulation pain; PMS; PMDD',
   'Reed & Carr, The Normal Menstrual Cycle and the Control of Ovulation, Endotext',
   'Häggström, WikiJournal of Medicine, 2014',
   'Bull et al., npj Digital Medicine, 2019',
@@ -53,7 +53,7 @@ export const guideIt: Guide = {
   title: 'Le fasi del ciclo',
   note: 'Che cosa sono, che cosa cambia nel corpo e nell’umore.',
   intro: [
-    'Il ciclo mestruale prepara il corpo a una possibile gravidanza. Si conta dal primo giorno di flusso al giorno prima del flusso successivo. La durata tipica è di 28 giorni e tra 24 e 38 rientra nella norma.',
+    'Il ciclo mestruale prepara il corpo a una possibile gravidanza. Si conta dal primo giorno di flusso al giorno prima del flusso successivo. La durata tipica è di 28 giorni e tra 21 e 35 rientra nella norma.',
     'L’ovulazione lo divide in due metà. Nella prima, la fase follicolare, un ovulo matura. Nella seconda, la fase luteale, l’utero si prepara ad accoglierlo.',
     'Lunaria distingue cinque momenti, perché i primi e gli ultimi giorni si fanno sentire di più. Per la medicina la mestruazione appartiene alla fase follicolare e i giorni premestruali appartengono alla fase luteale.',
   ],
@@ -90,9 +90,9 @@ export const guideIt: Guide = {
     {
       title: 'Quando sentire un medico',
       text: [
-        'Cicli più brevi di 24 giorni o più lunghi di 38, oppure irregolari dopo un periodo di regolarità.',
+        'Cicli più brevi di 21 giorni o più lunghi di 35, oppure irregolari dopo un periodo di regolarità.',
         'Nessuna mestruazione per tre mesi, o un ritardo con una possibile gravidanza.',
-        'Flusso che dura più di 8 giorni, che richiede un cambio ogni una o due ore, o con coaguli più grandi di 2,5 cm.',
+        'Flusso che dura più di 7 giorni, che richiede un cambio ogni una o due ore, o con coaguli più grandi di 2,5 cm.',
         'Perdite tra una mestruazione e l’altra o dopo un rapporto.',
         'Dolore che impedisce le attività normali o che gli antidolorifici da banco non calmano. Se è forte e improvviso, serve un medico in giornata.',
       ],
@@ -110,7 +110,7 @@ export const guideIt: Guide = {
         {
           title: 'Che cos’è',
           text: [
-            'Il primo giorno di flusso è il giorno 1 del ciclo. Il flusso dura di solito da 4 a 8 giorni ed è più abbondante intorno al secondo.',
+            'Il primo giorno di flusso è il giorno 1 del ciclo. Il flusso dura di solito da 2 a 7 giorni ed è più abbondante intorno al secondo.',
             'La perdita media è di circa 30 ml di sangue, l’equivalente di due cucchiai. Insieme al sangue escono i tessuti del rivestimento, chiamato endometrio.',
           ],
         },

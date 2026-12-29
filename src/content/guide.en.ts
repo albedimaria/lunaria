@@ -4,7 +4,7 @@ export const guideEn: Guide = {
   title: 'The phases of the cycle',
   note: 'What they are, and what changes in her body and mood.',
   intro: [
-    'The menstrual cycle prepares the body for a possible pregnancy. It runs from the first day of bleeding to the day before the next bleed. The typical length is 28 days, and anything from 24 to 38 is within the normal range.',
+    'The menstrual cycle prepares the body for a possible pregnancy. It runs from the first day of bleeding to the day before the next bleed. The typical length is 28 days, and anything from 21 to 35 is within the normal range.',
     'Ovulation splits it into two halves. In the first, the follicular phase, an egg matures. In the second, the luteal phase, the uterus gets ready to receive it.',
     'Lunaria separates five moments, because the first and last days are the ones she feels most. In medicine, the period belongs to the follicular phase and the premenstrual days belong to the luteal phase.',
   ],
@@ -41,9 +41,9 @@ export const guideEn: Guide = {
     {
       title: 'When to see a doctor',
       text: [
-        'Cycles shorter than 24 days or longer than 38, or irregular after a regular stretch.',
+        'Cycles shorter than 21 days or longer than 35, or irregular after a regular stretch.',
         'No period for three months, or a late period with a possible pregnancy.',
-        'Bleeding that lasts more than 8 days, needs a change every one or two hours, or has clots larger than 2.5 cm.',
+        'Bleeding that lasts more than 7 days, needs a change every one or two hours, or has clots larger than 2.5 cm.',
         'Bleeding between periods or after sex.',
         'Pain that stops normal activities or that over-the-counter painkillers do not relieve. If it is severe and sudden, she needs a doctor the same day.',
       ],
@@ -61,7 +61,7 @@ export const guideEn: Guide = {
         {
           title: 'What it is',
           text: [
-            'The first day of bleeding is day 1 of the cycle. Bleeding usually lasts 4 to 8 days and is heaviest around the second.',
+            'The first day of bleeding is day 1 of the cycle. Bleeding usually lasts 2 to 7 days and is heaviest around the second.',
             'The average loss is about 30 ml of blood, or two tablespoons. Tissue from the lining, called the endometrium, leaves with the blood.',
           ],
         },

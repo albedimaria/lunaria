@@ -31,9 +31,11 @@ export default function HerScreen() {
       <ScrollView contentContainerStyle={styles.scroll} testID="her">
         <Text style={styles.title}>{t.her.title}</Text>
 
-        <View style={styles.first}>
+        <Section title={t.more.her.groupKnow}>
           <Row label={t.guide.title} note={t.guide.note} chevron onPress={() => router.push('/cycle')} testID="open-cycle-guide" />
-          <View style={styles.rule} />
+          <Row label={t.library.title} note={t.library.note} chevron onPress={() => router.push('/library')} testID="open-library" />
+        </Section>
+        <Section title={t.more.her.groupHer}>
           <Row
             label={t.her.notes}
             note={written.length ? written.join(', ') : t.her.notesEmpty}
@@ -41,13 +43,14 @@ export default function HerScreen() {
             onPress={() => router.push('/notes')}
             testID="open-notes"
           />
-          <View style={styles.rule} />
+        </Section>
+        <Section title={t.more.her.groupYou}>
           <Row label={t.her.tips} note={t.her.tipsNote} chevron onPress={() => router.push('/tips')} testID="open-tips" />
-          <View style={styles.rule} />
           <Row label={t.her.gifts} note={t.her.giftsNote} chevron onPress={() => router.push('/gifts')} testID="open-gifts" />
-          <View style={styles.rule} />
+        </Section>
+        <Section title={t.more.her.groupCycles}>
           <Row label={t.her.history} chevron onPress={() => router.push('/history')} testID="open-history" />
-        </View>
+        </Section>
 
         {dates.length ? (
           <Section title={t.her.dates}>
@@ -99,8 +102,6 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.ink },
   scroll: { paddingTop: 8, paddingBottom: 40 },
   title: { fontFamily: fonts.fell, fontSize: 34, color: colors.osso, paddingHorizontal: MARGIN },
-  first: { marginTop: 14 },
-  rule: { height: 1, backgroundColor: colors.divider },
   insight: { paddingHorizontal: MARGIN, paddingVertical: 12 },
   insightTitle: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: colors.muto },
   insightDetail: { fontFamily: fonts.ui, fontSize: 17, lineHeight: 24, color: colors.osso, marginTop: 2 },
