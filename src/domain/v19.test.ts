@@ -1,3 +1,4 @@
+import { cycleHistory } from './history';
 import { addDays } from './date';
 import { cycleStats } from './insights';
 import { outsideRange, rangeNotes } from './ranges';
@@ -34,6 +35,9 @@ describe('resoconto di fine ciclo', () => {
     expect(r.signals).toEqual([{ signal: 'dolori', count: 2, usual: 1 / 3 }]);
     expect(r.missing).toEqual(['testa']);
     expect([r.older, r.newer]).toEqual([c[2].start, null]);
+    // lo scarto è quello della fine del ciclo, cioè dell'inizio di quello in corso
+    expect(r.forecast).toBe(cycleHistory(s, today)[0].error);
+    expect(cycleReport(s, today, c[2].start)!.forecast).toBe(r.entry.error);
   });
 
   test('il primo ciclo non ha confronto', () => {

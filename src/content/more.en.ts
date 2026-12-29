@@ -24,7 +24,7 @@ export const moreEn: MoreStrings = {
     note: 'What comforts her, what to avoid, company or space.',
     intro: 'Fill it in together, at a quiet moment. Her own words are the best ones. It stays on this phone.',
     closeness: 'On difficult days she prefers',
-    closenessOptions: { compagnia: 'Company', spazio: 'Space', dipende: 'It depends, ask me' },
+    closenessOptions: { compagnia: 'Company', spazio: 'Space', dipende: 'It depends on the day' },
     fields: {
       comfort: { label: 'What comforts her', placeholder: 'for example, a blanket and a series to watch together' },
       avoid: { label: 'What to avoid', placeholder: 'for example, offering solutions when she only wants to let off steam' },
@@ -90,7 +90,7 @@ export const moreEn: MoreStrings = {
   worked: {
     title: 'What worked',
     note: 'The tips you followed that went well, phase by phase.',
-    intro: 'A tip appears here if you gave it 👍 or if you logged a good mood the next day. It is a count and does not prove a cause.',
+    intro: 'A tip appears here if you marked it as useful or if you logged a good mood the next day. It is a count and does not prove a cause.',
     empty: 'Mark “Done” under the tip in Today and log her mood the next day. The tips that went well will appear here.',
     times: (good, times) => (times === 1 ? 'went well, followed once' : `went well ${good} out of ${times} times`),
     otherDays: 'Outside her period',

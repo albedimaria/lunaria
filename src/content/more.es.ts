@@ -24,7 +24,7 @@ export const moreEs: MoreStrings = {
     note: 'Qué la reconforta, qué evitar, compañía o espacio.',
     intro: 'Para llenarla juntos, en un momento tranquilo. Las mejores palabras son las de ella. Se queda en este teléfono.',
     closeness: 'En los días difíciles prefiere',
-    closenessOptions: { compagnia: 'Compañía', spazio: 'Espacio', dipende: 'Depende, pregúntame' },
+    closenessOptions: { compagnia: 'Compañía', spazio: 'Espacio', dipende: 'Depende del día' },
     fields: {
       comfort: { label: 'Qué la reconforta', placeholder: 'por ejemplo, una cobija y una serie para ver juntos' },
       avoid: { label: 'Qué evitar', placeholder: 'por ejemplo, proponer soluciones cuando solo quiere desahogarse' },
@@ -90,7 +90,7 @@ export const moreEs: MoreStrings = {
   worked: {
     title: 'Qué funcionó',
     note: 'Los consejos seguidos que salieron bien, fase por fase.',
-    intro: 'Un consejo aparece aquí si le diste 👍 o si al día siguiente registraste un buen ánimo. Es un recuento y no demuestra una causa.',
+    intro: 'Un consejo aparece aquí si marcaste que te sirvió o si al día siguiente registraste un buen ánimo. Es un recuento y no demuestra una causa.',
     empty: 'Marca «Hecho» debajo del consejo de Hoy y registra el ánimo del día siguiente. Los consejos que funcionaron aparecerán aquí.',
     times: (good, times) => (times === 1 ? 'salió bien, seguido una vez' : `salió bien ${good} de ${times}`),
     otherDays: 'Fuera del periodo',

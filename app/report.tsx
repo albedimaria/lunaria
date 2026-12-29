@@ -39,7 +39,7 @@ export default function ReportScreen() {
       <Figure label={r.period} value={entry.periodLength === null ? r.periodUnknown : t.common.days(entry.periodLength)}>
         {previous?.periodLength && entry.periodLength ? r.usual(t.common.days(previous.periodLength)) : null}
       </Figure>
-      {entry.error === null ? null : <Figure label={r.forecast} value={t.history.forecastError(entry.error)} />}
+      {report.forecast === null ? null : <Figure label={r.forecast} value={t.history.forecastError(report.forecast)} />}
 
       {outside.length ? (
         <>

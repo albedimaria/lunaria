@@ -20,6 +20,8 @@ export interface CycleReport {
   previous: { cycles: number; length: number; periodLength: number | null } | null;
   /** Che cosa sta fuori dagli intervalli comuni. */
   outside: RangeKind[];
+  /** Scarto tra la fine prevista e quella effettiva, cioè l'inizio del ciclo dopo; null senza previsione. */
+  forecast: number | null;
   /** Inizio del resoconto prima e di quello dopo. */
   older: ISODate | null;
   newer: ISODate | null;
@@ -29,7 +31,8 @@ const mean = (xs: readonly number[]) => Math.round(xs.reduce((s, x) => s + x, 0)
 
 /** Il resoconto di un ciclo finito; senza `start`, dell'ultimo. */
 export function cycleReport(state: AppState, today: ISODate, start?: ISODate): CycleReport | null {
-  const done = cycleHistory(state, today).filter((e): e is CycleEntry & { length: number } => e.length !== null);
+  const all = cycleHistory(state, today);
+  const done = all.filter((e): e is CycleEntry & { length: number } => e.length !== null);
   const i = start ? done.findIndex((e) => e.start === start) : 0;
   const entry = done[i];
   if (!entry) return null;
@@ -49,6 +52,7 @@ export function cycleReport(state: AppState, today: ISODate, start?: ISODate): C
     missing: seen && observed.length >= 2 ? SIGNALS.filter((s) => !entry.signals[s] && observed.every((e) => e.signals[s])) : [],
     previous: before.length ? { cycles: before.length, length: mean(before.map((e) => e.length)), periodLength: periods.length ? mean(periods) : null } : null,
     outside: outsideRange(entry, state.settings.hormonal),
+    forecast: all[all.indexOf(entry) - 1]?.error ?? null,
     older: done[i + 1]?.start ?? null,
     newer: done[i - 1]?.start ?? null,
   };

@@ -31,7 +31,7 @@ export const moreIt = {
     note: 'Che cosa la conforta, che cosa evitare, compagnia o spazio.',
     intro: 'Da compilare insieme, in un momento tranquillo. Le parole migliori sono le sue. Resta su questo telefono.',
     closeness: 'Nei giorni difficili preferisce',
-    closenessOptions: { compagnia: 'Compagnia', spazio: 'Spazio', dipende: 'Dipende, chiedimelo' } as Record<Closeness, string>,
+    closenessOptions: { compagnia: 'Compagnia', spazio: 'Spazio', dipende: 'Dipende dal giorno' } as Record<Closeness, string>,
     fields: {
       comfort: { label: 'Che cosa la conforta', placeholder: 'per esempio, una coperta e una serie da vedere insieme' },
       avoid: { label: 'Che cosa evitare', placeholder: 'per esempio, proporre soluzioni quando vuole solo sfogarsi' },
@@ -102,7 +102,7 @@ export const moreIt = {
   worked: {
     title: 'Che cosa ha funzionato',
     note: 'I consigli seguiti che sono andati bene, fase per fase.',
-    intro: 'Un consiglio compare qui se gli hai dato 👍 o se il giorno dopo hai segnato un buon umore. È un conteggio e non dimostra una causa.',
+    intro: 'Un consiglio compare qui se lo hai segnato come utile o se il giorno dopo hai segnato un buon umore. È un conteggio e non dimostra una causa.',
     empty: 'Segna «Fatto» sotto il consiglio di Oggi e l’umore del giorno dopo. I consigli riusciti compariranno qui.',
     times: (good: number, times: number): string => (times === 1 ? 'andato bene, seguito una volta' : `andato bene ${good} su ${times}`),
     otherDays: 'Fuori dalla mestruazione',
