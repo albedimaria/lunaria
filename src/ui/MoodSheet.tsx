@@ -72,7 +72,8 @@ export function MoodSheet({ visible, initial, signals: initialSignals, onClose, 
 const styles = StyleSheet.create({
   title: { fontFamily: fonts.fell, fontSize: 26, color: colors.osso },
   sub: { fontFamily: fonts.ui, fontSize: 14.5, color: colors.muto, marginTop: 2 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 },
+  // tre per riga a ogni larghezza: lo spazio fra le caselle è quello che avanza, non una misura fissa
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, marginTop: 16 },
   mood: {
     width: '31.5%',
     borderWidth: 1,

@@ -7,6 +7,9 @@ interface DayRow { date: string; mood: string | null; intimacy: number; signals:
 interface VoteRow { tip_id: string; date: string; vote: number }
 interface SettingRow { key: string; value: string }
 
+/** I salvataggi in corso, uno dopo l'altro; non si interrompe mai per un errore. */
+let queue: Promise<unknown> = Promise.resolve();
+
 /** La colonna `signals` è un array JSON: testo rovinato o voci sconosciute non fermano il caricamento. */
 function parseSignals(text: string | null): Signal[] {
   if (!text) return [];
@@ -25,7 +28,16 @@ function dayFromRow(row: DayRow): DayLog {
   return day;
 }
 
+/**
+ * Legge lo stato, dopo i salvataggi in corso: la connessione è una sola, e una lettura a metà
+ * di una riscrittura vedrebbe le tabelle vuote e riporterebbe l'app al primo avvio.
+ */
 export async function loadState(db: SqlDriver): Promise<AppState> {
+  await queue;
+  return readState(db);
+}
+
+async function readState(db: SqlDriver): Promise<AppState> {
   const cycles = await db.all<CycleRow>('SELECT start, end FROM cycles ORDER BY start');
   const days = await db.all<DayRow>('SELECT date, mood, intimacy, signals FROM days ORDER BY date');
   const votes = await db.all<VoteRow>('SELECT tip_id, date, vote FROM votes ORDER BY date, tip_id');
@@ -56,7 +68,6 @@ export async function loadState(db: SqlDriver): Promise<AppState> {
   });
 }
 
-let queue: Promise<unknown> = Promise.resolve();
 
 /**
  * Salva lo stato, un salvataggio per volta. La connessione è una sola: due transazioni

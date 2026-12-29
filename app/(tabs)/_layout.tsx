@@ -35,7 +35,7 @@ export default function TabsLayout() {
                 style={styles.tab}
               >
                 {icon ? <Icon name={icon} size={22} color={on ? colors.ocra : colors.tabOff} /> : null}
-                <Text style={[styles.label, on && styles.on]} numberOfLines={1} maxFontSizeMultiplier={1.1}>{label}</Text>
+                <Text style={[styles.label, on && styles.on]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} maxFontSizeMultiplier={1.1}>{label}</Text>
               </Pressable>
             );
           })}
@@ -58,7 +58,8 @@ const styles = StyleSheet.create({
     borderTopColor: '#1D1528',
     backgroundColor: colors.ink,
   },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, gap: 4 },
-  label: { fontFamily: fonts.ui, fontSize: 12.5, color: colors.tabOff, textAlign: 'center' },
+  // la parola più lunga è «Impostazioni»: sugli schermi stretti si rimpicciolisce invece di toccare il bordo
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, gap: 4, paddingHorizontal: 2 },
+  label: { alignSelf: 'stretch', fontFamily: fonts.ui, fontSize: 12.5, color: colors.tabOff, textAlign: 'center' },
   on: { color: colors.ocra, fontFamily: fonts.ui },
 });

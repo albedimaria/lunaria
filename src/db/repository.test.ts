@@ -91,6 +91,14 @@ describe('database ed export JSON', () => {
     expect(user_version).toBe(MIGRATIONS.length);
   });
 
+  test('una lettura durante un salvataggio aspetta che finisca', async () => {
+    const db = await memoryDb();
+    const saving = saveState(db, sample);
+    // senza attesa la lettura cadrebbe fra la cancellazione e la riscrittura
+    expect((await loadState(db)).cycles).toEqual(sample.cycles);
+    await saving;
+  });
+
   test('db vuoto: stato vuoto con le impostazioni di default', async () => {
     expect(await loadState(await memoryDb())).toEqual(EMPTY_STATE);
   });
