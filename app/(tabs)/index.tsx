@@ -190,7 +190,8 @@ export default function Today() {
           </Pressable>
         ) : null}
         <View style={styles.block}>
-          <QuizBlock />
+          {/* la data come chiave: la domanda di un giorno nuovo parte chiusa */}
+          <QuizBlock key={today} />
         </View>
         <Pressable
           onPress={() => setMoonOpen(true)}
