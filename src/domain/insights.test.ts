@@ -49,8 +49,8 @@ describe('cosa ho notato', () => {
   test('statistiche per ciclo', () => {
     const stats = cycleStats(state(history('2026-06-01', [28, 30], 4)));
     expect(stats).toEqual([
-      { start: '2026-06-01', length: 28, periodLength: 4 },
-      { start: '2026-06-29', length: 30, periodLength: 4 },
+      { start: '2026-06-01', length: 28, periodLength: 4, loggedPeriod: 4 },
+      { start: '2026-06-29', length: 30, periodLength: 4, loggedPeriod: 4 },
     ]);
   });
 });

@@ -39,13 +39,18 @@ export function sortCycles(cycles: readonly Cycle[]): Cycle[] {
   return [...cycles].sort((a, b) => compareDates(a.start, b.start));
 }
 
+/** Una durata fuori da questi limiti è quasi sempre un inizio non segnato. */
+export function isPlausibleLength(days: number): boolean {
+  return days >= MIN_PLAUSIBLE && days <= MAX_PLAUSIBLE;
+}
+
 /** Durate dei cicli completi (da un inizio al successivo), dalla più vecchia. */
 export function cycleLengths(cycles: readonly Cycle[]): number[] {
   const sorted = sortCycles(cycles);
   const out: number[] = [];
   for (let i = 1; i < sorted.length; i++) {
     const len = diffDays(sorted[i - 1].start, sorted[i].start);
-    if (len >= MIN_PLAUSIBLE && len <= MAX_PLAUSIBLE) out.push(len);
+    if (isPlausibleLength(len)) out.push(len);
   }
   return out;
 }

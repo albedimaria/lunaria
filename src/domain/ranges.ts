@@ -9,12 +9,12 @@ export const RANGE_WINDOW = 6;
 export type RangeKind = 'short' | 'long' | 'period';
 
 /** Che cosa di un ciclo sta fuori dagli intervalli comuni. Con un contraccettivo ormonale non valgono. */
-export function outsideRange(c: { length: number | null; periodLength: number | null }, hormonal: boolean): RangeKind[] {
+export function outsideRange(c: { length: number | null; loggedPeriod: number | null }, hormonal: boolean): RangeKind[] {
   if (hormonal) return [];
   const out: RangeKind[] = [];
   if (c.length !== null && c.length < USUAL_CYCLE.min) out.push('short');
   if (c.length !== null && c.length > USUAL_CYCLE.max) out.push('long');
-  if (c.periodLength !== null && c.periodLength > USUAL_PERIOD_MAX) out.push('period');
+  if (c.loggedPeriod !== null && c.loggedPeriod > USUAL_PERIOD_MAX) out.push('period');
   return out;
 }
 
@@ -31,7 +31,7 @@ export function rangeNotes(stats: readonly CycleStat[], hormonal: boolean): Rang
   const kinds: RangeKind[] = ['short', 'long', 'period'];
   return kinds.flatMap((kind) => {
     const count = recent.filter((c) => outsideRange(c, hormonal).includes(kind)).length;
-    const of = kind === 'period' ? recent.filter((c) => c.periodLength !== null).length : recent.length;
+    const of = kind === 'period' ? recent.filter((c) => c.loggedPeriod !== null).length : recent.length;
     return count ? [{ kind, count, of }] : [];
   });
 }

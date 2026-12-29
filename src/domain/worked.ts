@@ -6,7 +6,7 @@ import { PHASES, type AppState, type Phase } from './types';
 
 export interface WorkedTip {
   tipId: string;
-  /** Volte in cui è stato seguito in quella fase. */
+  /** Volte in cui è stato seguito, o segnato come utile, in quella fase. */
   times: number;
   /** Volte in cui è andata bene: 👍 quel giorno, o buon umore segnato il giorno dopo. */
   good: number;
@@ -28,7 +28,9 @@ export function workedTips(state: AppState, today: ISODate): WorkedPhase[] {
   const votes = new Map(state.votes.map((v) => [`${v.tipId}|${v.date}`, v.vote]));
   const prediction = predict(state.cycles, today);
   const groups = new Map<Phase | null, Map<string, WorkedTip>>();
-  for (const d of state.done) {
+  // chi risponde che è stato utile l'ha seguito, anche senza segnare «Fatto»
+  const followed = new Map([...state.done, ...state.votes.filter((v) => v.vote === 1)].map(({ tipId, date }) => [`${tipId}|${date}`, { tipId, date }]));
+  for (const d of followed.values()) {
     if (compareDates(d.date, today) > 0) continue;
     const day = dayState(state, d.date, today, prediction);
     if (!day) continue;

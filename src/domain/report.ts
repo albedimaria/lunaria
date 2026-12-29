@@ -1,4 +1,5 @@
 import { cycleHistory, type CycleEntry } from './history';
+import { isPlausibleLength } from './cycle';
 import type { ISODate } from './date';
 import { outsideRange, type RangeKind } from './ranges';
 import { MOODS, SIGNALS, type AppState, type Mood, type Signal } from './types';
@@ -16,7 +17,7 @@ export interface CycleReport {
   signals: { signal: Signal; count: number; usual: number | null }[];
   /** Segnali presenti in tutti i cicli precedenti, almeno due, e assenti in questo. */
   missing: Signal[];
-  /** Media dei cicli precedenti, arrotondata; null se è il primo. */
+  /** Media dei cicli precedenti, arrotondata; null se non ce ne sono con una durata plausibile. */
   previous: { cycles: number; length: number; periodLength: number | null } | null;
   /** Che cosa sta fuori dagli intervalli comuni. */
   outside: RangeKind[];
@@ -36,7 +37,8 @@ export function cycleReport(state: AppState, today: ISODate, start?: ISODate): C
   const i = start ? done.findIndex((e) => e.start === start) : 0;
   const entry = done[i];
   if (!entry) return null;
-  const before = done.slice(i + 1, i + 1 + REPORT_WINDOW);
+  // una durata impossibile nasconde un inizio non segnato: falserebbe il confronto
+  const before = done.slice(i + 1).filter((e) => isPlausibleLength(e.length)).slice(0, REPORT_WINDOW);
   const periods = before.map((e) => e.periodLength).filter((n): n is number => n !== null);
   // un ciclo senza niente di segnato non dice che i segnali mancavano
   const observed = before.filter((e) => Object.keys(e.signals).length || Object.keys(e.moods).length);

@@ -36,6 +36,12 @@ describe('domanda del giorno', () => {
     expect(answerOf(s.quiz, DAY)?.choice).toBe(2);
   });
 
+  test('la risposta a una domanda che non c’è più lascia rispondere a quella di oggi', () => {
+    const old = { ...EMPTY_STATE, quiz: [{ date: DAY, questionId: 'tolta', choice: 1 }] };
+    const q = questionFor(QUIZ, old.quiz, DAY)!;
+    expect(answerQuiz(old, DAY, q.id, 0).quiz).toEqual([{ date: DAY, questionId: q.id, choice: 0 }]);
+  });
+
   test('nessuna domanda torna finché non sono finite tutte, poi il giro ricomincia', () => {
     let s = EMPTY_STATE;
     const seen: string[] = [];

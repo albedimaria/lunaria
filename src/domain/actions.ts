@@ -89,9 +89,9 @@ export function toggleBookmark(state: AppState, id: string): AppState {
   return { ...state, bookmarks: rest.length < state.bookmarks.length ? rest : [id, ...rest] };
 }
 
-/** La risposta del giorno: la prima resta. */
+/** La risposta del giorno: la prima resta. Una a una domanda che non c'è più viene sostituita. */
 export function answerQuiz(state: AppState, date: ISODate, questionId: string, choice: number): AppState {
-  if (state.quiz.some((q) => q.date === date)) return state;
+  if (state.quiz.some((q) => q.date === date && q.questionId === questionId)) return state;
   return normalize({ ...state, quiz: [...state.quiz, { date, questionId, choice }] });
 }
 

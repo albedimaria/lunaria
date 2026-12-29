@@ -40,6 +40,19 @@ describe('resoconto di fine ciclo', () => {
     expect(cycleReport(s, today, c[2].start)!.forecast).toBe(r.entry.error);
   });
 
+  test('un inizio dimenticato non entra nel confronto', () => {
+    const gap = cycles('2026-01-01', [28, 28, 84, 28]);
+    const now = addDays(gap[4].start, 1);
+    expect(cycleReport(withCycles(gap), now)!.previous).toEqual({ cycles: 2, length: 28, periodLength: 5 });
+  });
+
+  test('una mestruazione oltre i 12 giorni resta segnata, ma fuori dalle medie', () => {
+    const long = withCycles(cycles('2026-01-01', [28], 15));
+    const r = cycleReport(long, addDays('2026-01-01', 28))!;
+    expect([r.entry.loggedPeriod, r.entry.periodLength, r.outside]).toEqual([15, null, ['period']]);
+    expect(rangeNotes(cycleStats(long), false)).toEqual([{ kind: 'period', count: 1, of: 1 }]);
+  });
+
   test('il primo ciclo non ha confronto', () => {
     const r = cycleReport(s, today, c[0].start)!;
     expect(r.previous).toBeNull();
@@ -62,15 +75,15 @@ describe('resoconto di fine ciclo', () => {
 
 describe('intervalli abituali', () => {
   test('i limiti compresi sono abituali', () => {
-    expect(outsideRange({ length: 21, periodLength: 7 }, false)).toEqual([]);
-    expect(outsideRange({ length: 35, periodLength: 2 }, false)).toEqual([]);
-    expect(outsideRange({ length: 20, periodLength: 8 }, false)).toEqual(['short', 'period']);
-    expect(outsideRange({ length: 36, periodLength: null }, false)).toEqual(['long']);
-    expect(outsideRange({ length: null, periodLength: null }, false)).toEqual([]);
+    expect(outsideRange({ length: 21, loggedPeriod: 7 }, false)).toEqual([]);
+    expect(outsideRange({ length: 35, loggedPeriod: 2 }, false)).toEqual([]);
+    expect(outsideRange({ length: 20, loggedPeriod: 8 }, false)).toEqual(['short', 'period']);
+    expect(outsideRange({ length: 36, loggedPeriod: null }, false)).toEqual(['long']);
+    expect(outsideRange({ length: null, loggedPeriod: null }, false)).toEqual([]);
   });
 
   test('con un contraccettivo ormonale non valgono', () => {
-    expect(outsideRange({ length: 50, periodLength: 10 }, true)).toEqual([]);
+    expect(outsideRange({ length: 50, loggedPeriod: 10 }, true)).toEqual([]);
   });
 
   test('la nota conta solo gli ultimi sei cicli', () => {
@@ -115,6 +128,13 @@ describe('che cosa ha funzionato', () => {
         ],
       },
     ]);
+  });
+
+  test('basta dire che è stato utile, anche senza «Fatto», e non conta due volte', () => {
+    const votes = [{ tipId: 'a', date: inPeriod, vote: 1 as const }, { tipId: 'b', date: inPeriod, vote: -1 as const }];
+    const expected = [{ phase: 'mestruale', tips: [{ tipId: 'a', times: 1, good: 1, last: inPeriod }] }];
+    expect(workedTips(withCycles(c, { votes }), today)).toEqual(expected);
+    expect(workedTips(withCycles(c, { votes, done: [{ tipId: 'a', date: inPeriod }] }), today)).toEqual(expected);
   });
 
   test('con un contraccettivo ormonale fuori dalla mestruazione c’è un solo gruppo', () => {

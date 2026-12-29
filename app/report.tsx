@@ -34,10 +34,10 @@ export default function ReportScreen() {
       <Text style={styles.range}>{r.range(t.dayMonth(entry.start), t.dayMonth(addDays(entry.start, entry.length - 1)))}</Text>
 
       <Figure label={r.length} value={t.common.days(entry.length)}>
-        {previous ? r.lengthDiff(entry.length - previous.length, previous.cycles) : r.first}
+        {previous ? r.lengthDiff(entry.length - previous.length, previous.cycles) : report.older ? null : r.first}
       </Figure>
-      <Figure label={r.period} value={entry.periodLength === null ? r.periodUnknown : t.common.days(entry.periodLength)}>
-        {previous?.periodLength && entry.periodLength ? r.usual(t.common.days(previous.periodLength)) : null}
+      <Figure label={r.period} value={entry.loggedPeriod === null ? r.periodUnknown : t.common.days(entry.loggedPeriod)}>
+        {previous?.periodLength && entry.loggedPeriod ? r.usual(t.common.days(previous.periodLength)) : null}
       </Figure>
       {report.forecast === null ? null : <Figure label={r.forecast} value={t.history.forecastError(report.forecast)} />}
 

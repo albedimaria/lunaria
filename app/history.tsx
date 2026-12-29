@@ -97,7 +97,7 @@ function YearArrow({ label, back, disabled, onPress }: { label: string; back?: b
 function Entry({ entry: e, longest, first, sameYear }: { entry: CycleEntry; longest: number; first: boolean; sameYear: boolean }) {
   const t = useStrings();
   const facts: [string, string][] = [];
-  if (e.periodLength !== null) facts.push([t.history.period, t.common.days(e.periodLength)]);
+  if (e.loggedPeriod !== null) facts.push([t.history.period, t.common.days(e.loggedPeriod)]);
   if (e.intimacy) facts.push([t.history.intimacies, String(e.intimacy)]);
   if (e.topMood) facts.push([t.history.topMood, t.mood[e.topMood]]);
   for (const s of SIGNALS) {
@@ -123,7 +123,7 @@ function Entry({ entry: e, longest, first, sameYear }: { entry: CycleEntry; long
       </View>
       <View style={styles.track}>
         <View style={[styles.cycleBar, { width: `${Math.max(8, (e.days / longest) * 100)}%` }, e.length === null && styles.open]}>
-          {e.periodLength ? <View style={[styles.period, { width: `${Math.min(100, (e.periodLength / e.days) * 100)}%` }]} /> : null}
+          {e.loggedPeriod ? <View style={[styles.period, { width: `${Math.min(100, (e.loggedPeriod / e.days) * 100)}%` }]} /> : null}
         </View>
       </View>
       {e.anomaly ? <Text style={styles.anomaly}>{e.anomaly === 'long' ? t.history.longer : t.history.shorter}</Text> : null}

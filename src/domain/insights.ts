@@ -1,4 +1,4 @@
-import { cycleLengths, sortCycles } from './cycle';
+import { cycleLengths, isPlausibleLength, sortCycles } from './cycle';
 import { compareDates, diffDays, type ISODate } from './date';
 import { followedEffect } from './followed';
 import { dayState } from './today';
@@ -39,6 +39,8 @@ export interface CycleStat {
   length: number;
   /** Giorni di mestruazione, se la fine è stata segnata. */
   periodLength: number | null;
+  /** Come sopra, ma senza scartare le durate oltre i 12 giorni, che falserebbero le medie. */
+  loggedPeriod: number | null;
 }
 
 /** Cicli completi, dal più vecchio, con durata plausibile. */
@@ -48,9 +50,9 @@ export function cycleStats(state: Pick<AppState, 'cycles'>, limit = 12): CycleSt
   for (let i = 0; i + 1 < sorted.length; i++) {
     const c = sorted[i];
     const length = diffDays(c.start, sorted[i + 1].start);
-    if (length < 15 || length > 60) continue;
-    const periodLength = c.end ? diffDays(c.start, c.end) + 1 : null;
-    out.push({ start: c.start, length, periodLength: periodLength && periodLength <= 12 ? periodLength : null });
+    if (!isPlausibleLength(length)) continue;
+    const loggedPeriod = c.end ? diffDays(c.start, c.end) + 1 : null;
+    out.push({ start: c.start, length, periodLength: loggedPeriod && loggedPeriod <= 12 ? loggedPeriod : null, loggedPeriod });
   }
   return out.slice(-limit);
 }

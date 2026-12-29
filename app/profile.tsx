@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { AppState, StyleSheet, Text, TextInput, View } from 'react-native';
 import { updateProfile } from '../src/domain/actions';
 import { MAX_PROFILE_LENGTH } from '../src/domain/backup';
 import { CLOSENESS, PROFILE_FIELDS, type Closeness, type ProfileField } from '../src/domain/types';
@@ -23,13 +23,20 @@ export default function ProfileScreen() {
 
   const texts = (d: Record<ProfileField, string>) => Object.fromEntries(PROFILE_FIELDS.map((f) => [f, d[f]]));
   // all'uscita salva anche il campo che ha ancora il cursore; se non è cambiato niente la data resta quella
-  useEffect(
-    () => () => {
+  // anche quando l'app va in sottofondo: Android può chiuderla senza passare dall'uscita
+  useEffect(() => {
+    const save = () => {
       const { draft: d, today: date } = latest.current;
       update((s) => updateProfile(s, texts(d), date));
-    },
-    [update],
-  );
+    };
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') save();
+    });
+    return () => {
+      sub.remove();
+      save();
+    };
+  }, [update]);
   const choose = (value: Closeness) =>
     update((s) => updateProfile(s, { closeness: s.notes.profile.closeness === value ? null : value }, today));
 

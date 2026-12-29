@@ -30,7 +30,7 @@ export default function DayGuide() {
   const natural = !hormonal || day.phase === 'mestruale';
   const { profile } = state.notes;
   // nei giorni che possono pesare, quello che lei ha già detto di volere
-  const hard = day.phase === 'mestruale' || day.reading.band >= 2;
+  const hard = day.phase === 'mestruale' || day.reading.band <= 1;
   const told = hard
     ? [
         ...(profile.closeness ? [{ label: t.more.profile.closeness, text: t.more.profile.closenessOptions[profile.closeness] }] : []),

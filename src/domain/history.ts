@@ -13,6 +13,8 @@ export interface CycleEntry {
   days: number;
   /** Giorni di mestruazione, se la fine è stata segnata. */
   periodLength: number | null;
+  /** Come sopra, ma senza scartare le durate oltre i 12 giorni, che falserebbero le medie. */
+  loggedPeriod: number | null;
   /** Giorni con un rapporto segnato. */
   intimacy: number;
   /** Umore segnato più spesso; null se nessuno. A parità vince l'ordine di MOODS. */
@@ -60,12 +62,13 @@ export function cycleHistory(state: AppState, today: ISODate): CycleEntry[] {
         best = n;
       }
     }
-    const periodLength = c.end ? diffDays(c.start, c.end) + 1 : null;
+    const loggedPeriod = c.end ? diffDays(c.start, c.end) + 1 : null;
     out.push({
       start: c.start,
       length,
       days: length ?? diffDays(c.start, today) + 1,
-      periodLength: periodLength && periodLength <= 12 ? periodLength : null,
+      periodLength: loggedPeriod && loggedPeriod <= 12 ? loggedPeriod : null,
+      loggedPeriod,
       intimacy,
       topMood,
       moods: Object.fromEntries(moods),
