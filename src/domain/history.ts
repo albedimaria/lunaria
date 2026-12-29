@@ -17,6 +17,8 @@ export interface CycleEntry {
   intimacy: number;
   /** Umore segnato più spesso; null se nessuno. A parità vince l'ordine di MOODS. */
   topMood: Mood | null;
+  /** Quante volte ogni umore è stato segnato. */
+  moods: Partial<Record<Mood, number>>;
   /** Quante volte ogni segnale è stato osservato. */
   signals: Partial<Record<Signal, number>>;
   /** Durata molto diversa dai cicli precedenti. */
@@ -66,6 +68,7 @@ export function cycleHistory(state: AppState, today: ISODate): CycleEntry[] {
       periodLength: periodLength && periodLength <= 12 ? periodLength : null,
       intimacy,
       topMood,
+      moods: Object.fromEntries(moods),
       signals,
       anomaly: anomalyByStart.get(c.start) ?? null,
       error: errors.get(c.start) ?? null,

@@ -8,6 +8,7 @@ import { endPeriod, hasIntimacy, isDone, removeCycle, startCycle, todayVote, tog
 import { addDays } from '../../src/domain/date';
 import { dialDays } from '../../src/domain/dial';
 import { momentForDay } from '../../src/domain/moment';
+import { cycleReport, REPORT_DAYS } from '../../src/domain/report';
 import { moonSummary } from '../../src/domain/moon';
 import { outlook } from '../../src/domain/outlook';
 import { summarize } from '../../src/domain/summary';
@@ -37,6 +38,7 @@ export default function Today() {
   const { state, today, update } = useApp();
   const { width, height } = useWindowDimensions();
   const summary = useMemo(() => summarize(state, today, t.tips), [state, today, t]);
+  const { day, tip } = summary;
   const [moodOpen, setMoodOpen] = useState(false);
   const [cycleOpen, setCycleOpen] = useState(false);
   const [phaseOpen, setPhaseOpen] = useState(false);
@@ -44,6 +46,8 @@ export default function Today() {
   const moon = useMemo(() => moonSummary(today), [today]);
   const next = useMemo(() => outlook(state, today), [state, today]);
   const gifts = useMemo(() => giftReminder(state.notes, today), [state.notes, today]);
+  /** Nei primi giorni di un ciclo, il resoconto di quello appena finito. */
+  const report = useMemo(() => (day && day.cycleDay <= REPORT_DAYS ? cycleReport(state, today) : null), [day, state, today]);
   const { hormonal } = state.settings;
   /** Altezza visibile della pagina e altezza dei testi sotto il quadrante. */
   const [viewport, setViewport] = useState(0);
@@ -51,7 +55,6 @@ export default function Today() {
   const log = state.days.find((d) => d.date === today);
   const mood = log?.mood ?? null;
   const intimacy = hasIntimacy(state, today);
-  const { day, tip } = summary;
 
   const header = (
     <View style={styles.top}>
@@ -171,6 +174,20 @@ export default function Today() {
             <Icon name="chevron" size={14} color={colors.muto} />
           </View>
         </Pressable>
+        {report ? (
+          <Pressable
+            onPress={() => router.push({ pathname: '/report', params: { start: report.entry.start } })}
+            accessibilityRole="button"
+            testID="report-ready"
+            style={({ pressed }) => [styles.block, pressed && { opacity: 0.7 }]}
+          >
+            <Text style={styles.blockTitle}>{t.more.report.ready}</Text>
+            <View style={styles.explain}>
+              <Text style={[styles.question, styles.explainText]}>{t.more.report.readyText(report.entry.length)}</Text>
+              <Icon name="chevron" size={14} color={colors.muto} />
+            </View>
+          </Pressable>
+        ) : null}
         <Pressable
           onPress={() => setMoonOpen(true)}
           accessibilityRole="button"

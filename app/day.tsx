@@ -7,7 +7,7 @@ import { dayState } from '../src/domain/today';
 import { useApp } from '../src/state/AppProvider';
 import { useStrings } from '../src/state/strings';
 import { GuideText } from '../src/ui/GuideText';
-import { LinkRow, ReadingEnd } from '../src/ui/Reading';
+import { GroupTitle, LinkRow, ReadingEnd } from '../src/ui/Reading';
 import { SIGNAL_ICON } from '../src/ui/SignalChips';
 import { SubScreen } from '../src/ui/SubScreen';
 import { colors, fonts } from '../src/ui/theme';
@@ -28,6 +28,15 @@ export default function DayGuide() {
   const approximate = prediction.uncertainty > 0;
   const next = milestone ? [milestone.kind === 'ovulation' ? e.ovulation(milestone.from, milestone.to) : e.period(milestone.inDays, approximate)] : [];
   const natural = !hormonal || day.phase === 'mestruale';
+  const { profile } = state.notes;
+  // nei giorni che possono pesare, quello che lei ha già detto di volere
+  const hard = day.phase === 'mestruale' || day.reading.band >= 2;
+  const told = hard
+    ? [
+        ...(profile.closeness ? [{ label: t.more.profile.closeness, text: t.more.profile.closenessOptions[profile.closeness] }] : []),
+        ...(['comfort', 'avoid', 'pain'] as const).flatMap((f) => (profile[f] ? [{ label: t.more.profile.fields[f].label, text: profile[f] }] : [])),
+      ]
+    : [];
   const signals = state.days.find((d) => d.date === today)?.signals ?? [];
 
   return (
@@ -47,6 +56,18 @@ export default function DayGuide() {
           { title: e.sections.after, text: [...next, ...text.after] },
         ]}
       />
+
+      {told.length ? (
+        <View style={styles.links} testID="day-profile">
+          <GroupTitle title={t.more.profile.inDay} />
+          {told.map((x) => (
+            <View key={x.label} style={styles.told} accessible>
+              <Text style={styles.toldLabel}>{x.label}</Text>
+              <Text style={styles.toldText}>{x.text}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
 
       {signals.length ? (
         <View style={styles.links}>
@@ -84,5 +105,8 @@ const styles = StyleSheet.create({
   lead: { fontFamily: fonts.fell, fontSize: 20, lineHeight: 26, color: colors.tipText },
   days: { fontFamily: fonts.ui, fontSize: 16.5, lineHeight: 23, color: colors.ocra, marginTop: 14 },
   links: { marginTop: 28 },
+  told: { paddingVertical: 10 },
+  toldLabel: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: colors.muto },
+  toldText: { fontFamily: fonts.ui, fontSize: 17, lineHeight: 24, color: colors.osso, marginTop: 2 },
   section: { fontFamily: fonts.fellSC, fontSize: 19, color: colors.ocra, letterSpacing: 0.6, marginBottom: 6 },
 });

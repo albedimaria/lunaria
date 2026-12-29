@@ -57,6 +57,9 @@ function Root() {
         <Stack.Screen name="library" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="topic" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="article" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="report" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="works" options={{ animation: 'slide_from_right' }} />
       </Stack>
     </LockGate>
   );

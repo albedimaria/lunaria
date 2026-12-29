@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { monthOf } from '../src/domain/date';
@@ -106,10 +107,19 @@ function Entry({ entry: e, longest, first, sameYear }: { entry: CycleEntry; long
   if (e.error !== null) facts.push([t.history.forecast, t.history.forecastError(e.error)]);
   const length = e.length === null ? t.history.ongoing(e.days) : t.common.days(e.length);
   return (
-    <View style={[styles.entry, !first && styles.line]} accessible testID={`cycle-${e.start}`}>
+    <Pressable
+      // il ciclo in corso non ha ancora un resoconto
+      disabled={e.length === null}
+      onPress={() => router.push({ pathname: '/report', params: { start: e.start } })}
+      accessibilityRole={e.length === null ? undefined : 'button'}
+      accessibilityHint={e.length === null ? undefined : t.more.report.open}
+      testID={`cycle-${e.start}`}
+      style={({ pressed }) => [styles.entry, !first && styles.line, pressed && { opacity: 0.7 }]}
+    >
       <View style={styles.head}>
         <Text style={styles.start}>{sameYear ? t.dayMonth(e.start) : t.dayMonthYear(e.start)}</Text>
         <Text style={styles.length}>{length}</Text>
+        {e.length === null ? null : <Icon name="chevron" size={16} color={colors.muto} />}
       </View>
       <View style={styles.track}>
         <View style={[styles.cycleBar, { width: `${Math.max(8, (e.days / longest) * 100)}%` }, e.length === null && styles.open]}>
@@ -126,7 +136,7 @@ function Entry({ entry: e, longest, first, sameYear }: { entry: CycleEntry; long
           ))}
         </View>
       ) : null}
-    </View>
+    </Pressable>
   );
 }
 
@@ -192,7 +202,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
   // in Libre Caslon: in IM Fell l'1 sembra una I
   start: { fontFamily: fonts.ui, fontSize: 18, color: colors.osso },
-  length: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.osso, flexShrink: 1, textAlign: 'right' },
+  length: { fontFamily: fonts.ui, fontSize: 15.5, color: colors.osso, flexShrink: 1, textAlign: 'right', marginLeft: 'auto' },
   track: { marginTop: 10 },
   cycleBar: { height: 8, borderRadius: 4, borderWidth: 1, borderColor: colors.violaChiaro, overflow: 'hidden' },
   // il ciclo in corso non ha ancora una fine

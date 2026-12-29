@@ -31,7 +31,7 @@ interface RowProps {
 }
 
 /** Riga toccabile: apre una schermata (`chevron`), mostra un valore o esegue un'azione. */
-export function Row({ label, note, testID, value, chevron, onPress }: RowProps & { value?: string; chevron?: boolean; onPress: () => void }) {
+export function Row({ label, note, noteLines, testID, value, chevron, onPress }: RowProps & { /** Taglia una nota lunga, per esempio un testo scritto da lui. */ noteLines?: number; value?: string; chevron?: boolean; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
@@ -41,7 +41,7 @@ export function Row({ label, note, testID, value, chevron, onPress }: RowProps &
       testID={testID}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <RowText label={label} note={note} />
+      <RowText label={label} note={note} lines={noteLines} />
       {value ? <Text style={[styles.value, { color: colors.ocra }]}>{value}</Text> : null}
       {chevron ? <Icon name="chevron" size={18} color={colors.muto} /> : null}
     </Pressable>
@@ -78,11 +78,15 @@ export function ValueRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function RowText({ label, note }: { label: string; note?: string }) {
+function RowText({ label, note, lines }: { label: string; note?: string; lines?: number }) {
   return (
     <View style={styles.rowText}>
       <Text style={styles.rowLabel}>{label}</Text>
-      {note ? <Text style={styles.note}>{note}</Text> : null}
+      {note ? (
+        <Text style={styles.note} numberOfLines={lines}>
+          {note}
+        </Text>
+      ) : null}
     </View>
   );
 }
