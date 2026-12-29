@@ -41,13 +41,14 @@ App Android personale, gratuita e open source (MIT), per un solo utente: Alberto
 - **Funzioni della 1.6** (2026-12-22):
   - **Scegli il giorno:** nel Calendario un giorno futuro (fino a 180) mostra fase, termometro, probabilità del ciclo e affidabilità. Il mese suggerisce i giorni per un'uscita.
   - **Fasi del ciclo:** guida completa in `src/content/guide.*.ts`, schermate `/cycle` e `/phase`. I fatti medici vengono dalle fonti in `SOURCES`: chi cambia un testo controlla la fonte. Con un contraccettivo ormonale la guida resta leggibile, senza i giorni stimati.
-  - **Oggi, spiegato** (`/day`, primo blocco sotto la prima schermata di Oggi): 18 momenti in `src/domain/moment.ts`, testi in `src/content/explain.*.ts`. La mestruazione conta i giorni, la prima metà si divide in proporzione alla durata, il resto si conta dall'ovulazione stimata. Il ritardo comincia due giorni dopo l'ultimo giorno previsto e cambia testo dopo una settimana. Con un contraccettivo ormonale valgono solo tre momenti, senza fasi naturali.
-  - **Curva degli ormoni** (in `/cycle` e `/phase`): `src/domain/hormones.ts`. Quattro curve con scala propria sullo stesso asse dei giorni. I tempi dei picchi e le altezze di estrogeni e progesterone vengono dalle fonti nel file, le altezze di FSH e LH sono schematiche. Oggi non si segna in ritardo o con un contraccettivo ormonale. In `/phase` la curva manca con un contraccettivo ormonale.
-  - **Segnali spiegati** (`/signal`): cause, durata, che cosa aiuta, quando sentire un medico. Si aprono da `/cycle` e, se segnati oggi, da `/day`. Fonti in `SIGNAL_SOURCES`, data di revisione in `REVISED`.
   - **Consigli tuoi e idee regalo:** stanno in `notes`. Un consiglio nuovo entra dal giorno dopo. La notifica dei regali arriva 14 giorni prima e non nomina l'idea.
   - **Contraccettivo ormonale:** niente ovulazione né fasi, base del termometro al centro.
   - **Previsto e reale:** l'errore di ogni previsione, calcolato con i soli cicli precedenti.
   - **Consigli seguiti:** tabella `done`. Il confronto con l'umore del giorno dopo è un conteggio, senza affermare una causa.
+- **Funzioni della 1.7, «capire il giorno»** (2026-12-29):
+  - **Oggi, spiegato** (`/day`, primo blocco sotto la prima schermata di Oggi): 18 momenti in `src/domain/moment.ts`, testi in `src/content/explain.*.ts`. La mestruazione conta i giorni, la prima metà si divide in proporzione alla durata, il resto si conta dall'ovulazione stimata. Il ritardo comincia due giorni dopo l'ultimo giorno previsto e cambia testo dopo una settimana. Con un contraccettivo ormonale valgono solo tre momenti, senza fasi naturali.
+  - **Curva degli ormoni** (in `/cycle` e `/phase`): `src/domain/hormones.ts`. Quattro curve con scala propria sullo stesso asse dei giorni. I tempi dei picchi e le altezze di estrogeni e progesterone vengono dalle fonti nel file, le altezze di FSH e LH sono schematiche. Oggi non si segna in ritardo o con un contraccettivo ormonale. In `/phase` la curva manca con un contraccettivo ormonale.
+  - **Segnali spiegati** (`/signal`): cause, durata, che cosa aiuta, quando sentire un medico. Si aprono da `/cycle` e, se segnati oggi, da `/day`. Fonti in `SIGNAL_SOURCES`, data di revisione in `REVISED`.
 - **Sblocco con impronta** (expo-local-authentication): opzione, spenta di default.
 - **3 tab:** Oggi, Calendario, Impostazioni.
   - **Oggi:** termometro, consiglio con 👍/👎, fase, giorno del ciclo, conto alla rovescia al prossimo ciclo, pulsanti rapidi per segnare ciclo, rapporto e umore.

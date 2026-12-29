@@ -47,8 +47,8 @@ describe('momento del giorno', () => {
       ['premestruale', 3],
       ['ultimiGiorni', 2],
       ['attesa', 2],
-      ['ritardo', 6],
-      ['ritardoLungo', 5],
+      ['ritardo', 7],
+      ['ritardoLungo', 4],
     ]);
   });
 

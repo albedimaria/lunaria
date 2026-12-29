@@ -228,7 +228,7 @@ export const explainEn: Explain = {
     names: { fsh: 'FSH', estrogeni: 'Oestrogen', lh: 'LH', progesterone: 'Progesterone' },
     trend: { basso: 'low', sale: 'rising', massimo: 'at its peak', scende: 'falling', intermedio: 'medium' },
     today: (day) => `Today, day ${day}`,
-    late: 'The cycle has gone past its expected length, so today is not on the curve.',
+    late: 'Today is past the last expected day of this cycle, so it is not on the curve.',
     hormonal: 'This is a natural cycle. With hormonal contraception her hormones follow a different pattern.',
     chart: (length) =>
       `Chart of a typical ${length}-day cycle. FSH is slightly higher at the start and peaks mid-cycle. Oestrogen peaks shortly before ovulation and partly rises again in the second half. LH has a single peak, right before ovulation. Progesterone rises after ovulation and falls before bleeding.`,

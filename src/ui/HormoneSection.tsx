@@ -13,8 +13,11 @@ export function HormoneSection({ phase }: { phase?: Phase }) {
   const { state, today } = useApp();
   const { hormonal } = state.settings;
   const prediction = predict(state.cycles, today);
-  const { cycleLength, periodLength } = prediction;
-  const day = hormonal ? null : (dayState(state, today, today, prediction)?.cycleDay ?? null);
+  const { cycleLength } = prediction;
+  const now = hormonal ? null : dayState(state, today, today, prediction);
+  const day = now?.cycleDay ?? null;
+  // nella scheda di una fase valgono i giorni medi scritti lì sopra, altrove la mestruazione di questo ciclo, come in Oggi
+  const periodLength = phase || !now ? prediction.periodLength : now.periodLength;
   const late = day !== null && day > cycleLength;
   return (
     <View testID="hormones">

@@ -27,7 +27,7 @@ export const MOMENTS = [
 
 export type Moment = (typeof MOMENTS)[number];
 
-/** Da questo giorno di ritardo il testo cambia. */
+/** Oltre questi giorni di ritardo il testo cambia. */
 export const LONG_DELAY = 7;
 
 /**
@@ -43,7 +43,7 @@ export function momentForDay(day: number, cycleLength: number, periodLength: num
     return late > 0 ? 'ormonaleRitardo' : 'ormonale';
   }
   if (day <= periodLength) return day === 1 ? 'primoGiorno' : day === 2 ? 'secondoGiorno' : 'flussoCala';
-  if (late >= LONG_DELAY) return 'ritardoLungo';
+  if (late > LONG_DELAY) return 'ritardoLungo';
   if (late > 0) return 'ritardo';
   if (day >= cycleLength) return 'attesa';
 

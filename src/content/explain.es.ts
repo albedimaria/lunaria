@@ -228,7 +228,7 @@ export const explainEs: Explain = {
     names: { fsh: 'FSH', estrogeni: 'Estrógenos', lh: 'LH', progesterone: 'Progesterona' },
     trend: { basso: 'nivel bajo', sale: 'en aumento', massimo: 'en el máximo', scende: 'en descenso', intermedio: 'nivel medio' },
     today: (day) => `Hoy, día ${day}`,
-    late: 'El ciclo superó la duración prevista, así que hoy no aparece en la curva.',
+    late: 'Hoy está más allá del último día previsto de este ciclo, así que no aparece en la curva.',
     hormonal: 'Este es un ciclo natural. Con un anticonceptivo hormonal, las hormonas de ella siguen un patrón distinto.',
     chart: (length) =>
       `Gráfico de un ciclo típico de ${length} días. La FSH está un poco más alta al inicio y tiene un pico a mitad del ciclo. Los estrógenos llegan al máximo poco antes de la ovulación y vuelven a subir en parte en la segunda mitad. La LH tiene un solo pico, justo antes de la ovulación. La progesterona sube después de la ovulación y baja antes del sangrado.`,
