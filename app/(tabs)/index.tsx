@@ -24,6 +24,7 @@ import { MoonSheet } from '../../src/ui/MoonSheet';
 import { OutlookRows } from '../../src/ui/OutlookRows';
 import { PhaseSheet } from '../../src/ui/PhaseSheet';
 import { Pill } from '../../src/ui/Pill';
+import { QuizBlock } from '../../src/ui/QuizBlock';
 import { MARGIN } from '../../src/ui/Rows';
 import { Sheet } from '../../src/ui/Sheet';
 import { Thermometer } from '../../src/ui/Thermometer';
@@ -188,6 +189,9 @@ export default function Today() {
             </View>
           </Pressable>
         ) : null}
+        <View style={styles.block}>
+          <QuizBlock />
+        </View>
         <Pressable
           onPress={() => setMoonOpen(true)}
           accessibilityRole="button"
