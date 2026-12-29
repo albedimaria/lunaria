@@ -60,6 +60,7 @@ function Root() {
         <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="report" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="works" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="consent" options={{ animation: 'slide_from_right' }} />
       </Stack>
     </LockGate>
   );

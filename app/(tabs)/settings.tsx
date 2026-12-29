@@ -9,12 +9,13 @@ import { useEffect, useState } from 'react';
 import { requestPinWidget } from 'react-native-android-widget';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { updateSettings } from '../../src/domain/actions';
+import { eraseAll, updateSettings } from '../../src/domain/actions';
 import { BackupError, parseBackup, serialize } from '../../src/domain/backup';
 import { localISODate } from '../../src/domain/date';
 import { MOON_PHASES } from '../../src/domain/moon';
 import type { Settings } from '../../src/domain/types';
 import { listAutoBackups, readAutoBackup } from '../../src/services/autobackup';
+import { eraseTraces } from '../../src/services/erase';
 import { ensurePermission, sendTestNotification } from '../../src/services/notifications';
 import { useApp } from '../../src/state/AppProvider';
 import { WIDGET_NAME } from '../../src/widget/render';
@@ -110,6 +111,17 @@ export default function SettingsScreen() {
     }
   };
 
+  // finché il salvataggio dello stato vuoto non riesce non si tocca altro: i dati restano interi
+  const erase = async () => {
+    if (!(await replace(eraseAll(state)))) return;
+    try {
+      await eraseTraces();
+      router.replace('/onboarding');
+    } catch {
+      router.replace({ pathname: '/onboarding', params: { leftovers: '1' } });
+    }
+  };
+
   const testNotification = async () => {
     try {
       await sendTestNotification(s);
@@ -192,6 +204,16 @@ export default function SettingsScreen() {
               testID="restore-auto"
             />
           ) : null}
+        </Section>
+
+        <Section title={t.more.erase.section}>
+          <Row label={t.more.consent.row} chevron onPress={() => router.push('/consent')} testID="open-consent" />
+          <Row
+            label={t.more.erase.label}
+            note={t.more.erase.note}
+            onPress={() => setDialog({ title: t.more.erase.title, text: t.more.erase.text, action: { label: t.more.erase.action, onPress: erase } })}
+            testID="erase-all"
+          />
         </Section>
 
         <Text style={styles.footer}>
